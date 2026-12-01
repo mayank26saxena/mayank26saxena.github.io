@@ -185,7 +185,47 @@
     });
   }
 
-  const draws = [["#fig-lens .chart", lens], ["#fig-removal .chart", removal], ["#fig-board .chart", board], ["#fig-curves .chart", curves], ["#fig-circuit .chart", circuit], ["#fig-switch .chart", switches], ["#fig-testb .chart", testb], ["#fig-ladder .chart", ladder], ["#fig-coverage .chart", coverage]];
+  // Figure 5: neurons vs directions by model width, per orientation (small multiples, log y)
+  function width(el) {
+    const d = F.width, keys = ["vertical", "horizontal", "diagonal"], w = W(el), stack = w < 640, pw = stack ? w : (w - 24) / 3, ph = 200;
+    const g = svg(el, w, stack ? ph * 3 + 30 : ph + 10), xs = d.widths, l2 = (v) => Math.log2(v);
+    keys.forEach((k, j) => {
+      const ox = stack ? 0 : j * (pw + 12), oy = stack ? j * (ph + 10) : 0, m = { l: 44, r: 30, t: 22, b: 34 };
+      const x = (v) => ox + m.l + ((l2(v) - l2(xs[0])) / (l2(xs[xs.length - 1]) - l2(xs[0]))) * (pw - m.l - m.r);
+      const y = (v) => oy + m.t + (1 - Math.log10(v) / 4) * (ph - m.t - m.b);
+      g.add("text", { x: ox + m.l, y: oy + 12, "font-weight": 600, "font-size": 12.5 }, k);
+      [1, 10, 100, 1000, 10000].forEach((t) => { g.add("line", { x1: ox + m.l, x2: ox + pw - m.r, y1: y(t), y2: y(t), stroke: css("--rule") });
+        g.add("text", { x: ox + m.l - 6, y: y(t) + 3.5, "text-anchor": "end", class: "num" }, t >= 1000 ? t / 1000 + "k" : t); });
+      xs.forEach((v) => g.add("text", { x: x(v), y: oy + ph - m.b + 14, "text-anchor": "middle", class: "num" }, v));
+      g.add("text", { x: ox + (m.l + pw - m.r) / 2, y: oy + ph - 4, "text-anchor": "middle", class: "num" }, "model width");
+      [["N80", css("--ink-2"), "neurons"], ["D80", css("--me"), "directions"]].forEach(([s, col, nm]) => {
+        const ys = d[s][k];
+        g.add("polyline", { points: xs.map((v, i) => `${x(v)},${y(ys[i])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.2 });
+        xs.forEach((v, i) => g.tip(g.add("circle", { cx: x(v), cy: y(ys[i]), r: 4, fill: col }), `${k}, width ${v}: ${ys[i].toLocaleString()} ${nm}`));
+        const last = ys[ys.length - 1];
+        g.add("text", { x: x(xs[xs.length - 1]) + 7, y: y(last) + 4, class: "num", fill: col }, last >= 1000 ? (last / 1000).toFixed(1) + "k" : last);
+        d.seeds.forEach((sd, i) => g.tip(g.add("circle", { cx: x(256), cy: y(sd[s][k]), r: 6.5, fill: "none", stroke: col, "stroke-width": 1.4 }),
+          `retrained copy ${i + 1}, ${k}: ${sd[s][k].toLocaleString()} ${nm}`));
+      });
+    });
+  }
+
+  // Figure 11: training timeline (log-scaled steps; step 0 drawn at the left edge)
+  function progress(el) {
+    const d = F.progress, w = W(el), h = 250, m = { l: 44, r: 14, t: 10, b: 38 }, g = svg(el, w, h);
+    const lx = (s) => Math.log10(s + 10), x = (s) => m.l + ((lx(s) - lx(0)) / (lx(8000) - lx(0))) * (w - m.l - m.r), y = (v) => m.t + (1 - v) * (h - m.t - m.b);
+    axisY(g, m.l, w - m.r, y, 0, 1, [0, 0.25, 0.5, 0.75, 1], (t) => pc(t));
+    (w > 480 ? [0, 25, 100, 300, 600, 2000, 8000] : [0, 25, 300, 8000]).forEach((t) => g.add("text", { x: x(t), y: h - m.b + 14, "text-anchor": "middle", class: "num" }, t.toLocaleString()));
+    g.add("text", { x: (m.l + w - m.r) / 2, y: h - 6, "text-anchor": "middle", class: "num" }, "training step");
+    g.add("rect", { x: x(300), y: m.t, width: x(600) - x(300), height: h - m.t - m.b, fill: css("--mark"), opacity: 0.5 });
+    [["board", "#8a9194", "board readable"], ["head", css("--ink-2"), "gathering head on the last mover"],
+     ["lastcol_control", css("--op"), "plays the column just played"], ["block_vertical", css("--me"), "vertical blocks"]].forEach(([k, col, nm]) => {
+      g.add("polyline", { points: d.steps.map((s, i) => `${x(s)},${y(d[k][i])}`).join(" "), fill: "none", stroke: col, "stroke-width": 2.2 });
+      d.steps.forEach((s, i) => g.tip(g.add("circle", { cx: x(s), cy: y(d[k][i]), r: 3.2, fill: col }), `step ${s}: ${nm} ${pc(d[k][i], 1)}`));
+    });
+  }
+
+  const draws = [["#fig-lens .chart", lens], ["#fig-removal .chart", removal], ["#fig-board .chart", board], ["#fig-curves .chart", curves], ["#fig-circuit .chart", circuit], ["#fig-switch .chart", switches], ["#fig-testb .chart", testb], ["#fig-ladder .chart", ladder], ["#fig-coverage .chart", coverage], ["#fig-width .chart", width], ["#fig-progress .chart", progress]];
   function drawAll() { draws.forEach(([s, f]) => { const el = document.querySelector(s); if (el && el.offsetParent !== null) f(el); }); }
   drawAll();
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
