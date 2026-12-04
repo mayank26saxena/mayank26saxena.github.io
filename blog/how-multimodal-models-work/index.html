@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How One AI Model Reads, Sees and Hears</title>
+<meta name="author" content="Mayank Saxena">
+<meta name="description" content="How can one model understand text, photos, speech and video? Every input is turned into the same thing, a list of vectors, and one transformer reads them all. An illustrated walk through patches, spectrograms, frames, shared embedding spaces and the three ways models are wired.">
+<link rel="canonical" href="https://mayank26saxena.github.io/blog/how-multimodal-models-work/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How One AI Model Reads, Sees and Hears">
+<meta property="og:description" content="How can one model understand text, photos, speech and video? Every input is turned into the same thing, a list of vectors, and one transformer reads them all. An illustrated walk through patches, spectrograms, frames, shared embedding spaces and the three ways models are wired.">
+<meta property="og:url" content="https://mayank26saxena.github.io/blog/how-multimodal-models-work/">
+<meta property="og:image" content="https://mayank26saxena.github.io/blog/how-multimodal-models-work/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Mayank Saxena">
+<meta property="article:published_time" content="2026-12-04">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How One AI Model Reads, Sees and Hears">
+<meta name="twitter:description" content="How can one model understand text, photos, speech and video? Every input is turned into the same thing, a list of vectors, and one transformer reads them all. An illustrated walk through patches, spectrograms, frames, shared embedding spaces and the three ways models are wired.">
+<meta name="twitter:image" content="https://mayank26saxena.github.io/blog/how-multimodal-models-work/share.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/tokens.css?v=344f4f1b">
+<style>
+  /* this post's split: text | everything else */
+  :root { --split-a: var(--ink-2); --split-b: var(--c-explicit); --m-text: #4a524e; --m-image: #2563b0; --m-audio: #d09017; --m-video: #c9503a; }
+  .mtag { font: 600 .82em var(--sans); padding: 0 5px; border-radius: 3px; white-space: nowrap; }
+  .mtag.text { color: #fff; background: var(--m-text); } .mtag.image { color: #fff; background: var(--m-image); } .mtag.audio { color: #fff; background: var(--m-audio); } .mtag.video { color: #fff; background: var(--m-video); }
+
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .seg button { font: 500 12.5px var(--sans); color: var(--ink-2); background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+  .seg button:hover { border-color: var(--brand); color: var(--brand); }
+  .seg button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .pt-lab { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 10px 0 0; }
+  .pt-lab small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+  .dg text { font-family: var(--sans); }
+  .dg .lab { font: 600 13px var(--sans); fill: var(--ink); }
+  .dg .sm { font: 12px var(--sans); fill: var(--muted); }
+  .dg .mono { font: 500 12.5px var(--mono); fill: var(--ink-2); }
+  .dg .flow { stroke-dasharray: 5 5; animation: flow 1.2s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -10; } }
+
+  /* fig 1 */
+  .hero-legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+  .hero-legend button { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px var(--sans); background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 4px 10px; cursor: pointer; color: var(--ink-2); }
+  .hero-legend button i { width: 10px; height: 10px; border-radius: 2px; } .hero-legend button.on { border-color: var(--ink); color: var(--ink); }
+  .hero-legend span { font: 12px var(--sans); color: var(--muted); margin-left: 6px; }
+  .hero .cell { opacity: 0; animation: cellIn .4s ease forwards; transition: opacity .25s; }
+  @keyframes cellIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .hero .lane { transition: opacity .25s; cursor: default; }
+  .hero.focus .lane:not(.on) { opacity: .25; } .hero.focus .cell:not(.on) { opacity: .15 !important; animation: none; }
+
+  /* fig 2 */
+  .pt-ctrl, .vd-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+  .pt-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .pt-left { position: relative; }
+  .pt-left canvas { display: block; width: 100%; height: auto; border-radius: 3px; image-rendering: pixelated; }
+  .pt-left canvas.ov { position: absolute; left: 0; top: 0; cursor: pointer; }
+  .pt-count { font: 13px var(--sans); color: var(--ink-2); margin: 10px 0 0; } .pt-count b { font: 600 18px var(--display); color: var(--ink); }
+  .pt-step { font: 600 13px var(--sans); margin: 0 0 6px; } .pt-step b { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; margin-right: 6px; }
+  .pt-step small { display: block; font-weight: 400; color: var(--muted); margin: 2px 0 0 24px; }
+  canvas.zoom { width: 112px; height: 112px; border-radius: 3px; image-rendering: pixelated; margin: 0 0 14px 24px; display: block; }
+  .flat, .vec { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; margin: 0 0 14px 24px; }
+  .flat span { font: 500 9.5px/1 var(--mono); color: #1b1f1d; padding: 4px 2px; min-width: 24px; text-align: center; border-radius: 2px; }
+  .flat em, .vec em { font: italic 11.5px var(--sans); color: var(--muted); margin-left: 6px; }
+  .vec i { width: 14px; height: 26px; border-radius: 2px; border: 1px solid #eceeed; }
+
+  /* fig 3 */
+  .al-ctrl { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin: 0 0 10px; }
+  .al-key { font: 12.5px var(--sans); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+  .al-key i { display: inline-block; width: 11px; height: 11px; margin-left: 8px; } .al-key .sq { background: var(--m-image); border-radius: 2px; } .al-key .ci { background: var(--m-text); border-radius: 50%; }
+  .al-key .tr { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 11px solid var(--m-audio); }
+  .al .pt { transition: transform 1.1s cubic-bezier(.3,.7,.2,1); cursor: default; }
+  .al .pt-l { opacity: 0; transition: opacity .4s; } .al.after .pt-l { opacity: 0; }
+  .al .halo circle, .al .halo text { transition: opacity .8s .5s; }
+
+  /* fig 4 */
+  .au-lab { font: 600 13px var(--sans); margin: 0 0 6px; } .au-lab small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .au-panel canvas { display: block; width: 100%; height: auto; border-radius: 3px; margin: 0 0 14px; background: #fff; border: 1px solid var(--rule); }
+  .au-panel canvas.wv { height: 60px; } .au-panel canvas.sp { height: 130px; }
+  .au-tok { display: grid; gap: 1px; height: 26px; margin: 0 0 10px; }
+  .au-tok i { display: block; border-radius: 1px; } .au-tok i.on { outline: 2px solid var(--ink); outline-offset: 0; }
+  .au-ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font: 12.5px var(--mono); color: var(--muted); }
+  .au-ctrl input { flex: 1; min-width: 200px; accent-color: var(--m-audio); }
+  .au-sum, .vd-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 4px; }
+  .au-sum div, .vd-sum div { border-top: 2px solid var(--rule); padding-top: 6px; }
+  .au-sum b, .vd-sum b { display: block; font: 600 24px/1.1 var(--display); letter-spacing: -.02em; }
+  .au-sum small, .vd-sum small { font: 12px/1.35 var(--sans); color: var(--muted); display: block; }
+  .vd-sum .y b { color: var(--t-explicit); } .vd-sum .n b { color: var(--t-comply); }
+
+  /* fig 5 */
+  .vd-time { position: relative; margin: 0 0 24px; } .vd-time canvas { display: block; width: 100%; height: 56px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
+  .vd-ticks { position: relative; height: 14px; font: 10.5px var(--mono); color: var(--muted); } .vd-ticks span { position: absolute; top: 3px; transform: translateX(-50%); }
+  .vd-ticks span:first-child { transform: none; } .vd-ticks span:last-child { transform: translateX(-100%); }
+  .vd-frames { display: flex; flex-wrap: wrap; gap: 6px; min-height: 70px; }
+  .vf { text-align: center; } .vf canvas { width: 72px; height: 54px; border-radius: 2px; border: 2px solid transparent; display: block; }
+  .vf.hit canvas { border-color: #f3c548; } .vf small { font: 10.5px var(--mono); color: var(--muted); }
+  .vf-more { font: 12px var(--sans); color: var(--muted); align-self: center; margin: 0 0 0 6px; }
+
+  /* fig 6 */
+  .wr-body { margin-top: 12px; } .wr-svg svg { display: block; width: 100%; height: auto; }
+  .wr-d { font: 14.5px/1.55 var(--sans); color: var(--ink-2); margin: 10px 0 0; min-height: 4.6em; } .wr-d b { color: var(--ink); } .wr-d span { color: var(--muted); }
+
+  /* fig 7 */
+  .at-wrap { display: grid; grid-template-columns: minmax(0, 280px) 1fr; gap: 22px; align-items: start; }
+  .at-img { position: relative; } .at-img canvas { display: block; width: 100%; height: auto; border-radius: 3px; } .at-img canvas.ov { position: absolute; inset: 0; }
+  .at-words { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 14px; }
+  .at-words button { font: 500 14px var(--mono); background: #fff; border: 1px solid var(--rule); border-bottom: 3px solid var(--m-text); border-radius: 3px; padding: 6px 9px; cursor: pointer; }
+  .at-words button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .at-note { font: 14.5px/1.55 var(--sans); color: var(--ink-2); min-height: 3em; }
+
+  /* fig 8 */
+  #fig8 .bar { transform-origin: left; animation: grow .7s cubic-bezier(.3,.7,.2,1) both; transform-box: fill-box; }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
+
+  @media (max-width: 640px) {
+    .hero-wrap, .wr-svg { overflow-x: auto; } .hero-wrap svg, .wr-svg svg { min-width: 580px; }
+    .pt-grid, .at-wrap { grid-template-columns: 1fr; }
+    .au-sum, .vd-sum { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .hero .cell { opacity: 1; } }
+</style>
+<style>
+  .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .crumbs a:hover { color: var(--brand); text-decoration: underline; }
+  header.top { padding-top: 44px; }
+</style>
+</head>
+<body>
+<div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/blog/">Writing</a></div>
+<header class="top"><div class="col">
+  <p class="kicker">How models work · explainer</p>
+  <h1>How One AI Model <span class="hi">Reads, Sees and Hears</span></h1>
+  <p class="standfirst">You can hand the same chatbot a paragraph, a photo, a voice note or a video clip, and it answers about all of them. There is no separate “eye” or “ear” bolted on at the end. Instead, every kind of input is turned into the same thing, a list of numbers, and one model reads them all together. This post shows how, step by step.</p>
+  <div class="meta"><span><b>Mayank Saxena</b></span><span>December 2026</span><span>Explainer</span></div>
+</div></header>
+
+<main>
+<div class="col">
+  <p class="ledger-head">In short</p>
+  <ul class="ledger">
+    <li><span class="k">Vectors<small>the common currency</small></span><span>Words, image patches, slices of sound and video frames are each turned into vectors: lists of a few thousand numbers. A transformer only ever sees vectors, so it does not care where they came from.</span></li>
+    <li><span class="k">Encoders<small>one per sense</small></span><span>Each kind of input has its own front end that cuts it into pieces and turns each piece into a vector: patches for images, spectrogram slices for audio, sampled frames for video.</span></li>
+    <li><span class="k">Alignment<small>why it makes sense</small></span><span>Training pulls a photo of a dog, the words “a dog” and a bark close together in the same space. That is what lets the model connect what it sees with what it reads.</span></li>
+    <li><span class="k">Budget<small>why video is costly</small></span><span>One image costs hundreds of tokens and a minute of video thousands, against about 60 for a short paragraph. Models sample sparsely to cope, which explains many of their blind spots.</span></li>
+  </ul>
+
+  <h2 id="s01"><span class="no">01</span><span class="nl">The trick: turn everything into vectors</span></h2>
+  <p>A language model is built on the transformer (<a class="cite" href="#ref-vaswani2017">Vaswani et al. 2017</a>). Its input is not text. It is a sequence of vectors: lists of numbers, a few thousand long. For text, a tokenizer cuts the words into pieces and each piece is swapped for its own learned vector. The transformer then lets each vector look at the ones before it, layer after layer, and predicts what comes next.</p>
+  <p>Nothing in that machinery says the vectors must come from words. If you can turn a photo or a sound into vectors of the right length, you can put them in the same sequence. That is the whole idea of a multimodal model. The rest of this post is about how each kind of input becomes vectors, and how the model learns to make sense of them together.</p>
+</div>
+<figure class="fig wide" id="fig1">
+  <p class="fig-title">Four kinds of input, one sequence, one model</p>
+  <p class="fig-sub">Each input has its own front end. What comes out of each is the same kind of thing: vectors, shown as coloured blocks.</p>
+  <div class="hero-wrap"></div>
+  <figcaption><b>Figure 1:</b> The front ends differ; the model behind them does not. Once the clip, the audio and the question sit in one sequence, answering “what’s happening?” is the same task as continuing any other text.</figcaption>
+</figure>
+<div class="col">
+  <h2 id="s02"><span class="no">02</span><span class="nl">Images: cut into patches</span></h2>
+  <p>The standard way to feed an image to a transformer is to cut it into a grid of small squares, called patches, and treat each patch like a word. The paper that made this work was titled “An image is worth 16×16 words” (<a class="cite" href="#ref-dosovitskiy2021">Dosovitskiy et al. 2021</a>). Each patch’s pixels are flattened into one long list of numbers and multiplied by a learned matrix, which squeezes it into one vector. Try it:</p>
+</div>
+<figure class="fig wide" id="fig2">
+  <p class="fig-title">An image becomes a grid of patches; each patch becomes one vector</p>
+  <p class="fig-sub">Change the patch size and click a square to follow it from pixels to a vector.</p>
+  <div class="pt"></div>
+  <figcaption><b>Figure 2:</b> Smaller patches mean more detail and more tokens: halving the patch size quadruples the count. A typical setup, 336-pixel images in 14-pixel patches, gives 24 × 24 = 576 image tokens (<a class="cite" href="#ref-liu2024">Liu et al. 2024</a>).</figcaption>
+</figure>
+<div class="col">
+  <p>Those raw patch vectors are not yet very meaningful: one is “mostly red”, another “a green edge”. So they first pass through a <em>vision encoder</em>, itself a transformer, in which every patch looks at every other patch. By the end, the vector for a patch on the car’s wheel carries information like “part of a car”. Many models reuse an encoder called CLIP for this (<a class="cite" href="#ref-radford2021">Radford et al. 2021</a>). How CLIP learned to do that is the key to the whole story.</p>
+
+  <h2 id="s03"><span class="no">03</span><span class="nl">Making pictures and words meet</span></h2>
+  <p>Cutting an image into vectors is easy. Making those vectors mean the same things as the language model’s word vectors is the hard part. If the vector for a photo of a dog lands nowhere near the idea of “dog”, the language model cannot use it.</p>
+  <p>CLIP solved this with a simple game, played over 400 million image–caption pairs collected from the web. Show an image encoder and a text encoder a batch of photos and their captions. Reward them when each photo’s vector is closest to its own caption’s vector and far from the others. This is called <em>contrastive</em> training. After enough rounds, photos and descriptions of the same thing end up near each other in one shared space. Later work extended the same trick to sound, depth and other kinds of data (<a class="cite" href="#ref-girdhar2023">Girdhar et al. 2023</a>).</p>
+</div>
+<figure class="fig wide" id="fig3">
+  <p class="fig-title">Training pulls matching image, text and sound together</p>
+  <p class="fig-sub">A sketch of a shared embedding space, flattened to two dimensions. Toggle before and after training; hover or tap points.</p>
+  <div class="al-fig"></div>
+  <figcaption><b>Figure 3:</b> Before training, an image and its caption land in unrelated places. After contrastive training, position means meaning: everything about dogs sits together, whatever form it arrived in. Illustrative; real spaces have hundreds of dimensions.</figcaption>
+</figure>
+<div class="col">
+  <p>With an aligned encoder in hand, the last step is small. A little <em>projector</em>, often just two layers, reshapes the image vectors to the exact size and style of the language model’s word vectors. LLaVA, one of the first open models to do this, then trained on image–instruction pairs so the model learned to talk about what it sees (<a class="cite" href="#ref-liu2023">Liu et al. 2023</a>).</p>
+
+  <h2 id="s04"><span class="no">04</span><span class="nl">Audio: a picture of sound</span></h2>
+  <p>Sound arrives as a wave: thousands of pressure readings per second. That raw wave is too long and too repetitive to read directly, so most models first draw a <em>spectrogram</em>, a picture of which pitches are loud at each moment. Speech then looks like stripes and bands, and a model can read it much as it reads an image.</p>
+  <p>Whisper, OpenAI’s speech model, takes 25-millisecond slices every 10 milliseconds and measures 80 frequency bands in each (128 in its latest version) (<a class="cite" href="#ref-radford2022">Radford et al. 2022</a>). That gives 100 columns per second. Its encoder then merges neighbouring columns, leaving 50 vectors per second of audio. Gemini’s API counts 32 tokens per second (<a class="cite" href="#ref-gemini-tokens">Google, Gemini API docs</a>).</p>
+</div>
+<figure class="fig wide" id="fig4">
+  <p class="fig-title">From a sound wave to the vectors a model reads</p>
+  <p class="fig-sub">A real spectrogram, computed with Whisper’s settings, of a synthetic 3-second sound: three vowels, an “s”, a rising whistle and a clap. Drag the slider to move through it.</p>
+  <div class="au"></div>
+  <figcaption><b>Figure 4:</b> Vowels show as stacked horizontal bands, the “s” as a haze in the high frequencies, the whistle as one rising line and the clap as a thin vertical stripe. Each block in the bottom row is one vector; the language model never sees the wave itself.</figcaption>
+</figure>
+<div class="col">
+  <p>There is a second way to turn audio into tokens, used when a model must also <em>speak</em>. A neural audio codec compresses sound into a sequence of discrete codes, like a tiny vocabulary of sound fragments, and can turn those codes back into audio (<a class="cite" href="#ref-zeghidour2021">Zeghidour et al. 2021</a>; <a class="cite" href="#ref-defossez2022">Défossez et al. 2022</a>). A model that predicts codec tokens can produce speech the same way it produces words.</p>
+
+  <h2 id="s05"><span class="no">05</span><span class="nl">Video: a flip-book of images</span></h2>
+  <p>A video is a stack of images over time, usually with a soundtrack. The simplest approach is to sample frames, turn each into image tokens and place them in order, with timestamps and the audio alongside. Some models instead cut video into small 3D blocks that span a few frames, so motion is captured inside a single token (<a class="cite" href="#ref-arnab2021">Arnab et al. 2021</a>).</p>
+  <p>Frames are expensive, so models sample sparingly. Gemini’s API, for example, samples one frame per second by default and counts video at 263 tokens per second (<a class="cite" href="#ref-gemini-tokens">Google, Gemini API docs</a>). That keeps costs manageable, but anything that happens between two sampled frames is simply not there.</p>
+</div>
+<figure class="fig wide" id="fig5">
+  <p class="fig-title">What the model sees depends on how often it looks</p>
+  <p class="fig-sub">A 10-second clip of a bouncing ball. Black lines mark the sampled frames. Change the rate and watch the cost and the yellow moment.</p>
+  <div class="vd"></div>
+  <figcaption><b>Figure 5:</b> At one frame a second the model never sees the ball hit the can; it sees a standing can and then a fallen one, and has to guess what happened in between. Sampling more often catches it, at several times the cost. The 258 tokens per frame match one small image in Gemini’s API.</figcaption>
+</figure>
+<div class="col">
+  <h2 id="s06"><span class="no">06</span><span class="nl">Three ways to wire it together</span></h2>
+  <p>Given encoders that produce vectors, there are three main ways to connect them to a language model. They differ in what is reused, what is trained, and whether the model can produce images or sound as well as understand them.</p>
+</div>
+<figure class="fig wide" id="fig6">
+  <p class="fig-title">Adapter, cross-attention or native</p>
+  <p class="fig-sub">Switch between the three designs.</p>
+  <div class="wr"></div>
+  <figcaption><b>Figure 6:</b> Adapters (<a class="cite" href="#ref-liu2023">Liu et al. 2023</a>) are the cheapest and most common in open models. Cross-attention (<a class="cite" href="#ref-alayrac2022">Alayrac et al. 2022</a>) protects a frozen language model. Native models such as Chameleon train on mixed tokens from the start (<a class="cite" href="#ref-chameleon2024">Chameleon Team 2024</a>); GPT-4o and Gemini are described by their makers as trained end to end across modalities (<a class="cite" href="#ref-openai2024">OpenAI 2024</a>; <a class="cite" href="#ref-gemini2023">Gemini Team 2023</a>).</figcaption>
+</figure>
+<div class="col">
+  <h2 id="s07"><span class="no">07</span><span class="nl">Inside the sequence: words look at pixels</span></h2>
+  <p>Once image vectors and word vectors share a sequence, attention does the rest. When the model processes the word “car” in your question, attention lets it pull information from whichever vectors are most relevant, and after alignment training those include the patches that show the car. No special “vision module” answers the question; the same layers that link a pronoun to its noun link a word to a region of the picture.</p>
+</div>
+<figure class="fig wide" id="fig7">
+  <p class="fig-title">Each text token draws on the image patches it needs</p>
+  <p class="fig-sub">An illustration of attention from text to image, with hand-set weights; brighter squares get more attention.</p>
+  <div class="at"></div>
+  <figcaption><b>Figure 7:</b> Attention is a learned, soft lookup: every token takes a weighted mix of all earlier vectors. The weights here are drawn by hand to show the idea. In real models attention is spread across many heads and layers and is messier.</figcaption>
+</figure>
+<div class="col">
+  <h2 id="s08"><span class="no">08</span><span class="nl">The token budget</span></h2>
+  <p>Every vector in the sequence costs compute and fills up the model’s context window. Text is cheap. Pictures, sound and especially video are not.</p>
+</div>
+<figure class="fig wide" id="fig8">
+  <p class="fig-title">A minute of video costs as many tokens as a long book chapter</p>
+  <p class="fig-sub">Tokens per input, log scale. Each bar is a documented or measured count for a specific model.</p>
+  <div class="chart"></div>
+  <figcaption><b>Figure 8:</b> A minute of video at Gemini’s rate uses about 250 times as many tokens as a short paragraph. Paragraph: a <span data-k="para"></span>-word sample paragraph summarising this post, counted with GPT-4o’s tokenizer. Other counts from the cited documentation and papers.</figcaption>
+</figure>
+<div class="col">
+  <h2 id="s09"><span class="no">09</span><span class="nl">What this explains about everyday quirks</span></h2>
+  <ul>
+    <li><strong>Small text in images is hard.</strong> A screenshot is shrunk and cut into patches; a line of tiny print may fall across a few patches and lose detail. Many systems now split large images into tiles to keep resolution, at the cost of more tokens.</li>
+    <li><strong>Fast events in video are missed.</strong> At one frame a second, a quick gesture or a ball hitting a can may never be sampled (Figure 5). The model fills the gap with a plausible guess.</li>
+    <li><strong>Counting and exact positions are shaky.</strong> The model reads a few hundred patch vectors, not objects. Five overlapping apples do not arrive as five separate things.</li>
+    <li><strong>Long recordings run into limits.</strong> An hour of video can use close to a million tokens, so models summarise, sample less often or cut the input.</li>
+    <li><strong>Speaking and drawing are the same trick in reverse.</strong> To talk, a model predicts audio-codec tokens that are decoded into sound. To make pictures, it predicts image tokens or hands a description to a separate image generator.</li>
+  </ul>
+  <p>Underneath the variety there is one idea: find a way to cut each kind of input into pieces, turn each piece into a vector, train until vectors about the same thing land in the same place, and let one transformer read them in a single line.</p>
+
+  <h2 id="references">References</h2>
+  <ol class="refs">
+    <li id="ref-alayrac2022">Alayrac et al. (2022). Flamingo: a Visual Language Model for Few-Shot Learning. NeurIPS 2022. <a href="https://arxiv.org/abs/2204.14198" target="_blank" rel="noopener noreferrer">arXiv:2204.14198</a></li>
+    <li id="ref-arnab2021">Arnab, Dehghani, Heigold, Sun, Lučić, Schmid (2021). ViViT: A Video Vision Transformer. ICCV 2021. <a href="https://arxiv.org/abs/2103.15691" target="_blank" rel="noopener noreferrer">arXiv:2103.15691</a></li>
+    <li id="ref-chameleon2024">Chameleon Team (2024). Chameleon: Mixed-Modal Early-Fusion Foundation Models. <a href="https://arxiv.org/abs/2405.09818" target="_blank" rel="noopener noreferrer">arXiv:2405.09818</a></li>
+    <li id="ref-defossez2022">Défossez, Copet, Synnaeve, Adi (2022). High Fidelity Neural Audio Compression (EnCodec). <a href="https://arxiv.org/abs/2210.13438" target="_blank" rel="noopener noreferrer">arXiv:2210.13438</a></li>
+    <li id="ref-dosovitskiy2021">Dosovitskiy et al. (2021). An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale. ICLR 2021. <a href="https://arxiv.org/abs/2010.11929" target="_blank" rel="noopener noreferrer">arXiv:2010.11929</a></li>
+    <li id="ref-gemini2023">Gemini Team, Google (2023). Gemini: A Family of Highly Capable Multimodal Models. <a href="https://arxiv.org/abs/2312.11805" target="_blank" rel="noopener noreferrer">arXiv:2312.11805</a></li>
+    <li id="ref-gemini-tokens">Google. Understand and count tokens, Gemini API documentation (accessed December 2026). <a href="https://ai.google.dev/gemini-api/docs/tokens" target="_blank" rel="noopener noreferrer">ai.google.dev/gemini-api/docs/tokens</a></li>
+    <li id="ref-girdhar2023">Girdhar, El-Nouby, Liu, Singh, Alwala, Joulin, Misra (2023). ImageBind: One Embedding Space To Bind Them All. CVPR 2023. <a href="https://arxiv.org/abs/2305.05665" target="_blank" rel="noopener noreferrer">arXiv:2305.05665</a></li>
+    <li id="ref-liu2023">Liu, Li, Wu, Lee (2023). Visual Instruction Tuning (LLaVA). NeurIPS 2023. <a href="https://arxiv.org/abs/2304.08485" target="_blank" rel="noopener noreferrer">arXiv:2304.08485</a></li>
+    <li id="ref-liu2024">Liu, Li, Li, Lee (2024). Improved Baselines with Visual Instruction Tuning (LLaVA-1.5). CVPR 2024. <a href="https://arxiv.org/abs/2310.03744" target="_blank" rel="noopener noreferrer">arXiv:2310.03744</a></li>
+    <li id="ref-openai2024">OpenAI (2024). Hello GPT-4o. <a href="https://openai.com/index/hello-gpt-4o/" target="_blank" rel="noopener noreferrer">openai.com/index/hello-gpt-4o</a></li>
+    <li id="ref-radford2021">Radford et al. (2021). Learning Transferable Visual Models From Natural Language Supervision (CLIP). ICML 2021. <a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener noreferrer">arXiv:2103.00020</a></li>
+    <li id="ref-radford2022">Radford, Kim, Xu, Brockman, McLeavey, Sutskever (2022). Robust Speech Recognition via Large-Scale Weak Supervision (Whisper). <a href="https://arxiv.org/abs/2212.04356" target="_blank" rel="noopener noreferrer">arXiv:2212.04356</a></li>
+    <li id="ref-vaswani2017">Vaswani et al. (2017). Attention Is All You Need. NeurIPS 2017. <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">arXiv:1706.03762</a></li>
+    <li id="ref-zeghidour2021">Zeghidour, Luebs, Omran, Skoglund, Tagliasacchi (2021). SoundStream: An End-to-End Neural Audio Codec. <a href="https://arxiv.org/abs/2107.03312" target="_blank" rel="noopener noreferrer">arXiv:2107.03312</a></li>
+  </ol>
+</div>
+</main>
+
+<footer><div class="col">Figures 3, 6 and 7 are schematic illustrations. The spectrogram in Figure 4 is computed from a synthetic sound, not a recording.</div></footer>
+
+<script src="data/figures.js?v=166b1ef7"></script>
+<script src="post.js?v=c691d667"></script>
+<script>
+  const F = window.FIGURES;
+  document.querySelectorAll("[data-k]").forEach((e) => { e.textContent = { para: F.text.words }[e.dataset.k]; });
+  Post.hero(document.querySelector("#fig1 .hero-wrap"));
+  Post.patches(document.querySelector("#fig2 .pt"));
+  Post.align(document.querySelector("#fig3 .al-fig"));
+  Post.audio(document.querySelector("#fig4 .au"), F);
+  Post.video(document.querySelector("#fig5 .vd"));
+  Post.wiring(document.querySelector("#fig6 .wr"));
+  Post.attention(document.querySelector("#fig7 .at"));
+  Post.budget(document.querySelector("#fig8 .chart"), [
+    { k: "text", v: F.text.tokens, label: `A ${F.text.words}-word paragraph`, src: "GPT-4o tokenizer, measured" },
+    { k: "image", v: 258, label: "One small image", src: "Gemini API, up to 384 px" },
+    { k: "image", v: 576, label: "One image", src: "LLaVA-1.5, 336 px" },
+    { k: "audio", v: 1920, label: "One minute of audio", src: "Gemini API, 32 per second" },
+    { k: "audio", v: 3000, label: "One minute of audio", src: "Whisper encoder, 50 per second" },
+    { k: "video", v: 15780, label: "One minute of video", src: "Gemini API, 263 per second" },
+  ]);
+  Post.chrome();
+</script>
+</body>
+</html>

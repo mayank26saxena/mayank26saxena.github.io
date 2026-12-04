@@ -13,3 +13,7 @@ uv run bin/publish_post.py ../PROJECT/docs/blog --slug my-post                  
 
 Add `--dry-run` to see which files would change. The page's `<h1>`, meta description and kicker set the title, list entry
 and share image. The script never commits; review with `git diff`, then commit and push to publish.
+
+Posts come in two types, each with its own list on `/blog/` and on the homepage: **research** (the homepage features
+the newest one) and **explainer**. The type is read from the kicker's last part (`... · explainer`; anything else is
+research), or set with `--type`.

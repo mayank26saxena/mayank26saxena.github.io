@@ -1,5 +1,19 @@
 [
   {
+    "slug": "how-multimodal-models-work",
+    "title": "How One AI Model Reads, Sees and Hears",
+    "description": "How can one model understand text, photos, speech and video? Every input is turned into the same thing, a list of vectors, and one transformer reads them all. An illustrated walk through patches, spectrograms, frames, shared embedding spaces and the three ways models are wired.",
+    "date": "2026-12-04",
+    "type": "explainer"
+  },
+  {
+    "slug": "llm-typos-mishearing",
+    "title": "Why AI Reads Past Your Typos and Hears Past the Noise",
+    "description": "Type “recieved” or mumble “cheesecake” and a language model usually gets what you meant. One old idea, the noisy channel, explains both: weigh what arrived against what makes sense. With real measurements on two open models, and where the same trick backfires.",
+    "date": "2026-12-04",
+    "type": "explainer"
+  },
+  {
     "slug": "connect-four-blocking-neurons",
     "title": "How a Small Transformer Blocks a Vertical Threat in Connect Four",
     "description": "A small transformer blocks vertical threats in Connect Four with one attention head, a few directions and seven column alarms. The same parts appear in three training runs, and an AI agent describing neurons blind picked out 14 of the 20 key neurons, and 2 of 20 decoys. With a live demo and a neuron atlas.",
@@ -21,24 +35,28 @@
           "color": "#9aa3a0"
         }
       ]
-    }
+    },
+    "type": "research"
   },
   {
     "slug": "cross-lingual-safety-gap",
     "title": "AI Chatbots Refuse Harmful Requests Less Often in Hindi",
     "description": "Asked the same harmful requests in English and in Hindi, two open chat models (Qwen3-8B and Llama-3.1-8B-Instruct) refuse far less often in Hindi. What they do instead, what changes inside them, and how far steering can bring the refusals back.",
-    "date": "2026-11-01"
+    "date": "2026-11-01",
+    "type": "research"
   },
   {
     "slug": "placeholder-names-privacy",
     "title": "Privacy Tests Can Make AI Look Better at Keeping Secrets",
     "description": "Replacing realistic names with placeholders such as Person A made four open language models protect private information more often, while swapping in other realistic names did not. A pre-specified study of how a benchmark-design choice changes measured privacy behavior.",
-    "date": "2026-10-01"
+    "date": "2026-10-01",
+    "type": "research"
   },
   {
     "slug": "dormant-llm-backdoor-search",
     "title": "Can Autoresearch Find Hidden Backdoors in Language Models?",
     "description": "Autoresearch hands the experiment loop to an AI agent: edit one file, run a fixed test, read one number, keep or revert. What it is, what carries over to new problems, and where it breaks, with a backdoor hunt on Jane Street's Dormant LLM puzzle as the case study.",
-    "date": "2026-03-01"
+    "date": "2026-03-01",
+    "type": "research"
   }
 ]

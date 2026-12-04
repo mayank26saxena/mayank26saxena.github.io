@@ -21,8 +21,13 @@ What it does (it never commits or pushes):
   - adds the site chrome when the page lacks it: breadcrumbs, favicons, canonical and link-preview tags;
   - writes the date in the page's meta line as month and year only ("October 2026");
   - draws blog/SLUG/share.png (1200x630) from the kicker, title, description and the page's split colours;
-  - updates blog/posts.json and the list in blog/index.html (newest first, "Oct 2026"), and the title of any homepage
+  - updates blog/posts.json and the lists in blog/index.html (newest first, "Oct 2026"), and the title of any homepage
     link to the post.
+
+Every post has a type, which decides the list it appears in on /blog/ and on the homepage (the homepage features the
+newest research post). The type is read from the kicker's last part, after the "·", unless --type is given:
+  "... · explainer"                                           -> explainer
+  anything else ("research note", "pre-specified study", ...) -> research
 """
 import argparse
 import hashlib
@@ -52,6 +57,10 @@ CRUMBS_CSS = """<style>
   .crumbs a:hover { color: var(--brand); text-decoration: underline; }
   header.top { padding-top: 44px; }
 </style>"""
+TYPES = {  # type -> (section heading, note under it), in the order the sections appear on /blog/
+    "research": ("Research", "Studies with my own experiments, methods and data."),
+    "explainer": ("Explainers", "How language models work, explained with interactive figures."),
+}
 MONTHS = "January February March April May June July August September October November December".split()
 
 
@@ -121,6 +130,21 @@ def head_tags(url, title, desc, iso):
             f'<meta name="twitter:description" content="{e(desc)}">', f'<meta name="twitter:image" content="{url}share.png">', *FAVICONS]
 
 
+def post_type(kicker):
+    return "explainer" if kicker.split("·")[-1].strip().lower() == "explainer" else "research"
+
+
+def sections(posts):
+    """The post lists on blog/index.html, one section per type that has posts."""
+    out = []
+    for k, (head, note) in TYPES.items():
+        ps = [p for p in posts if p.get("type", "research") == k]
+        if ps:
+            out.append(f'<section class="pl-sec" id="{k}">\n<h2>{head}</h2>\n<p class="pl-note">{note}</p>\n'
+                       f'<ul class="post-list">\n' + "\n".join(list_items(ps)) + "\n</ul>\n</section>")
+    return "\n".join(out)
+
+
 def list_items(posts):
     return [f'<li><a href="{p["slug"]}/"><span class="pl-date">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span>'
             f'<span class="pl-title">{html.escape(p["title"])}</span><span class="pl-desc">{html.escape(p["description"])}</span></a></li>'
@@ -134,6 +158,7 @@ def main():
     ap.add_argument("--date", help="date the post is listed under (YYYY-MM-DD; shown as month and year). Required the first time")
     ap.add_argument("--published", help="publication date for link previews (default: keep the current one, else --date)")
     ap.add_argument("--update-shared", action="store_true", help="replace blog/assets/ style files with the project's copies")
+    ap.add_argument("--type", choices=list(TYPES), help="post type (default: read from the kicker; see above)")
     ap.add_argument("--dry-run", action="store_true", help="list the files that would change and write nothing")
     a = ap.parse_args()
 
@@ -247,13 +272,17 @@ def main():
         sys.exit("matplotlib is missing: run with `uv run bin/publish_post.py ...` (it installs it for this script)")
 
     # list page, posts.json, homepage link titles
-    new = dict(slug=a.slug, title=title, description=desc, date=listed)
-    posts = sorted([p for p in posts if p["slug"] != a.slug] + [new], key=lambda p: p["date"], reverse=True)
+    new = dict(slug=a.slug, title=title, description=desc, date=listed, type=a.type or post_type(kicker))
+    if entry:  # keep any extra fields set by hand, such as the homepage "result" chart
+        new = {**entry, **new}
+    # replace the entry in place so a republished post keeps its place among posts listed on the same date
+    posts = [new if p["slug"] == a.slug else p for p in posts] + ([] if entry else [new])
+    posts = sorted(posts, key=lambda p: p["date"], reverse=True)
     out[BLOG / "posts.json"] = (json.dumps(posts, indent=2, ensure_ascii=False) + "\n").encode()
     lp = (BLOG / "index.html").read_text(encoding="utf-8")
-    lp, n = re.subn(r'(<ul class="post-list">\n).*?(\n</ul>)', lambda m: m.group(1) + "\n".join(list_items(posts)) + m.group(2), lp, count=1, flags=re.S)
+    lp, n = re.subn(r"(<!-- posts:start[^>]*-->\n).*?(\n<!-- posts:end -->)", lambda m: m.group(1) + sections(posts) + m.group(2), lp, count=1, flags=re.S)
     if n != 1:
-        sys.exit('blog/index.html has no <ul class="post-list"> block')
+        sys.exit("blog/index.html has no <!-- posts:start --> ... <!-- posts:end --> block")
     out[BLOG / "index.html"] = lp.encode()
     home = (SITE / "index.html").read_text(encoding="utf-8")
     home = re.sub(rf'(<h[1-4][^>]*><a href="/blog/{a.slug}/">)[^<]*(</a>)', lambda m: m.group(1) + html.escape(title, quote=False) + m.group(2), home)

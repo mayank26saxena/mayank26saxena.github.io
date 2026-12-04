@@ -171,10 +171,10 @@
 </div>
 
 <section id="writing" aria-labelledby="writing-h">
-  <h2 id="writing-h">Writing</h2>
-  <p class="section-note">Notes on experiments with language models.</p>
+  <h2 id="writing-h">Research</h2>
+  <p class="section-note">Studies with my own experiments, methods and data.</p>
 
-  <!-- Featured post: always the newest entry in blog/posts.json (built by the script at the bottom of the page).
+  <!-- Featured post: always the newest research post in blog/posts.json (built by the script at the bottom of the page).
        The markup below is what shows before the script runs. -->
   <article class="feature" id="feature">
     <div>
@@ -185,9 +185,17 @@
     </div>
   </article>
 
-  <!-- All posts except the newest, filled from blog/posts.json. -->
+  <!-- The next research posts, filled from blog/posts.json. -->
   <ul class="list" id="post-list" hidden></ul>
-  <p class="more"><a href="/blog/">All posts</a></p>
+  <p class="more"><a href="/blog/#research">All research</a></p>
+</section>
+
+<!-- Explainers, filled from blog/posts.json; hidden until there is one. -->
+<section id="explainers" aria-labelledby="explainers-h" hidden>
+  <h2 id="explainers-h">Explainers</h2>
+  <p class="section-note">How language models work, explained with interactive figures.</p>
+  <ul class="list"></ul>
+  <p class="more"><a href="/blog/#explainer">All explainers</a></p>
 </section>
 
 <section id="papers" aria-labelledby="papers-h">
@@ -250,7 +258,8 @@
 
 </div>
 <script>
-  // The newest post in blog/posts.json is featured; the next two are listed below it. Older posts are on /blog/.
+  // The newest research post in blog/posts.json is featured and the next two are listed below it; the Explainers
+  // section lists the three newest explainers. Everything is on /blog/. Posts without a "type" count as research.
   // New posts only need an entry in blog/posts.json (add a "result" with bars to show a chart on the card).
   (function () {
     var list = document.getElementById('post-list');
@@ -259,7 +268,16 @@
     var fmt = function (d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); };
     var full = function (d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
     fetch('/blog/posts.json').then(function (r) { return r.json(); }).then(function (posts) {
-      posts = posts.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+      posts = posts.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+      var all = posts, kind = function (k) { return all.filter(function (p) { return (p.type || 'research') === k; }); };
+      var item = function (p) {
+        return '<li><span class="when">' + fmt(p.date) + '</span><div><p class="t"><a href="/blog/' + encodeURIComponent(p.slug) + '/">' +
+          esc(p.title) + '</a></p><p class="by">' + esc(p.description) + '</p></div></li>';
+      };
+      var ex = kind('explainer').slice(0, 3), exSec = document.getElementById('explainers');
+      if (ex.length) { exSec.querySelector('.list').innerHTML = ex.map(item).join(''); exSec.hidden = false; }
+      posts = kind('research');
+      if (!posts.length) return;
       var f = posts[0], url = '/blog/' + encodeURIComponent(f.slug) + '/', res = f.result;
       var html = '<div><p class="date">' + full(f.date) + '</p><h3><a href="' + url + '">' + esc(f.title) + '</a></h3>' +
         '<p class="desc">' + esc(f.description) + '</p><a class="read" href="' + url + '">Read the post</a></div>';
@@ -275,10 +293,7 @@
       card.innerHTML = html;
       posts = posts.slice(1, 3);
       if (!posts.length) return;
-      list.innerHTML = posts.map(function (p) {
-        return '<li><span class="when">' + fmt(p.date) + '</span><div><p class="t"><a href="/blog/' + encodeURIComponent(p.slug) + '/">' +
-          esc(p.title) + '</a></p><p class="by">' + esc(p.description) + '</p></div></li>';
-      }).join('');
+      list.innerHTML = posts.map(item).join('');
       list.hidden = false;
     }).catch(function () {});
   })();

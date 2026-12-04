@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Writing · Mayank Saxena</title>
-<meta name="description" content="Research notes on language models, safety and interpretability by Mayank Saxena.">
+<meta name="description" content="Research and explainers on language models by Mayank Saxena.">
 <link rel="canonical" href="https://mayank26saxena.github.io/blog/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Writing · Mayank Saxena">
-<meta property="og:description" content="Research notes on language models, safety and interpretability by Mayank Saxena.">
+<meta property="og:description" content="Research and explainers on language models by Mayank Saxena.">
 <meta property="og:url" content="https://mayank26saxena.github.io/blog/">
 <meta property="og:image" content="https://mayank26saxena.github.io/assets/img/share.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -29,6 +29,10 @@
   .pl-title { display: block; font: 600 24px/1.2 var(--display); letter-spacing: -.02em; margin-bottom: 6px; }
   .pl-desc { display: block; font: 15px/1.5 var(--sans); color: var(--ink-2); }
   .post-list a:hover .pl-title { color: var(--brand); }
+  .pl-sec { margin: 0 0 44px; }
+  .pl-sec h2 { font: 600 28px/1.1 var(--display); letter-spacing: -.025em; margin: 0 0 6px; scroll-margin-top: 20px; }
+  .pl-note { font: 15px/1.5 var(--sans); color: var(--muted); margin: 0 0 18px; }
+  .pl-sec .post-list { margin-bottom: 0; }
   .home-link { font: 500 13px var(--sans); color: var(--muted); text-decoration: none; }
   .home-link:hover { color: var(--brand); }
   .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
@@ -41,15 +45,29 @@
 <header class="top"><div class="col">
   
   <h1>Writing</h1>
-  <p class="standfirst">Research notes on language models, safety and interpretability.</p>
+  <p class="standfirst">Research on language models, safety and interpretability, and explainers on how the models work.</p>
 </div></header>
 <main><div class="col">
+<!-- posts:start (built by bin/publish_post.py; edit there) -->
+<section class="pl-sec" id="research">
+<h2>Research</h2>
+<p class="pl-note">Studies with my own experiments, methods and data.</p>
 <ul class="post-list">
 <li><a href="connect-four-blocking-neurons/"><span class="pl-date">Nov 2026</span><span class="pl-title">How a Small Transformer Blocks a Vertical Threat in Connect Four</span><span class="pl-desc">A small transformer blocks vertical threats in Connect Four with one attention head, a few directions and seven column alarms. The same parts appear in three training runs, and an AI agent describing neurons blind picked out 14 of the 20 key neurons, and 2 of 20 decoys. With a live demo and a neuron atlas.</span></a></li>
 <li><a href="cross-lingual-safety-gap/"><span class="pl-date">Nov 2026</span><span class="pl-title">AI Chatbots Refuse Harmful Requests Less Often in Hindi</span><span class="pl-desc">Asked the same harmful requests in English and in Hindi, two open chat models (Qwen3-8B and Llama-3.1-8B-Instruct) refuse far less often in Hindi. What they do instead, what changes inside them, and how far steering can bring the refusals back.</span></a></li>
 <li><a href="placeholder-names-privacy/"><span class="pl-date">Oct 2026</span><span class="pl-title">Privacy Tests Can Make AI Look Better at Keeping Secrets</span><span class="pl-desc">Replacing realistic names with placeholders such as Person A made four open language models protect private information more often, while swapping in other realistic names did not. A pre-specified study of how a benchmark-design choice changes measured privacy behavior.</span></a></li>
 <li><a href="dormant-llm-backdoor-search/"><span class="pl-date">Mar 2026</span><span class="pl-title">Can Autoresearch Find Hidden Backdoors in Language Models?</span><span class="pl-desc">Autoresearch hands the experiment loop to an AI agent: edit one file, run a fixed test, read one number, keep or revert. What it is, what carries over to new problems, and where it breaks, with a backdoor hunt on Jane Street&#x27;s Dormant LLM puzzle as the case study.</span></a></li>
 </ul>
+</section>
+<section class="pl-sec" id="explainer">
+<h2>Explainers</h2>
+<p class="pl-note">How language models work, explained with interactive figures.</p>
+<ul class="post-list">
+<li><a href="how-multimodal-models-work/"><span class="pl-date">Dec 2026</span><span class="pl-title">How One AI Model Reads, Sees and Hears</span><span class="pl-desc">How can one model understand text, photos, speech and video? Every input is turned into the same thing, a list of vectors, and one transformer reads them all. An illustrated walk through patches, spectrograms, frames, shared embedding spaces and the three ways models are wired.</span></a></li>
+<li><a href="llm-typos-mishearing/"><span class="pl-date">Dec 2026</span><span class="pl-title">Why AI Reads Past Your Typos and Hears Past the Noise</span><span class="pl-desc">Type “recieved” or mumble “cheesecake” and a language model usually gets what you meant. One old idea, the noisy channel, explains both: weigh what arrived against what makes sense. With real measurements on two open models, and where the same trick backfires.</span></a></li>
+</ul>
+</section>
+<!-- posts:end -->
 </div></main>
 </body>
 </html>
