@@ -21,11 +21,12 @@ What it does (it never commits or pushes):
   - adds the site chrome when the page lacks it: breadcrumbs, favicons, canonical and link-preview tags;
   - writes the date in the page's meta line as month and year only ("October 2026");
   - draws blog/SLUG/share.png (1200x630) from the kicker, title, description and the page's split colours;
-  - updates blog/posts.json and the lists in blog/index.html (newest first, "Oct 2026"), and the title of any homepage
-    link to the post.
+  - updates blog/posts.json, the post lists on /research/ and /explainers/ and the overview cards on /blog/ (newest
+    first, "Oct 2026"), and the title of any homepage link to the post.
 
-Every post has a type, which decides the list it appears in on /blog/ and on the homepage (the homepage features the
-newest research post). The type is read from the kicker's last part, after the "·", unless --type is given:
+Every post has a type, which decides its list page (/research/ or /explainers/; the homepage shows research only). Post
+addresses stay /blog/SLUG/ for every type. The type is read from the kicker's last part, after the "·", unless --type
+is given:
   "... · explainer"                                           -> explainer
   anything else ("research note", "pre-specified study", ...) -> research
 """
@@ -57,10 +58,11 @@ CRUMBS_CSS = """<style>
   .crumbs a:hover { color: var(--brand); text-decoration: underline; }
   header.top { padding-top: 44px; }
 </style>"""
-TYPES = {  # type -> (section heading, note under it), in the order the sections appear on /blog/
-    "research": ("Research", "Studies with my own experiments, methods and data."),
-    "explainer": ("Explainers", "How language models work, explained with interactive figures."),
+TYPES = {  # type -> (heading, note, list page folder), in the order the cards appear on /blog/
+    "research": ("Research", "Studies with my own experiments, methods and data.", "research"),
+    "explainer": ("Explainers", "How language models work, explained with interactive figures.", "explainers"),
 }
+LIST_BLOCK = r"(<!-- posts:start[^>]*-->\n).*?(\n<!-- posts:end -->)"
 MONTHS = "January February March April May June July August September October November December".split()
 
 
@@ -134,21 +136,37 @@ def post_type(kicker):
     return "explainer" if kicker.split("·")[-1].strip().lower() == "explainer" else "research"
 
 
-def sections(posts):
-    """The post lists on blog/index.html: jump links, then one section per type that has posts."""
-    groups = [(k, head, note, [p for p in posts if p.get("type", "research") == k]) for k, (head, note) in TYPES.items()]
-    groups = [g for g in groups if g[3]]
-    out = ['<nav class="pl-jump" aria-label="Sections">' + "".join(f'<a href="#{k}">{head} <span>{len(ps)}</span></a>' for k, head, _, ps in groups) + "</nav>"]
-    for k, head, note, ps in groups:
-        out.append(f'<section class="pl-sec" id="{k}">\n<h2>{head} <span class="pl-n">{len(ps)}</span></h2>\n<p class="pl-note">{note}</p>\n'
-                   f'<ul class="post-list">\n' + "\n".join(list_items(ps)) + "\n</ul>\n</section>")
-    return "\n".join(out)
+def of_type(posts, k):
+    return [p for p in posts if p.get("type", "research") == k]
+
+
+def hub(posts):
+    """The overview on blog/index.html: one card per type that has posts, with its newest titles and a link to its page."""
+    out = []
+    for k, (head, note, folder) in TYPES.items():
+        ps = of_type(posts, k)
+        if not ps:
+            continue
+        items = "".join(f'<li><a href="/blog/{p["slug"]}/"><span class="hub-t">{html.escape(p["title"])}</span>'
+                        f'<span class="hub-d">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span></a></li>' for p in ps[:3])
+        out.append(f'<section class="hub-card" id="{k}">\n<h2><a href="/{folder}/">{head}</a> <span class="pl-n">{len(ps)}</span></h2>\n'
+                   f'<p class="pl-note">{note}</p>\n<ul class="hub-list">{items}</ul>\n'
+                   f'<a class="hub-all" href="/{folder}/">All {head.lower()} ({len(ps)}) →</a>\n</section>')
+    return '<div class="hub">\n' + "\n".join(out) + "\n</div>"
 
 
 def list_items(posts):
-    return [f'<li><a href="{p["slug"]}/"><span class="pl-date">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span>'
+    return [f'<li><a href="/blog/{p["slug"]}/"><span class="pl-date">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span>'
             f'<span class="pl-title">{html.escape(p["title"])}</span><span class="pl-desc">{html.escape(p["description"])}</span></a></li>'
             for p in posts]
+
+
+def fill_list(path, body):
+    """Put body between the <!-- posts:start --> and <!-- posts:end --> markers of a list page."""
+    t, n = re.subn(LIST_BLOCK, lambda m: m.group(1) + body + m.group(2), path.read_text(encoding="utf-8"), count=1, flags=re.S)
+    if n != 1:
+        sys.exit(f"{path.relative_to(SITE)} has no <!-- posts:start --> ... <!-- posts:end --> block")
+    return t.encode()
 
 
 def main():
@@ -279,11 +297,9 @@ def main():
     posts = [new if p["slug"] == a.slug else p for p in posts] + ([] if entry else [new])
     posts = sorted(posts, key=lambda p: p["date"], reverse=True)
     out[BLOG / "posts.json"] = (json.dumps(posts, indent=2, ensure_ascii=False) + "\n").encode()
-    lp = (BLOG / "index.html").read_text(encoding="utf-8")
-    lp, n = re.subn(r"(<!-- posts:start[^>]*-->\n).*?(\n<!-- posts:end -->)", lambda m: m.group(1) + sections(posts) + m.group(2), lp, count=1, flags=re.S)
-    if n != 1:
-        sys.exit("blog/index.html has no <!-- posts:start --> ... <!-- posts:end --> block")
-    out[BLOG / "index.html"] = lp.encode()
+    out[BLOG / "index.html"] = fill_list(BLOG / "index.html", hub(posts))
+    for k, (_, _, folder) in TYPES.items():
+        out[SITE / folder / "index.html"] = fill_list(SITE / folder / "index.html", '<ul class="post-list">\n' + "\n".join(list_items(of_type(posts, k))) + "\n</ul>")
     home = (SITE / "index.html").read_text(encoding="utf-8")
     home = re.sub(rf'(<h[1-4][^>]*><a href="/blog/{a.slug}/">)[^<]*(</a>)', lambda m: m.group(1) + html.escape(title, quote=False) + m.group(2), home)
     out[SITE / "index.html"] = home.encode()

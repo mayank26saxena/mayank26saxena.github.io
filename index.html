@@ -120,13 +120,12 @@
   .more { font: 600 15px var(--sans); margin: 4px 0 44px; }
   .list:not([hidden]) + .more { margin-top: -18px; }
 
-  /* writing: featured research card, then two columns of titles (more research | explainers) */
+  /* research: featured card, then the next posts by title */
   .date .tag { font: 600 11px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--brand); margin-right: 10px; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 30px 0 40px; }
+  .cols { display: grid; grid-template-columns: 1fr; gap: 40px; margin: 30px 0 40px; }
   .cols .col[hidden] { display: none; }
   .col-h { font: 600 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; padding-bottom: 10px;
     border-bottom: 2px solid var(--ink); }
-  #explainers .col-h { border-bottom-color: var(--hi); }
   .mini { list-style: none; padding: 0; margin: 0 0 14px; }
   .mini li { margin: 0; border-bottom: 1px solid var(--rule); }
   .mini a { display: block; padding: 12px 0; color: inherit; text-decoration: none; }
@@ -162,7 +161,6 @@
     .lead { font-size: 20px; }
     .feature { grid-template-columns: 1fr; gap: 24px; padding: 22px 20px 20px; }
     .list li, .cv { grid-template-columns: 1fr; gap: 2px; }
-    .cols { grid-template-columns: 1fr; gap: 36px; }
     .bar nav { gap: 16px; }
   }
 </style>
@@ -172,7 +170,8 @@
 
 <header class="bar">
   <nav aria-label="Site">
-    <a href="/blog/">Writing</a>
+    <a href="/research/">Research</a>
+    <a href="/explainers/">Explainers</a>
     <a href="#papers">Papers</a>
     <a href="/assets/documents/MayankSaxena-Resume.pdf">Resume</a>
   </nav>
@@ -196,32 +195,26 @@
 </div>
 
 <section id="writing" aria-labelledby="writing-h">
-  <h2 id="writing-h">Writing</h2>
-  <p class="section-note">Research on language models, and explainers on how they work.</p>
+  <h2 id="writing-h">Research</h2>
+  <p class="section-note">Studies of language models with my own experiments, methods and data.</p>
 
   <!-- Featured post: always the newest research post in blog/posts.json (built by the script at the bottom of the page).
        The markup below is what shows before the script runs. -->
   <article class="feature" id="feature">
     <div>
-      <p class="date"><span class="tag">Latest research</span>24 November 2026</p>
+      <p class="date"><span class="tag">Latest</span>24 November 2026</p>
       <h3><a href="/blog/connect-four-blocking-neurons/">How a Small Transformer Blocks a Vertical Threat in Connect Four</a></h3>
       <p class="desc">A small transformer learns to block threats in Connect Four. We traced how, from one attention head to seven column alarms, then asked an AI agent to describe its neurons blind. It picked out 14 of the 20 key neurons as block detectors, and 2 of 20 decoys. With a live demo and a neuron atlas.</p>
       <a class="read" href="/blog/connect-four-blocking-neurons/">Read the post</a>
     </div>
   </article>
 
-  <!-- Two columns of titles, filled from blog/posts.json: the next research posts, and the newest explainers
-       (that column stays hidden until there is an explainer). -->
+  <!-- The next research posts by title, filled from blog/posts.json. Explainers are only on /explainers/. -->
   <div class="cols">
     <div class="col" id="more-research" hidden>
       <h3 class="col-h">More research</h3>
       <ul class="mini" id="post-list"></ul>
-      <p class="more"><a href="/blog/#research">All research</a></p>
-    </div>
-    <div class="col" id="explainers" hidden>
-      <h3 class="col-h">Explainers</h3>
-      <ul class="mini"></ul>
-      <p class="more"><a href="/blog/#explainer">All explainers</a></p>
+      <p class="more"><a href="/research/">All research</a></p>
     </div>
   </div>
 </section>
@@ -286,8 +279,8 @@
 
 </div>
 <script>
-  // The newest research post in blog/posts.json is featured; below it, two columns list the next three research posts and
-  // the three newest explainers, by title. Everything is on /blog/. Posts without a "type" count as research.
+  // The newest research post in blog/posts.json is featured; below it, the next three research posts are listed by title.
+  // Explainers are not shown on the homepage (they have their own page, /explainers/). Posts without a "type" count as research.
   // New posts only need an entry in blog/posts.json (add a "result" with bars to show a chart on the card).
   (function () {
     var list = document.getElementById('post-list');
@@ -302,12 +295,10 @@
         return '<li><a href="/blog/' + encodeURIComponent(p.slug) + '/"><span class="t">' + esc(p.title) + '</span><span class="when">' +
           fmt(p.date) + '</span></a></li>';
       };
-      var ex = kind('explainer').slice(0, 3), exCol = document.getElementById('explainers');
-      if (ex.length) { exCol.querySelector('.mini').innerHTML = ex.map(item).join(''); exCol.hidden = false; }
       posts = kind('research');
       if (!posts.length) return;
       var f = posts[0], url = '/blog/' + encodeURIComponent(f.slug) + '/', res = f.result;
-      var html = '<div><p class="date"><span class="tag">Latest research</span>' + full(f.date) + '</p><h3><a href="' + url + '">' + esc(f.title) + '</a></h3>' +
+      var html = '<div><p class="date"><span class="tag">Latest</span>' + full(f.date) + '</p><h3><a href="' + url + '">' + esc(f.title) + '</a></h3>' +
         '<p class="desc">' + esc(f.description) + '</p><a class="read" href="' + url + '">Read the post</a></div>';
       if (res && res.bars) {
         var label = res.title + '. ' + res.bars.map(function (b) { return b.label + ': ' + b.value + ' of ' + b.max; }).join('. ') + '.';
