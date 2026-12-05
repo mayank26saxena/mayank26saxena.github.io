@@ -21,12 +21,12 @@ What it does (it never commits or pushes):
   - adds the site chrome when the page lacks it: breadcrumbs, favicons, canonical and link-preview tags;
   - writes the date in the page's meta line as month and year only ("October 2026");
   - draws blog/SLUG/share.png (1200x630) from the kicker, title, description and the page's split colours;
-  - updates blog/posts.json, the post lists on /research/ and /explainers/ and the overview cards on /blog/ (newest
-    first, "Oct 2026"), and the title of any homepage link to the post.
+  - updates blog/posts.json, the post list on /blog/ (research) or /explainers/ (newest first, "Oct 2026"), and the
+    title of any homepage link to the post.
 
-Every post has a type, which decides its list page (/research/ or /explainers/; the homepage shows research only). Post
-addresses stay /blog/SLUG/ for every type. The type is read from the kicker's last part, after the "·", unless --type
-is given:
+Every post has a type, which decides its list page and breadcrumb: research posts are listed on /blog/ and the homepage;
+explainers only on /explainers/ (linked from the homepage nav). Post addresses stay /blog/SLUG/ for every type. The type
+is read from the kicker's last part, after the "·", unless --type is given:
   "... · explainer"                                           -> explainer
   anything else ("research note", "pre-specified study", ...) -> research
 """
@@ -51,16 +51,16 @@ FAVICONS = [
     '<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png?v=3">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">',
 ]
-CRUMBS = '<div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/blog/">Writing</a></div>'
+CRUMB = '<div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/{folder}/">{name}</a></div>'
 CRUMBS_CSS = """<style>
   .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
   .crumbs a { color: var(--ink-2); text-decoration: none; }
   .crumbs a:hover { color: var(--brand); text-decoration: underline; }
   header.top { padding-top: 44px; }
 </style>"""
-TYPES = {  # type -> (heading, note, list page folder), in the order the cards appear on /blog/
-    "research": ("Research", "Studies with my own experiments, methods and data.", "research"),
-    "explainer": ("Explainers", "How language models work, explained with interactive figures.", "explainers"),
+TYPES = {  # type -> (list page folder, breadcrumb name)
+    "research": ("blog", "Writing"),
+    "explainer": ("explainers", "Explainers"),
 }
 LIST_BLOCK = r"(<!-- posts:start[^>]*-->\n).*?(\n<!-- posts:end -->)"
 MONTHS = "January February March April May June July August September October November December".split()
@@ -138,21 +138,6 @@ def post_type(kicker):
 
 def of_type(posts, k):
     return [p for p in posts if p.get("type", "research") == k]
-
-
-def hub(posts):
-    """The overview on blog/index.html: one card per type that has posts, with its newest titles and a link to its page."""
-    out = []
-    for k, (head, note, folder) in TYPES.items():
-        ps = of_type(posts, k)
-        if not ps:
-            continue
-        items = "".join(f'<li><a href="/blog/{p["slug"]}/"><span class="hub-t">{html.escape(p["title"])}</span>'
-                        f'<span class="hub-d">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span></a></li>' for p in ps[:3])
-        out.append(f'<section class="hub-card" id="{k}">\n<h2><a href="/{folder}/">{head}</a> <span class="pl-n">{len(ps)}</span></h2>\n'
-                   f'<p class="pl-note">{note}</p>\n<ul class="hub-list">{items}</ul>\n'
-                   f'<a class="hub-all" href="/{folder}/">All {head.lower()} ({len(ps)}) →</a>\n</section>')
-    return '<div class="hub">\n' + "\n".join(out) + "\n</div>"
 
 
 def list_items(posts):
@@ -265,9 +250,14 @@ def main():
     iso = a.published or (cur.group(1) if cur else listed)
     url = f"{BASE}/blog/{a.slug}/"
     t = re.sub(r'(<meta name="description" content=".*?">)', lambda m: m.group(1) + "\n" + "\n".join(head_tags(url, title, desc, iso)), t, count=1, flags=re.S)
+    ptype = a.type or post_type(kicker)
+    folder, name = TYPES[ptype]
+    crumb = CRUMB.format(folder=folder, name=name)
     if 'class="col crumbs"' not in t:
         t = t.replace("</head>", CRUMBS_CSS + "\n</head>", 1)
-        t = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + CRUMBS, t, count=1)
+        t = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + crumb, t, count=1)
+    elif ptype != "research":  # an explainer's breadcrumb points to /explainers/ (research crumbs are left as the source has them)
+        t = re.sub(r'<div class="col crumbs">.*?</div>', lambda m: crumb, t, count=1, flags=re.S)
     month = f"{MONTHS[listed_d.month - 1]} {listed_d.year}"
     t = re.sub(r'(<div class="meta">.*?)(?:\d{1,2} )?(?:' + "|".join(MONTHS) + r") \d{4}", lambda m: m.group(1) + month, t, count=1, flags=re.S)
     out[post / "index.html"] = t.encode()
@@ -290,15 +280,14 @@ def main():
         sys.exit("matplotlib is missing: run with `uv run bin/publish_post.py ...` (it installs it for this script)")
 
     # list page, posts.json, homepage link titles
-    new = dict(slug=a.slug, title=title, description=desc, date=listed, type=a.type or post_type(kicker))
+    new = dict(slug=a.slug, title=title, description=desc, date=listed, type=ptype)
     if entry:  # keep any extra fields set by hand, such as the homepage "result" chart
         new = {**entry, **new}
     # replace the entry in place so a republished post keeps its place among posts listed on the same date
     posts = [new if p["slug"] == a.slug else p for p in posts] + ([] if entry else [new])
     posts = sorted(posts, key=lambda p: p["date"], reverse=True)
     out[BLOG / "posts.json"] = (json.dumps(posts, indent=2, ensure_ascii=False) + "\n").encode()
-    out[BLOG / "index.html"] = fill_list(BLOG / "index.html", hub(posts))
-    for k, (_, _, folder) in TYPES.items():
+    for k, (folder, _) in TYPES.items():
         out[SITE / folder / "index.html"] = fill_list(SITE / folder / "index.html", '<ul class="post-list">\n' + "\n".join(list_items(of_type(posts, k))) + "\n</ul>")
     home = (SITE / "index.html").read_text(encoding="utf-8")
     home = re.sub(rf'(<h[1-4][^>]*><a href="/blog/{a.slug}/">)[^<]*(</a>)', lambda m: m.group(1) + html.escape(title, quote=False) + m.group(2), home)

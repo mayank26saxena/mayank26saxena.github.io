@@ -120,29 +120,6 @@
   .more { font: 600 15px var(--sans); margin: 4px 0 44px; }
   .list:not([hidden]) + .more { margin-top: -18px; }
 
-  /* research: featured card, then the next posts by title */
-  .date .tag { font: 600 11px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--brand); margin-right: 10px; }
-  .cols { display: grid; grid-template-columns: 1fr; gap: 40px; margin: 30px 0 40px; }
-  .cols .col[hidden] { display: none; }
-  .col-h { font: 600 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; padding-bottom: 10px;
-    border-bottom: 2px solid var(--ink); }
-  .mini { list-style: none; padding: 0; margin: 0 0 14px; }
-  .mini li { margin: 0; border-bottom: 1px solid var(--rule); }
-  .mini a { display: block; padding: 12px 0; color: inherit; text-decoration: none; }
-  .mini .t { display: block; font: 600 17px/1.3 var(--display); letter-spacing: -.01em; color: var(--ink); }
-  .mini .when { display: block; font: 500 12.5px/1.4 var(--sans); color: var(--muted); margin-top: 3px; }
-  .mini a:hover .t { color: var(--brand); }
-  .cols .more { margin: 0; font-size: 14px; }
-
-  /* papers: one compact entry each (authors, venue and PDF on one line) */
-  .list.papers li { padding: 12px 0; }
-  .list.papers li > div { font: 13.5px/1.5 var(--sans); }  /* line height for the inline authors · venue · PDF line */
-  .list.papers .t { font-size: 16.5px; }
-  .list.papers .by, .list.papers .venue, .list.papers .pl { display: inline; font: 13.5px/1.5 var(--sans); color: var(--muted); margin: 0; }
-  .list.papers .by strong { color: var(--ink-2); }
-  .list.papers .venue::before, .list.papers .pl::before { content: " · "; color: var(--muted); font-style: normal; }
-  .list.papers .pl a { font-weight: 600; }
-
   /* background */
   .cv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 20px; margin: 0 0 36px; }
   .cv dt { font: 500 14px/1.7 var(--sans); color: var(--muted); }
@@ -170,7 +147,7 @@
 
 <header class="bar">
   <nav aria-label="Site">
-    <a href="/research/">Research</a>
+    <a href="/blog/">Writing</a>
     <a href="/explainers/">Explainers</a>
     <a href="#papers">Papers</a>
     <a href="/assets/documents/MayankSaxena-Resume.pdf">Resume</a>
@@ -195,34 +172,29 @@
 </div>
 
 <section id="writing" aria-labelledby="writing-h">
-  <h2 id="writing-h">Research</h2>
-  <p class="section-note">Studies of language models with my own experiments, methods and data.</p>
+  <h2 id="writing-h">Writing</h2>
+  <p class="section-note">Notes on experiments with language models.</p>
 
-  <!-- Featured post: always the newest research post in blog/posts.json (built by the script at the bottom of the page).
+  <!-- Featured post: always the newest research entry in blog/posts.json (built by the script at the bottom of the page).
        The markup below is what shows before the script runs. -->
   <article class="feature" id="feature">
     <div>
-      <p class="date"><span class="tag">Latest</span>24 November 2026</p>
+      <p class="date">24 November 2026</p>
       <h3><a href="/blog/connect-four-blocking-neurons/">How a Small Transformer Blocks a Vertical Threat in Connect Four</a></h3>
       <p class="desc">A small transformer learns to block threats in Connect Four. We traced how, from one attention head to seven column alarms, then asked an AI agent to describe its neurons blind. It picked out 14 of the 20 key neurons as block detectors, and 2 of 20 decoys. With a live demo and a neuron atlas.</p>
       <a class="read" href="/blog/connect-four-blocking-neurons/">Read the post</a>
     </div>
   </article>
 
-  <!-- The next research posts by title, filled from blog/posts.json. Explainers are only on /explainers/. -->
-  <div class="cols">
-    <div class="col" id="more-research" hidden>
-      <h3 class="col-h">More research</h3>
-      <ul class="mini" id="post-list"></ul>
-      <p class="more"><a href="/research/">All research</a></p>
-    </div>
-  </div>
+  <!-- All posts except the newest, filled from blog/posts.json. -->
+  <ul class="list" id="post-list" hidden></ul>
+  <p class="more"><a href="/blog/">All posts</a></p>
 </section>
 
 <section id="papers" aria-labelledby="papers-h">
   <h2 id="papers-h">Papers</h2>
   <p class="section-note">Earlier peer-reviewed work and preprints, most cited first.</p>
-  <ul class="list papers">
+  <ul class="list">
     <li><span class="when">2018</span><div>
       <p class="t"><a href="https://proceedings.mlr.press/v81/madaan18a.html">Analyze, Detect and Remove Gender Stereotyping from Bollywood Movies</a></p>
       <p class="by">N. Madaan, S. Mehta, T. Agrawaal, V. Malhotra, A. Aggarwal, Y. Gupta, <strong>M. Saxena</strong></p>
@@ -279,8 +251,7 @@
 
 </div>
 <script>
-  // The newest research post in blog/posts.json is featured; below it, the next three research posts are listed by title.
-  // Explainers are not shown on the homepage (they have their own page, /explainers/). Posts without a "type" count as research.
+  // The newest research post in blog/posts.json is featured; the next two are listed below it. Older posts are on /blog/.
   // New posts only need an entry in blog/posts.json (add a "result" with bars to show a chart on the card).
   (function () {
     var list = document.getElementById('post-list');
@@ -289,16 +260,12 @@
     var fmt = function (d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); };
     var full = function (d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
     fetch('/blog/posts.json').then(function (r) { return r.json(); }).then(function (posts) {
-      posts = posts.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
-      var all = posts, kind = function (k) { return all.filter(function (p) { return (p.type || 'research') === k; }); };
-      var item = function (p) {
-        return '<li><a href="/blog/' + encodeURIComponent(p.slug) + '/"><span class="t">' + esc(p.title) + '</span><span class="when">' +
-          fmt(p.date) + '</span></a></li>';
-      };
-      posts = kind('research');
+      // research only: explainers are listed on /explainers/ (linked from the nav), never here
+      posts = posts.filter(function (p) { return (p.type || 'research') === 'research'; })
+        .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
       if (!posts.length) return;
       var f = posts[0], url = '/blog/' + encodeURIComponent(f.slug) + '/', res = f.result;
-      var html = '<div><p class="date"><span class="tag">Latest</span>' + full(f.date) + '</p><h3><a href="' + url + '">' + esc(f.title) + '</a></h3>' +
+      var html = '<div><p class="date">' + full(f.date) + '</p><h3><a href="' + url + '">' + esc(f.title) + '</a></h3>' +
         '<p class="desc">' + esc(f.description) + '</p><a class="read" href="' + url + '">Read the post</a></div>';
       if (res && res.bars) {
         var label = res.title + '. ' + res.bars.map(function (b) { return b.label + ': ' + b.value + ' of ' + b.max; }).join('. ') + '.';
@@ -310,10 +277,13 @@
         card.classList.remove('solo');
       } else { card.classList.add('solo'); }
       card.innerHTML = html;
-      posts = posts.slice(1, 4);
+      posts = posts.slice(1, 3);
       if (!posts.length) return;
-      list.innerHTML = posts.map(item).join('');
-      document.getElementById('more-research').hidden = false;
+      list.innerHTML = posts.map(function (p) {
+        return '<li><span class="when">' + fmt(p.date) + '</span><div><p class="t"><a href="/blog/' + encodeURIComponent(p.slug) + '/">' +
+          esc(p.title) + '</a></p><p class="by">' + esc(p.description) + '</p></div></li>';
+      }).join('');
+      list.hidden = false;
     }).catch(function () {});
   })();
 </script>
