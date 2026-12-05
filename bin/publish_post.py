@@ -288,7 +288,8 @@ def main():
     if entry:  # keep any extra fields set by hand, such as the homepage "result" chart
         new = {**entry, **new}
     # replace the entry in place so a republished post keeps its place among posts listed on the same date
-    posts = [new if p["slug"] == a.slug else p for p in posts] + ([] if entry else [new])
+    # a new post goes first, so the stable sort below lists it above older posts with the same date
+    posts = ([] if entry else [new]) + [new if p["slug"] == a.slug else p for p in posts]
     posts = sorted(posts, key=lambda p: p["date"], reverse=True)
     out[BLOG / "posts.json"] = (json.dumps(posts, indent=2, ensure_ascii=False) + "\n").encode()
     for k, (folder, _) in TYPES.items():

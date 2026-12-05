@@ -1,5 +1,12 @@
 [
   {
+    "slug": "how-to-look-inside-a-language-model",
+    "title": "How Do You Look Inside a Language Model?",
+    "description": "A visual guide to the basic tools of interpretability: the residual stream, attention, neurons and features, superposition, and the experiments that test a story about what a model is doing. With seven interactive figures and real numbers from GPT-2 Small.",
+    "date": "2026-12-05",
+    "type": "explainer"
+  },
+  {
     "slug": "benchmarks-vs-evals",
     "title": "A Model Can Ace the Exam and Still Fail Your Users",
     "description": "A benchmark tells you which AI model is better in general; an eval tells you whether your product works for your users. What each one is, a Hindi safety result that shows the gap, and six steps to build your own eval.",
