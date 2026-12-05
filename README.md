@@ -15,5 +15,5 @@ Add `--dry-run` to see which files would change. The page's `<h1>`, meta descrip
 and share image. The script never commits; review with `git diff`, then commit and push to publish.
 
 Posts come in two types, each with its own list page: **research** (`/blog/`, "Research") and **explainer**
-(`/explainers/`, linked from the homepage nav). The homepage shows research only. Every post stays at `/blog/<slug>/`.
+(`/explainers/`, linked from the homepage nav). The homepage shows research only, and `/explainers/` lists posts without dates. Every post stays at `/blog/<slug>/`.
 The type is read from the kicker's last part (`... · explainer`; anything else is research), or set with `--type`.

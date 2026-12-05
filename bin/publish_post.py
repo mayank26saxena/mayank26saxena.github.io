@@ -140,9 +140,13 @@ def of_type(posts, k):
     return [p for p in posts if p.get("type", "research") == k]
 
 
-def list_items(posts):
-    return [f'<li><a href="/blog/{p["slug"]}/"><span class="pl-date">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span>'
-            f'<span class="pl-title">{html.escape(p["title"])}</span><span class="pl-desc">{html.escape(p["description"])}</span></a></li>'
+UNDATED = {"explainer"}  # list pages that show no date (explainers are written whenever the topic comes up)
+
+
+def list_items(posts, dated=True):
+    return [f'<li><a href="/blog/{p["slug"]}/">'
+            + (f'<span class="pl-date">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span>' if dated else "")
+            + f'<span class="pl-title">{html.escape(p["title"])}</span><span class="pl-desc">{html.escape(p["description"])}</span></a></li>'
             for p in posts]
 
 
@@ -288,7 +292,7 @@ def main():
     posts = sorted(posts, key=lambda p: p["date"], reverse=True)
     out[BLOG / "posts.json"] = (json.dumps(posts, indent=2, ensure_ascii=False) + "\n").encode()
     for k, (folder, _) in TYPES.items():
-        out[SITE / folder / "index.html"] = fill_list(SITE / folder / "index.html", '<ul class="post-list">\n' + "\n".join(list_items(of_type(posts, k))) + "\n</ul>")
+        out[SITE / folder / "index.html"] = fill_list(SITE / folder / "index.html", '<ul class="post-list">\n' + "\n".join(list_items(of_type(posts, k), dated=k not in UNDATED)) + "\n</ul>")
     home = (SITE / "index.html").read_text(encoding="utf-8")
     home = re.sub(rf'(<h[1-4][^>]*><a href="/blog/{a.slug}/">)[^<]*(</a>)', lambda m: m.group(1) + html.escape(title, quote=False) + m.group(2), home)
     out[SITE / "index.html"] = home.encode()
