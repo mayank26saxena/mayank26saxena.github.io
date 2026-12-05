@@ -59,7 +59,7 @@ CRUMBS_CSS = """<style>
   header.top { padding-top: 44px; }
 </style>"""
 TYPES = {  # type -> (list page folder, breadcrumb name)
-    "research": ("blog", "Writing"),
+    "research": ("blog", "Research"),
     "explainer": ("explainers", "Explainers"),
 }
 LIST_BLOCK = r"(<!-- posts:start[^>]*-->\n).*?(\n<!-- posts:end -->)"
