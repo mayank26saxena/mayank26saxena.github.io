@@ -120,6 +120,30 @@
   .more { font: 600 15px var(--sans); margin: 4px 0 44px; }
   .list:not([hidden]) + .more { margin-top: -18px; }
 
+  /* writing: featured research card, then two columns of titles (more research | explainers) */
+  .date .tag { font: 600 11px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--brand); margin-right: 10px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 30px 0 40px; }
+  .cols .col[hidden] { display: none; }
+  .col-h { font: 600 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink); }
+  #explainers .col-h { border-bottom-color: var(--hi); }
+  .mini { list-style: none; padding: 0; margin: 0 0 14px; }
+  .mini li { margin: 0; border-bottom: 1px solid var(--rule); }
+  .mini a { display: block; padding: 12px 0; color: inherit; text-decoration: none; }
+  .mini .t { display: block; font: 600 17px/1.3 var(--display); letter-spacing: -.01em; color: var(--ink); }
+  .mini .when { display: block; font: 500 12.5px/1.4 var(--sans); color: var(--muted); margin-top: 3px; }
+  .mini a:hover .t { color: var(--brand); }
+  .cols .more { margin: 0; font-size: 14px; }
+
+  /* papers: one compact entry each (authors, venue and PDF on one line) */
+  .list.papers li { padding: 12px 0; }
+  .list.papers li > div { font: 13.5px/1.5 var(--sans); }  /* line height for the inline authors · venue · PDF line */
+  .list.papers .t { font-size: 16.5px; }
+  .list.papers .by, .list.papers .venue, .list.papers .pl { display: inline; font: 13.5px/1.5 var(--sans); color: var(--muted); margin: 0; }
+  .list.papers .by strong { color: var(--ink-2); }
+  .list.papers .venue::before, .list.papers .pl::before { content: " · "; color: var(--muted); font-style: normal; }
+  .list.papers .pl a { font-weight: 600; }
+
   /* background */
   .cv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 20px; margin: 0 0 36px; }
   .cv dt { font: 500 14px/1.7 var(--sans); color: var(--muted); }
@@ -138,6 +162,7 @@
     .lead { font-size: 20px; }
     .feature { grid-template-columns: 1fr; gap: 24px; padding: 22px 20px 20px; }
     .list li, .cv { grid-template-columns: 1fr; gap: 2px; }
+    .cols { grid-template-columns: 1fr; gap: 36px; }
     .bar nav { gap: 16px; }
   }
 </style>
@@ -171,37 +196,40 @@
 </div>
 
 <section id="writing" aria-labelledby="writing-h">
-  <h2 id="writing-h">Research</h2>
-  <p class="section-note">Studies with my own experiments, methods and data.</p>
+  <h2 id="writing-h">Writing</h2>
+  <p class="section-note">Research on language models, and explainers on how they work.</p>
 
   <!-- Featured post: always the newest research post in blog/posts.json (built by the script at the bottom of the page).
        The markup below is what shows before the script runs. -->
   <article class="feature" id="feature">
     <div>
-      <p class="date">24 November 2026</p>
+      <p class="date"><span class="tag">Latest research</span>24 November 2026</p>
       <h3><a href="/blog/connect-four-blocking-neurons/">How a Small Transformer Blocks a Vertical Threat in Connect Four</a></h3>
       <p class="desc">A small transformer learns to block threats in Connect Four. We traced how, from one attention head to seven column alarms, then asked an AI agent to describe its neurons blind. It picked out 14 of the 20 key neurons as block detectors, and 2 of 20 decoys. With a live demo and a neuron atlas.</p>
       <a class="read" href="/blog/connect-four-blocking-neurons/">Read the post</a>
     </div>
   </article>
 
-  <!-- The next research posts, filled from blog/posts.json. -->
-  <ul class="list" id="post-list" hidden></ul>
-  <p class="more"><a href="/blog/#research">All research</a></p>
-</section>
-
-<!-- Explainers, filled from blog/posts.json; hidden until there is one. -->
-<section id="explainers" aria-labelledby="explainers-h" hidden>
-  <h2 id="explainers-h">Explainers</h2>
-  <p class="section-note">How language models work, explained with interactive figures.</p>
-  <ul class="list"></ul>
-  <p class="more"><a href="/blog/#explainer">All explainers</a></p>
+  <!-- Two columns of titles, filled from blog/posts.json: the next research posts, and the newest explainers
+       (that column stays hidden until there is an explainer). -->
+  <div class="cols">
+    <div class="col" id="more-research" hidden>
+      <h3 class="col-h">More research</h3>
+      <ul class="mini" id="post-list"></ul>
+      <p class="more"><a href="/blog/#research">All research</a></p>
+    </div>
+    <div class="col" id="explainers" hidden>
+      <h3 class="col-h">Explainers</h3>
+      <ul class="mini"></ul>
+      <p class="more"><a href="/blog/#explainer">All explainers</a></p>
+    </div>
+  </div>
 </section>
 
 <section id="papers" aria-labelledby="papers-h">
   <h2 id="papers-h">Papers</h2>
   <p class="section-note">Earlier peer-reviewed work and preprints, most cited first.</p>
-  <ul class="list">
+  <ul class="list papers">
     <li><span class="when">2018</span><div>
       <p class="t"><a href="https://proceedings.mlr.press/v81/madaan18a.html">Analyze, Detect and Remove Gender Stereotyping from Bollywood Movies</a></p>
       <p class="by">N. Madaan, S. Mehta, T. Agrawaal, V. Malhotra, A. Aggarwal, Y. Gupta, <strong>M. Saxena</strong></p>
@@ -258,8 +286,8 @@
 
 </div>
 <script>
-  // The newest research post in blog/posts.json is featured and the next two are listed below it; the Explainers
-  // section lists the three newest explainers. Everything is on /blog/. Posts without a "type" count as research.
+  // The newest research post in blog/posts.json is featured; below it, two columns list the next three research posts and
+  // the three newest explainers, by title. Everything is on /blog/. Posts without a "type" count as research.
   // New posts only need an entry in blog/posts.json (add a "result" with bars to show a chart on the card).
   (function () {
     var list = document.getElementById('post-list');
@@ -271,15 +299,15 @@
       posts = posts.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
       var all = posts, kind = function (k) { return all.filter(function (p) { return (p.type || 'research') === k; }); };
       var item = function (p) {
-        return '<li><span class="when">' + fmt(p.date) + '</span><div><p class="t"><a href="/blog/' + encodeURIComponent(p.slug) + '/">' +
-          esc(p.title) + '</a></p><p class="by">' + esc(p.description) + '</p></div></li>';
+        return '<li><a href="/blog/' + encodeURIComponent(p.slug) + '/"><span class="t">' + esc(p.title) + '</span><span class="when">' +
+          fmt(p.date) + '</span></a></li>';
       };
-      var ex = kind('explainer').slice(0, 3), exSec = document.getElementById('explainers');
-      if (ex.length) { exSec.querySelector('.list').innerHTML = ex.map(item).join(''); exSec.hidden = false; }
+      var ex = kind('explainer').slice(0, 3), exCol = document.getElementById('explainers');
+      if (ex.length) { exCol.querySelector('.mini').innerHTML = ex.map(item).join(''); exCol.hidden = false; }
       posts = kind('research');
       if (!posts.length) return;
       var f = posts[0], url = '/blog/' + encodeURIComponent(f.slug) + '/', res = f.result;
-      var html = '<div><p class="date">' + full(f.date) + '</p><h3><a href="' + url + '">' + esc(f.title) + '</a></h3>' +
+      var html = '<div><p class="date"><span class="tag">Latest research</span>' + full(f.date) + '</p><h3><a href="' + url + '">' + esc(f.title) + '</a></h3>' +
         '<p class="desc">' + esc(f.description) + '</p><a class="read" href="' + url + '">Read the post</a></div>';
       if (res && res.bars) {
         var label = res.title + '. ' + res.bars.map(function (b) { return b.label + ': ' + b.value + ' of ' + b.max; }).join('. ') + '.';
@@ -291,10 +319,10 @@
         card.classList.remove('solo');
       } else { card.classList.add('solo'); }
       card.innerHTML = html;
-      posts = posts.slice(1, 3);
+      posts = posts.slice(1, 4);
       if (!posts.length) return;
       list.innerHTML = posts.map(item).join('');
-      list.hidden = false;
+      document.getElementById('more-research').hidden = false;
     }).catch(function () {});
   })();
 </script>

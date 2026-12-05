@@ -135,13 +135,13 @@ def post_type(kicker):
 
 
 def sections(posts):
-    """The post lists on blog/index.html, one section per type that has posts."""
-    out = []
-    for k, (head, note) in TYPES.items():
-        ps = [p for p in posts if p.get("type", "research") == k]
-        if ps:
-            out.append(f'<section class="pl-sec" id="{k}">\n<h2>{head}</h2>\n<p class="pl-note">{note}</p>\n'
-                       f'<ul class="post-list">\n' + "\n".join(list_items(ps)) + "\n</ul>\n</section>")
+    """The post lists on blog/index.html: jump links, then one section per type that has posts."""
+    groups = [(k, head, note, [p for p in posts if p.get("type", "research") == k]) for k, (head, note) in TYPES.items()]
+    groups = [g for g in groups if g[3]]
+    out = ['<nav class="pl-jump" aria-label="Sections">' + "".join(f'<a href="#{k}">{head} <span>{len(ps)}</span></a>' for k, head, _, ps in groups) + "</nav>"]
+    for k, head, note, ps in groups:
+        out.append(f'<section class="pl-sec" id="{k}">\n<h2>{head} <span class="pl-n">{len(ps)}</span></h2>\n<p class="pl-note">{note}</p>\n'
+                   f'<ul class="post-list">\n' + "\n".join(list_items(ps)) + "\n</ul>\n</section>")
     return "\n".join(out)
 
 
