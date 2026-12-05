@@ -1,5 +1,12 @@
 [
   {
+    "slug": "benchmarks-vs-evals",
+    "title": "A Model Can Ace the Exam and Still Fail Your Users",
+    "description": "A benchmark tells you which AI model is better in general; an eval tells you whether your product works for your users. What each one is, a Hindi safety result that shows the gap, and six steps to build your own eval.",
+    "date": "2026-12-05",
+    "type": "explainer"
+  },
+  {
     "slug": "how-multimodal-models-work",
     "title": "How One AI Model Reads, Sees and Hears",
     "description": "How can one model understand text, photos, speech and video? Every input is turned into the same thing, a list of vectors, and one transformer reads them all. An illustrated walk through patches, spectrograms, frames, shared embedding spaces and the three ways models are wired.",
