@@ -204,8 +204,33 @@
         xs.forEach((v, i) => g.tip(g.add("circle", { cx: x(v), cy: y(ys[i]), r: 4, fill: col }), `${k}, width ${v}: ${ys[i].toLocaleString()} ${nm}`));
         const last = ys[ys.length - 1];
         g.add("text", { x: x(xs[xs.length - 1]) + 7, y: y(last) + 4, class: "num", fill: col }, last >= 1000 ? (last / 1000).toFixed(1) + "k" : last);
-        d.seeds.forEach((sd, i) => g.tip(g.add("circle", { cx: x(256), cy: y(sd[s][k]), r: 6.5, fill: "none", stroke: col, "stroke-width": 1.4 }),
-          `retrained copy ${i + 1}, ${k}: ${sd[s][k].toLocaleString()} ${nm}`));
+        d.seeds.forEach((sd) => g.tip(g.add("circle", { cx: x(sd.w), cy: y(sd[s][k]), r: 6.5, fill: "none", stroke: col, "stroke-width": 1.4 }),
+          `another training run, width ${sd.w}, ${k}: ${sd[s][k].toLocaleString()} ${nm}`));
+      });
+    });
+  }
+
+  // Figure 6: units of each basis needed for 80% of the push, per orientation (small multiples, log x)
+  function bases(el) {
+    const d = F.bases, keys = ["vertical", "horizontal", "diagonal"], w = W(el), stack = w < 640, LW = 116;
+    const pw = stack ? w - LW : (w - LW - 24) / 3;
+    const rows = [["dirs", "contrast directions", css("--me")], ["pca", "PCA", "#8a9194"], ["neurons", "neurons", css("--ink-2")],
+                  ["rot", "random rotations", "#8a9194"], ["sae", "autoencoder*", "#8a9194"]];
+    const rh = 26, m = { r: 44, t: 24, b: 30 }, ph = m.t + rows.length * rh + m.b;
+    const g = svg(el, w, stack ? ph * 3 + 20 : ph);
+    keys.forEach((k, j) => {
+      const ox = stack ? LW : LW + j * (pw + 12), oy = stack ? j * (ph + 10) : 0, left = 4;
+      const x = (v) => ox + left + (Math.log10(v) / Math.log10(30000)) * (pw - left - m.r);
+      g.add("text", { x: ox + left, y: oy + 13, "font-weight": 600, "font-size": 12.5 }, k);
+      [1, 10, 100, 1000, 10000].forEach((t) => { g.add("line", { x1: x(t), x2: x(t), y1: oy + m.t, y2: oy + ph - m.b, stroke: css("--rule") });
+        g.add("text", { x: x(t), y: oy + ph - m.b + 14, "text-anchor": "middle", class: "num" }, t >= 1000 ? t / 1000 + "k" : t); });
+      rows.forEach(([b, nm, col], i) => {
+        const yy = oy + m.t + i * rh + rh / 2, vs = [].concat(d[k][b]);
+        if (stack || j === 0) g.add("text", { x: LW - 10, y: yy + 4, "text-anchor": "end", class: "lab" }, nm);
+        vs.forEach((v) => g.tip(g.add("circle", { cx: x(v), cy: yy, r: b === "neurons" || b === "dirs" ? 5.5 : 4.5, fill: b === "sae" ? "none" : col, stroke: col, "stroke-width": 1.5 }),
+          `${k}, ${nm.replace("*", "")}: ${v.toLocaleString()} units`));
+        const v = Math.max(...vs), kf = (z) => (z >= 1000 ? (z / 1000).toFixed(z % 1000 ? 1 : 0) + "k" : String(z));
+        g.add("text", { x: x(v) + 8, y: yy + 4, class: "num" }, [...new Set(vs.map(kf))].join("/"));
       });
     });
   }
@@ -225,7 +250,7 @@
     });
   }
 
-  const draws = [["#fig-lens .chart", lens], ["#fig-removal .chart", removal], ["#fig-board .chart", board], ["#fig-curves .chart", curves], ["#fig-circuit .chart", circuit], ["#fig-switch .chart", switches], ["#fig-testb .chart", testb], ["#fig-ladder .chart", ladder], ["#fig-coverage .chart", coverage], ["#fig-width .chart", width], ["#fig-progress .chart", progress]];
+  const draws = [["#fig-lens .chart", lens], ["#fig-removal .chart", removal], ["#fig-board .chart", board], ["#fig-curves .chart", curves], ["#fig-circuit .chart", circuit], ["#fig-switch .chart", switches], ["#fig-testb .chart", testb], ["#fig-ladder .chart", ladder], ["#fig-coverage .chart", coverage], ["#fig-width .chart", width], ["#fig-bases .chart", bases], ["#fig-progress .chart", progress]];
   function drawAll() { draws.forEach(([s, f]) => { const el = document.querySelector(s); if (el && el.offsetParent !== null) f(el); }); }
   drawAll();
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });

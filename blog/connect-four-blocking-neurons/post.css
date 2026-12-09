@@ -5,6 +5,7 @@
 .legend i.ring { background: var(--card); border: 1.6px solid var(--ink-2); border-radius: 50%; width: 9px; height: 9px; }
 .fig .chart svg { max-width: 100%; height: auto; }
 .fig .chart svg text { font-family: var(--sans); fill: var(--ink); }
+.fig .chart svg .lab { font-size: 12px; fill: var(--ink-2); }
 .fig .chart svg .num { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
 section.appendix h2 { margin-top: 56px; }
 #described td:nth-child(3), #described-short td:nth-child(2) { font-family: var(--serif); font-size: 14px; }
