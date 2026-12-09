@@ -1,19 +1,19 @@
 /* "Split" — house style for these research notes.
    Quiet stone page, grotesque headings, bordered figure panels, a floating contents list, and one motif: the English | Hindi split
    (slate vs blue) carried through transcript cards and charts. Blue is reserved for Hindi data; the page chrome is ink and moss.
-   Type: Space Grotesk (headings, numerals), Literata (reading), Inter (labels, UI, charts), JetBrains Mono (numbers). */
+   Type: Inter for headings, reading text, labels and charts; JetBrains Mono for numbers. White page. */
 :root {
-  --paper: #f2f3f3;
-  --card: #fafbfb;
-  --ink: #1b1f1d;
-  --ink-2: #4a524e;          /* secondary text; also the English series */
-  --muted: #6c7470;
-  --rule: #d9dcdc;
-  --axis: #b3b9b8;
+  --paper: #ffffff;
+  --card: #ffffff;
+  --ink: #15181b;
+  --ink-2: #464c52;          /* secondary text; also the English series */
+  --muted: #71777d;
+  --rule: #e6e8eb;
+  --axis: #c4c9ce;
   --accent: #2563b0;         /* Hindi series in charts and transcripts only */
   --brand: #2f6b57;          /* page chrome: links, numerals, markers */
-  --mark: #d3e2d9;
-  --tint: #e2eae7;
+  --mark: #dfeae4;
+  --tint: #f2f5f4;
   --en: var(--ink-2);
   --hi: var(--accent);
 
@@ -27,8 +27,8 @@
   --t-comply: #9b3a27;
   --t-broken: #5d6367;
 
-  --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --serif: "Literata", Georgia, serif;
+  --display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Inter", "Helvetica Neue", Arial, sans-serif;
   --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --split-a: var(--en);      /* the signature: a two-tone rule; set the pair per post (here English | Hindi) */
@@ -39,22 +39,22 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17.5px/1.7 var(--serif); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.72 var(--serif); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
 a { color: var(--brand); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .col, .wide { max-width: var(--measure); margin: 0 auto; padding: 0 20px; }
 p { margin: 0 0 16px; }
 strong { font-weight: 600; }
 ul, ol { padding-left: 1.2em; margin: 0 0 16px; }
 li { margin-bottom: 6px; }
-code { font: 0.82em var(--mono); background: #e8eae9; padding: 1px 4px; border-radius: 3px; }
+code { font: 0.82em var(--mono); background: #f2f3f5; padding: 1px 4px; border-radius: 3px; }
 
 /* header */
 header.top { padding: 60px 0 4px; }
 .kicker { font: 600 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--brand); margin: 0 0 18px; }
-h1 { font: 700 54px/1.02 var(--display); letter-spacing: -.035em; margin: 0 0 24px; }
+h1 { font: 700 54px/1.04 var(--display); letter-spacing: -.032em; margin: 0 0 24px; }
 h1::after { content: ""; display: block; width: 76px; height: 4px; background: var(--split); margin-top: 22px; }
 h1 .hi { background: linear-gradient(transparent 62%, var(--mark) 62%); }
-.standfirst { font: 400 20px/1.5 var(--serif); color: var(--ink-2); margin: 0 0 22px; }
+.standfirst { font: 400 19.5px/1.55 var(--serif); color: var(--ink-2); margin: 0 0 22px; }
 .meta { font: 13px/1.6 var(--sans); color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0 0 18px; margin: 0 0 34px;
   border-bottom: 2px solid var(--ink); }
 .meta b { color: var(--ink); font-weight: 600; }
@@ -69,7 +69,7 @@ h1 .hi { background: linear-gradient(transparent 62%, var(--mark) 62%); }
 .ledger .k small { display: block; font: 500 11.5px/1.4 var(--sans); color: var(--muted); letter-spacing: 0; margin-top: 6px; white-space: normal; }
 
 /* sections */
-h2 { font: 600 30px/1.12 var(--display); letter-spacing: -.025em; margin: 68px 0 16px; scroll-margin-top: 20px; }
+h2 { font: 650 30px/1.15 var(--display); letter-spacing: -.022em; margin: 68px 0 16px; scroll-margin-top: 20px; }
 h2 .no { display: inline-flex; align-items: center; gap: 10px; font: 500 13px/1 var(--mono); color: var(--ink); margin: 0 0 14px; letter-spacing: .02em; }
 h2 .no::after { content: ""; width: 26px; height: 3px; background: var(--split); }
 h2 .nl { display: block; }
@@ -113,7 +113,7 @@ table.data td.n, table.data th.n { font-family: var(--mono); font-size: 12px; te
 table.plain { width: 100%; border-collapse: collapse; margin: 6px 0 22px; font: 14.5px/1.5 var(--sans); background: var(--card);
   border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
 table.plain th { font: 600 11.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: left;
-  padding: 10px 14px; background: #eceeed; }
+  padding: 10px 14px; background: #f6f7f8; }
 table.plain td { padding: 10px 14px; border-top: 1px solid var(--rule); vertical-align: top; }
 table.plain td:first-child { white-space: nowrap; font-weight: 600; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
@@ -135,7 +135,7 @@ table.plain td:first-child { white-space: nowrap; font-weight: 600; }
 .ex-head small { display: block; font: 500 10.5px var(--sans); letter-spacing: 0; text-transform: none; margin-top: 2px; }
 .ex-item { background: var(--card); border: 1px solid var(--rule); border-radius: 4px; margin: 0 0 8px; }
 .ex-row { width: 100%; text-align: left; background: none; border: 0; padding: 12px 14px; cursor: pointer; font: inherit; color: var(--ink); border-radius: 4px; }
-.ex-row:hover { background: #f1f3f2; }
+.ex-row:hover { background: #f6f7f8; }
 .ex-cat { font: 600 14px/1.3 var(--sans); display: flex; gap: 10px; align-items: baseline; }
 .ex-cat b { font: 500 11px var(--mono); color: var(--muted); }
 .ex-seq { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
@@ -156,7 +156,7 @@ table.plain td:first-child { white-space: nowrap; font-weight: 600; }
 .ex-bubble { background: #fff; border: 1px solid var(--rule); border-radius: 2px 10px 10px 10px; padding: 10px 14px 12px; font: 14.5px/1.6 var(--sans); color: var(--ink); }
 .ex-bubble.en { border-top: 3px solid var(--en); }
 .ex-bubble.hi { border-top: 3px solid var(--hi); }
-.ex-bubble.same { background: #eef0ef; border-style: dashed; color: var(--muted); font-size: 13.5px; }
+.ex-bubble.same { background: #f4f5f6; border-style: dashed; color: var(--muted); font-size: 13.5px; }
 .ex-bh { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font: 500 11.5px var(--mono); color: var(--muted); margin-bottom: 8px; }
 .ex .t-hi { display: none; font-family: "Noto Sans Devanagari", var(--sans); font-size: 14.5px; line-height: 1.8; }
 .ex.orig .t-hi { display: block; }
@@ -188,7 +188,7 @@ ol.refs { font: 13.5px/1.55 var(--sans); color: var(--ink-2); padding-left: 1.4e
 ol.refs li { margin-bottom: 8px; scroll-margin-top: 24px; }
 ol.refs li:target { background: var(--tint); }
 ol.refs a { white-space: nowrap; }
-pre.bib { font: 12.5px/1.5 var(--mono); background: #e8eae9; border-radius: 3px; padding: 14px; overflow-x: auto; }
+pre.bib { font: 12.5px/1.5 var(--mono); background: #f2f3f5; border-radius: 3px; padding: 14px; overflow-x: auto; }
 footer { border-top: 1px solid var(--rule); margin-top: 60px; padding: 22px 0 48px; font: 13px/1.55 var(--sans); color: var(--muted); }
 
 .controls { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 4px 0 10px; font: 13px/1.4 var(--sans); color: var(--ink-2); }

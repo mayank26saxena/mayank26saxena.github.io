@@ -127,7 +127,7 @@
       if (st.e) g.add("text", { x: mx, y: narrow ? y0 + 84 : y0 + 44, "font-size": 12, style: `fill:${css("--muted")}` }, st.e);
       const col = last ? css("--me") : css("--bad");
       g.add("text", { x: rx, y: y0 + 22, "text-anchor": "end", "font-size": 10.5, style: `fill:${css("--muted")}` }, last ? "intact" : "switched off");
-      g.tip(g.add("text", { x: rx, y: y0 + 46, "text-anchor": "end", "font-size": 22, "font-weight": 700, style: `fill:${col};font-family:Space Grotesk,sans-serif` }, pc(acc)),
+      g.tip(g.add("text", { x: rx, y: y0 + 46, "text-anchor": "end", "font-size": 22, "font-weight": 700, style: `fill:${col};font-family:Inter,sans-serif` }, pc(acc)),
         last ? `intact model: ${pc(acc, 1)} of vertical threats blocked` : `${st.t} switched off: ${pc(acc, 1)} blocked (intact ${pc(d.acc.none, 1)})`);
       if (i < steps.length - 1) { const ax = 18, ay = y0 + bh + 3; g.add("path", { d: `M${ax},${ay} L${ax},${ay + gap - 6} M${ax - 5},${ay + gap - 12} L${ax},${ay + gap - 6} L${ax + 5},${ay + gap - 12}`, stroke: css("--ink-2"), fill: "none", "stroke-width": 1.6 }); }
     });
