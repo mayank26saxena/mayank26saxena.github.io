@@ -77,9 +77,9 @@
   <p>To find the parts that block, we compared each threat position with its twin: the same game with the opponent's last move played somewhere harmless. Swapping a part's activity in from the twin shows how much of the push towards the block it carries (<a href="#appendix-b">Appendix B</a>). By a rule fixed in advance, the smallest set of neurons carrying 80% of the push has 53 members: 17 in layers 0–4 and 36 in the last layer. It works in four steps (Figure 2).</p>
   <figure class="fig" id="fig-circuit">
     <p class="fig-title">Four steps from your stones to the block</p>
-    <p class="fig-sub">The vertical-block circuit; on the right, vertical blocks with each step switched off</p>
+    <p class="fig-sub">The vertical-block circuit, top to bottom. "Push": how strongly the model leans towards the blocking move; the steps form a chain, so their shares overlap rather than add up. On the right: how often the model still blocks with that step switched off.</p>
     <div class="chart"></div>
-    <figcaption><b>Figure 2:</b> switching a step off drops vertical blocks from 100% to the number under it. <a href="demo/index.html">Try it in the demo →</a></figcaption>
+    <figcaption><b>Figure 2:</b> the intact model blocks 100% of vertical threats; switching off any one step leaves 64%–73%. <a href="demo/index.html">Try it in the demo →</a></figcaption>
   </figure>
   <p><b>It gathers your recent moves.</b> Head 2 of layer 0 puts 66% of its attention on the moves of the player who just moved, mostly the latest two. A vertical three is usually built from those moves; on its own the head carries 44% of the push.</p>
   <p><b>The threat travels as a few directions.</b> Inside layers 0–4, no small set of neurons holds the threat: to remove 80% of what those layers carry, 3,000 of their neurons must be patched. A few <i>directions</i>, patterns across many neurons at once, do it instead. For each layer we keep the top principal directions of the differences between threat positions and their twins. 3 per layer, 15 in all, carry 83% (Figure 3). The circuit needs only 53 neurons because all of this reaches the move through the last layer, where single neurons do the work.</p>
@@ -276,7 +276,7 @@
   </ol>
 </div></main>
 <footer><div class="col">Every number on this page is filled from the result files by a script that fails if any check does not match.</div></footer>
-<script src="data/figures.js?v=4703815b"></script>
-<script src="post.js?v=27d28255"></script>
+<script src="data/figures.js?v=7c3a4b22"></script>
+<script src="post.js?v=1090cf65"></script>
 </body>
 </html>

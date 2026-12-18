@@ -111,7 +111,7 @@
     const d = F.circuit, w = W(el), narrow = w < 600;
     const steps = [
       { k: "head", n: "1", t: "Your recent moves", s: "attention head 2, layer 0", v: `${pc(d.att_opp)} of attention on the last mover's moves`, e: `carries ${pc(d.head_eff)} of the push alone` },
-      { k: "directions", n: "2", t: `${d.d80} directions`, s: "layers 1–4, many neurons each", v: "the threat, as patterns across neurons", e: `carry ${pc(d.dirs_eff)} of the push` },
+      { k: "directions", n: "2", t: `${d.d80} directions`, s: narrow ? `layers 1–4 · ${d.v_up} neurons` : `layers 1–4 · ${d.v_up} circuit neurons upstream`, v: narrow ? "patterns across many neurons" : "the threat, as patterns across many neurons", e: narrow ? `carry ${pc(d.dirs_eff)}; fit better than neurons` : `carry ${pc(d.dirs_eff)} of the push; describe it better than the neurons` },
       { k: "readout", n: "3", t: `${d.n_alarm} column alarms`, s: "single neurons in layer 5", v: `${pc(d.alarm_share)} push towards their own column`, e: `carry ${pc(d.alarm_eff)} of the push` },
       { k: "none", n: "4", t: "The block", s: "the model's move", v: "plays on top of the three", e: "" },
     ];
@@ -125,8 +125,8 @@
       g.add("text", { x: 36, y: y0 + 44, class: "num" }, st.s);
       g.add("text", { x: mx, y: narrow ? y0 + 66 : y0 + 26, "font-size": 12.5, style: `fill:${css("--ink-2")}` }, st.v);
       if (st.e) g.add("text", { x: mx, y: narrow ? y0 + 84 : y0 + 44, "font-size": 12, style: `fill:${css("--muted")}` }, st.e);
-      const col = last ? css("--me") : css("--bad");
-      g.add("text", { x: rx, y: y0 + 22, "text-anchor": "end", "font-size": 10.5, style: `fill:${css("--muted")}` }, last ? "intact" : "switched off");
+      const col = last ? css("--me") : css("--ink");
+      g.add("text", { x: rx, y: y0 + 22, "text-anchor": "end", "font-size": 10.5, style: `fill:${css("--muted")}` }, last ? "blocks, intact" : "blocks with this off");
       g.tip(g.add("text", { x: rx, y: y0 + 46, "text-anchor": "end", "font-size": 22, "font-weight": 700, style: `fill:${col};font-family:Inter,sans-serif` }, pc(acc)),
         last ? `intact model: ${pc(acc, 1)} of vertical threats blocked` : `${st.t} switched off: ${pc(acc, 1)} blocked (intact ${pc(d.acc.none, 1)})`);
       if (i < steps.length - 1) { const ax = 18, ay = y0 + bh + 3; g.add("path", { d: `M${ax},${ay} L${ax},${ay + gap - 6} M${ax - 5},${ay + gap - 12} L${ax},${ay + gap - 6} L${ax + 5},${ay + gap - 12}`, stroke: css("--ink-2"), fill: "none", "stroke-width": 1.6 }); }
