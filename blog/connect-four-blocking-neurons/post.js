@@ -111,7 +111,7 @@
     const d = F.circuit, w = W(el), narrow = w < 600;
     const steps = [
       { k: "head", n: "1", t: "Your recent moves", s: "attention head 2, layer 0", v: `${pc(d.att_opp)} of attention on the last mover's moves`, e: `carries ${pc(d.head_eff)} of the push alone` },
-      { k: "directions", n: "2", t: `${d.d80} directions`, s: narrow ? `layers 1–4 · ${d.v_up} neurons` : `layers 1–4 · ${d.v_up} circuit neurons upstream`, v: narrow ? "patterns across many neurons" : "the threat, as patterns across many neurons", e: narrow ? `carry ${pc(d.dirs_eff)}; fit better than neurons` : `carry ${pc(d.dirs_eff)} of the push; describe it better than the neurons` },
+      { k: "directions", n: "2", t: `${d.d80} directions`, s: `layers 1–4 · ${d.v_up} neurons`, v: "patterns across many neurons", e: narrow ? `carry ${pc(d.dirs_eff)}; fit better than neurons` : `carry ${pc(d.dirs_eff)} of the push; fit it better than neurons` },
       { k: "readout", n: "3", t: `${d.n_alarm} column alarms`, s: "single neurons in layer 5", v: `${pc(d.alarm_share)} push towards their own column`, e: `carry ${pc(d.alarm_eff)} of the push` },
       { k: "none", n: "4", t: "The block", s: "the model's move", v: "plays on top of the three", e: "" },
     ];
