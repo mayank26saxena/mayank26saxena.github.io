@@ -38,9 +38,15 @@
   .tp-ctl .slider input[type=range] { width: 220px; accent-color: var(--brand); } .slider b { font: 600 14px var(--mono); min-width: 40px; color: var(--ink); }
 
   .dz-q { font: 14.5px var(--sans); color: var(--ink-2); margin: 0 0 12px; }
-  .dz-r { display: grid; grid-template-columns: 120px 1fr 56px; gap: 10px; align-items: center; font: 14px var(--sans); padding: 4px 0; }
+  .dz-r { display: grid; grid-template-columns: 120px 1fr 56px 44px; gap: 10px; align-items: center; font: 14px var(--sans); padding: 4px 0; }
+  .dz-r .c { font: 600 12.5px var(--mono); color: var(--t-soft); text-align: right; }
+  .dz-r .b u { display: block; height: 5px; margin-top: 2px; background: var(--c-soft); transition: width .3s; text-decoration: none; }
+  .dz-key { display: flex; gap: 18px; font: 12.5px var(--sans); color: var(--muted); margin: -4px 0 8px; }
+  .dz-key i { display: inline-block; width: 12px; height: 8px; border-radius: 1px; margin-right: 6px; vertical-align: 0; } .dz-key .k-o { background: var(--c-explicit); } .dz-key .k-d { background: var(--c-soft); height: 4px; vertical-align: 2px; }
+  #fig2 .dz-r { grid-template-columns: 120px 1fr 56px; }
+  #fig2 .dz-r .c, #fig2 .dz-r .b u { display: none; }
   .dz-r .w { font-weight: 600; } .dz-r.other .w { font-weight: 400; color: var(--muted); }
-  .dz-r .b { height: 20px; background: #eceeed; border-radius: 2px; overflow: hidden; } .dz-r .b i { display: block; height: 100%; background: var(--c-explicit); transition: width .3s; }
+  .dz-r .b { background: #eceeed; border-radius: 2px; overflow: hidden; } .dz-r .b i { display: block; height: 16px; background: var(--c-explicit); transition: width .3s; }
   .dz-r.other .b i { background: var(--c-broken); }
   .dz-r .p { font: 500 13px var(--mono); text-align: right; }
   .dz-r.hit .w { color: var(--t-soft); } .dz-r.hit .b i { background: var(--c-soft); }
@@ -53,8 +59,10 @@
   .tp-draws .chip.alt { background: #f6ecd6; color: var(--t-soft); }
 
   .rp-ctl { margin: 0 0 10px; } .rp-sum { font: 14px var(--sans); margin: 0 0 10px; }
-  .rp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .rp { font: 500 13px var(--sans); text-align: left; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-left: 3px solid var(--c-explicit); border-radius: 3px; padding: 7px 9px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .rp { font: 12.5px/1.4 var(--sans); text-align: left; color: var(--ink-2); background: #fff; border: 1px solid var(--rule); border-left: 3px solid var(--c-explicit); border-radius: 3px; padding: 7px 9px; cursor: pointer; }
+  .rp b { display: block; font: 600 13px var(--sans); color: var(--ink); margin-bottom: 2px; }
+  .rp span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .rp:hover, .rp.on { border-color: var(--brand); border-left-color: var(--brand); }
   .rp-full { font: 14px/1.55 var(--sans); color: var(--ink-2); margin: 12px 0 0; min-height: 44px; }
 
@@ -73,8 +81,8 @@
   ol.steps { padding-left: 22px; } ol.steps li { margin: 0 0 10px; }
 
   @media (max-width: 640px) {
-    .dz-r { grid-template-columns: 92px 1fr 50px; gap: 8px; }
-    .rp-grid { grid-template-columns: repeat(2, 1fr); }
+    .dz-r { grid-template-columns: 82px 1fr 46px 38px; gap: 6px; } #fig2 .dz-r { grid-template-columns: 92px 1fr 50px; }
+    .rp-grid { grid-template-columns: 1fr; }
     .bt-cols { grid-template-columns: 1fr; gap: 14px; }
     .fp-r { font-size: 14px; grid-template-columns: 1fr 20px 44px; }
     .tp-ctl .slider input[type=range] { width: 150px; }
@@ -117,7 +125,7 @@
   <p class="fig-title">The model’s first word is a weighted draw, not a lookup</p>
   <p class="fig-sub">Press <b>Ask once</b> a few times, then <b>Ask 100 times</b>. Each press draws a word using the odds shown.</p>
   <div class="dzw"></div>
-  <figcaption><b>Figure 1:</b> The chances Qwen3-4B gives to the first word of its reply, at its usual setting (temperature 1). “Spring” comes up about <span data-k="s1"></span> times in 100 and “Summer” about <span data-k="u1"></span>. The draws happen in your browser using these odds; the odds themselves are the model’s.</figcaption>
+  <figcaption><b>Figure 1:</b> The chances Qwen3-4B gives to the first word of its reply, before any trimming (temperature 1, every word allowed). “Spring” comes up about <span data-k="s1"></span> times in 100 and “Summer” about <span data-k="u1"></span>. The draws happen in your browser using these odds; the odds themselves are the model’s.</figcaption>
 </figure>
 <div class="col">
   <div class="tbl-wrap"><table class="plain" id="tbl1"></table></div>
@@ -125,6 +133,7 @@
   <h2 id="s02"><span class="no">02</span><span class="nl">Temperature decides how lopsided the dice are</span></h2>
   <p>There is one dial that controls how much chance is involved. It is called <b>temperature</b>. At a low temperature, the favourite word gets even more likely and the long shots almost disappear. At a high temperature, the odds even out and unusual words come up more often. At temperature 0 there is no draw at all: the model always takes its top word.</p>
   <p>The name comes from physics, where heat makes particles jump around more. For a model, a higher temperature means more variety, and also more chance of an odd choice.</p>
+  <p>Most models also come with settings that trim the long shots before the draw. This model’s defaults are a temperature of <span data-k="dT"></span>, and then a draw only among the most likely words that together hold <span data-k="dP"></span> of the chance (and never more than <span data-k="dK"></span> of them). For the season question that leaves only “Spring”, so with its default settings the model would answer “Spring” every time. Questions with several good answers, like the one in the next section, still vary.</p>
 </div>
 <figure class="fig wide" id="fig2">
   <p class="fig-title">Turn the temperature down and one word takes over</p>
@@ -134,17 +143,17 @@
 </figure>
 <div class="col">
   <h2 id="s03"><span class="no">03</span><span class="nl">One different word changes everything after it</span></h2>
-  <p>Because the model writes one word at a time and each new word depends on everything before it, a single different choice early on sends the reply somewhere new. Pick “Mister” and you are likely to get “Mister Midnight”. Pick “Mochi” and the reason that follows is about sweetness, not shadows. Small differences snowball.</p>
-  <p>To see this, I asked the same model the same question 20 times, once with the usual randomness and once with it switched off.</p>
+  <p>Because the model writes one word at a time and each new word depends on everything before it, a single different choice early on sends the reply somewhere new. Pick “Mystic” and the reason that follows is about quiet wisdom; pick “Mister Midnight” and it is about prowling the shadows. Even after the same name, one different word sends the sentence another way. Small differences snowball.</p>
+  <p>To see this, I asked the same model the same question 20 times, once with its default settings and once with the randomness switched off.</p>
 </div>
 <figure class="fig wide" id="fig3">
-  <p class="fig-title">With randomness on, 20 tries gave 20 different replies</p>
+  <p class="fig-title">With randomness on, 20 tries gave <span data-k="u2"></span> different replies</p>
   <p class="fig-sub">Switch between the two settings. Click any reply to read it.</p>
   <div class="rpw"></div>
-  <figcaption><b>Figure 3:</b> Twenty replies from Qwen3-4B to the same question. With randomness on (temperature 1), every reply was different; with it off (temperature 0), all twenty were the same. One reply slipped in a Chinese character: a long-shot word with a tiny chance, which came up once.</figcaption>
+  <figcaption><b>Figure 3:</b> Twenty replies from Qwen3-4B to the same question. With its default settings, <span data-k="u2"></span> of the 20 replies were worded differently; with the randomness off (temperature 0), all twenty were the same.</figcaption>
 </figure>
 <div class="col">
-  <p>Most replies still start with “M”, and “Mister Midnight” is the most common name. The randomness is not chaos: the model has strong preferences, and the draw mostly decides between a few good options. But you cannot predict which one you will get.</p>
+  <p>The randomness is not chaos. Only <span data-k="nN"></span> names came up, and “<span data-k="topN"></span>” in <span data-k="topC"></span> of the 20 replies: the model has strong preferences, and the draw mostly decides between a few good options and a few ways of saying them. But you cannot predict which one you will get.</p>
 
   <h2 id="s04"><span class="no">04</span><span class="nl">Why “randomness off” still isn’t always the same</span></h2>
   <p>So if you switch the randomness off, do you always get the same answer? Not quite, and the reason is surprising.</p>
@@ -176,7 +185,7 @@
   <p>The short version: a chatbot’s answer is one draw from many it could have given. Most of the time the draws agree. When they do not, that disagreement is useful information.</p>
 
   <details class="appx" id="appendix-a"><summary>Appendix A: how the numbers were made</summary><div class="appx-body">
-    <p>Every number in the figures comes from one script, <code>exp/nondet_exp.py</code>, using Qwen3-4B-Instruct-2507 in bfloat16 through Hugging Face Transformers, with the model’s chat template. <b>Figures 1 and 2:</b> the odds for the first token of the reply, computed over the whole vocabulary at each temperature from 0 to 1.5. The six most likely tokens are shown; one, “Aut”, is shown as the word the model completes it to (“Autumn”). <b>Figure 3:</b> 20 replies sampled at temperature 1 with no other filtering (no top-k or top-p), seeds 0 to 19, up to 28 tokens each; and 20 replies with greedy decoding (temperature 0). Both on a laptop CPU. <b>Figure 4B and the table:</b> greedy decoding, up to 200 tokens, on the laptop’s Apple GPU (PyTorch MPS), each question run alone twice and then all eight in one left-padded batch; the table counts the first differing token from 1. The same batch test on the CPU changed nothing, so this effect depends on the hardware and software that run the model. The odds in Figure 4B are rounded to one decimal place.</p>
+    <p>Every number in the figures comes from one script, <code>exp/nondet_exp.py</code>, using Qwen3-4B-Instruct-2507 in bfloat16 through Hugging Face Transformers, with the model’s chat template. <b>Figures 1 and 2:</b> the odds for the first token of the reply, computed over the whole vocabulary at each temperature from 0 to 1.5. The six most likely tokens are shown; one, “Aut”, is shown as the word the model completes it to (“Autumn”). <b>Figure 3:</b> 20 replies sampled with the model’s own default settings from its generation config (temperature 0.7, top-p 0.8, top-k 20), seeds 0 to 19, up to 40 tokens each; and 20 replies with greedy decoding (temperature 0). Both on a laptop CPU. A reply counts as different if its text differs at all; names are the text before the first dash or full stop. <b>Figure 4B and the table:</b> greedy decoding, up to 200 tokens, on the laptop’s Apple GPU (PyTorch MPS), each question run alone twice and then all eight in one left-padded batch; the table counts the first differing token from 1. The same batch test on the CPU changed nothing, so this effect depends on the hardware and software that run the model. The odds in Figure 4B are rounded to one decimal place.</p>
   </div></details>
 
   <h2 id="references">References</h2>
@@ -190,8 +199,8 @@
 
 <footer><div class="col">Figures 1 to 4 use real outputs from Qwen3-4B-Instruct-2507 (Appendix A), except the arithmetic in Figure 4A, which your browser computes, and the simulated draws in Figures 1 and 2.</div></footer>
 
-<script src="data/figures.js?v=28c4c716"></script>
-<script src="post.js?v=7fa5310a"></script>
+<script src="data/figures.js?v=296eefd3"></script>
+<script src="post.js?v=8507abfa"></script>
 <script>
   const F = window.FIGURES;
   Post.dice(document.querySelector("#fig1 .dzw"), F);
@@ -204,7 +213,11 @@
   document.getElementById("tbl1").innerHTML = `<thead><tr><th>First word</th><th class="num">Temp. 0.5</th><th class="num">Temp. 1</th><th class="num">Temp. ${tX.t}</th></tr></thead><tbody>` +
     F.e1.words.map((w, i) => `<tr><td>${w}</td><td class="num">${(tH.p[i] * 100).toFixed(1)}%</td><td class="num">${(t1.p[i] * 100).toFixed(1)}%</td><td class="num">${(tX.p[i] * 100).toFixed(1)}%</td></tr>`).join("") + `</tbody>`;
   const K = { changed: F.e4.rows.filter((r) => !r.same).length, s1: Math.round(t1.p[0] * 100), u1: Math.round(t1.p[1] * 100),
-    sH: (tH.p[0] * 100).toFixed(1) + "%", tX: tX.t, sX: Math.round(tX.p[0] * 100) + "%" };
+    sH: (tH.p[0] * 100).toFixed(1) + "%", tX: tX.t, sX: Math.round(tX.p[0] * 100) + "%",
+    dT: F.e2.settings.temperature, dP: Math.round(F.e2.settings.top_p * 100) + "%", dK: F.e2.settings.top_k, u2: F.e2.unique_hot };
+  { const nm = (t) => { const m = t.replace(/^["“]/, "").match(/^[^—–.:"”(\n]+/); return (m ? m[0] : t).trim(); }, c = {};
+    F.e2.hot.forEach((r) => { const n = nm(r.text); c[n] = (c[n] || 0) + 1; });
+    const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; K.nN = Object.keys(c).length; K.topN = top[0]; K.topC = top[1]; }
   document.querySelectorAll("[data-k]").forEach((e) => { e.textContent = K[e.dataset.k]; });
   Post.chrome();
 </script>

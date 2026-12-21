@@ -15,19 +15,22 @@
 
   function bars(root, words) {
     const rows = words.concat(["Something else"]).map((w, i) => {
-      const r = h("div", { class: "dz-r" + (i === words.length ? " other" : "") }, `<span class="w">${esc(w)}</span><span class="b"><i></i></span><span class="p"></span>`);
+      const r = h("div", { class: "dz-r" + (i === words.length ? " other" : "") }, `<span class="w">${esc(w)}</span><span class="b"><i></i><u></u></span><span class="p"></span><span class="c"></span>`);
       root.appendChild(r); return r;
     });
-    return (p, other, hit = -1) => rows.forEach((r, i) => {
-      const v = i < p.length ? p[i] : other;
+    // tally (optional): how many times each row has been drawn so far, shown as a thin ochre bar and a count
+    return (p, other, hit = -1, tally = null) => rows.forEach((r, i) => {
+      const v = i < p.length ? p[i] : other, n = tally ? tally.reduce((a, b) => a + b, 0) : 0;
       r.querySelector("i").style.width = (v * 100).toFixed(2) + "%"; r.querySelector(".p").textContent = pct(v); r.classList.toggle("hit", i === hit);
+      r.querySelector("u").style.width = n ? (tally[i] / n * 100).toFixed(2) + "%" : "0";
+      r.querySelector(".c").textContent = n ? "×" + tally[i] : "";
     });
   }
 
   // ---------- Figure 1: weighted dice for the first word
   function dice(el, F) {
     const e = F.e1, t1 = e.temps.find((x) => x.t === 1);
-    el.innerHTML = `<p class="dz-q">You ask: <b>“${esc(e.question)}”</b></p><div class="dz"></div>
+    el.innerHTML = `<p class="dz-q">You ask: <b>“${esc(e.question)}”</b></p><p class="dz-key"><span><i class="k-o"></i>The model’s odds</span><span><i class="k-d"></i>Your draws so far</span></p><div class="dz"></div>
       <div class="dz-ctl"><button type="button" class="btn one">Ask once</button><button type="button" class="btn many">Ask 100 times</button><button type="button" class="btn ghost reset">Reset</button></div>
       <p class="dz-out" aria-live="polite">The bars are the model’s odds for the first word of its reply. Press <b>Ask once</b>.</p>`;
     const set = bars(el.querySelector(".dz"), e.words), out = el.querySelector(".dz-out");
@@ -37,8 +40,8 @@
       const parts = tally.map((c, i) => [c, i < e.words.length ? e.words[i] : "something else"]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]).map((x) => `${x[1]} ${x[0]}`);
       out.innerHTML = (last != null ? `The model answered <b>${esc(last)}</b>. ` : "") + `Asked ${n} time${n === 1 ? "" : "s"}: ${parts.join(", ")}.`;
     };
-    el.querySelector(".one").onclick = () => { const i = draw(t1.p, r); tally[i]++; n++; set(t1.p, t1.other, i); report(i < e.words.length ? e.words[i] : "something else"); };
-    el.querySelector(".many").onclick = () => { for (let k = 0; k < 100; k++) tally[draw(t1.p, r)]++; n += 100; set(t1.p, t1.other); report(null); };
+    el.querySelector(".one").onclick = () => { const i = draw(t1.p, r); tally[i]++; n++; set(t1.p, t1.other, i, tally); report(i < e.words.length ? e.words[i] : "something else"); };
+    el.querySelector(".many").onclick = () => { for (let k = 0; k < 100; k++) tally[draw(t1.p, r)]++; n += 100; set(t1.p, t1.other, -1, tally); report(null); };
     el.querySelector(".reset").onclick = () => { tally.fill(0); n = 0; set(t1.p, t1.other); out.innerHTML = "Reset. Press <b>Ask once</b>."; };
     set(t1.p, t1.other);
   }
@@ -52,7 +55,7 @@
     const upd = () => {
       const g = T[+inp.value]; out.textContent = g.t.toFixed(2); set(g.p, g.other);
       const r = rng(7), w = Array.from({ length: 20 }, () => draw(g.p, r));
-      dr.innerHTML = w.map((i) => `<span class="chip${i === 0 ? "" : " alt"}">${i < e.words.length ? esc(e.words[i]) : "…"}</span>`).join("");
+      dr.innerHTML = w.map((i) => `<span class="chip${i === 0 ? "" : " alt"}">${i < e.words.length ? esc(e.words[i]) : "other"}</span>`).join("");
     };
     inp.oninput = upd; upd();
   }
@@ -65,9 +68,10 @@
     const grid = el.querySelector(".rp-grid"), sum = el.querySelector(".rp-sum"), full = el.querySelector(".rp-full");
     const show = (mode) => {
       const set = mode === 0 ? e.hot : e.cold, u = mode === 0 ? e.unique_hot : e.unique_cold;
-      sum.innerHTML = mode === 0 ? `Randomness on (temperature 1): <b>${u} different replies</b> out of ${e.n}, and ${new Set(set.map((r) => name(r.text))).size} different names.`
+      const names = new Set(set.map((r) => name(r.text))).size;
+      sum.innerHTML = mode === 0 ? `Randomness on (the model’s default settings): <b>${u} of ${e.n} replies worded differently</b>, using ${names} different names.`
         : `Randomness off (temperature 0): <b>${u === 1 ? "the same reply" : u + " different replies"}</b> all ${e.n} times.`;
-      grid.innerHTML = set.map((r, i) => `<button type="button" class="rp" data-i="${i}">${esc(name(r.text))}</button>`).join("");
+      grid.innerHTML = set.map((r, i) => `<button type="button" class="rp" data-i="${i}"><b>${esc(name(r.text))}</b><span>${esc(r.text.slice(name(r.text).length).replace(/^["”]?\s*[—–.:-]?\s*/, ""))}${r.tokens.length >= e.max_new ? " …" : ""}</span></button>`).join("");
       full.textContent = "Click a reply to read it in full.";
       grid.querySelectorAll(".rp").forEach((b) => b.onclick = () => { grid.querySelectorAll(".rp").forEach((x) => x.classList.toggle("on", x === b)); full.innerHTML = `<b>Reply ${+b.dataset.i + 1}:</b> ${esc(set[+b.dataset.i].text)}${set[+b.dataset.i].tokens.length >= e.max_new ? " …" : ""}`; });
     };
