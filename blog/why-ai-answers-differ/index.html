@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask an AI the Same Question Twice and You Can Get Two Answers</title>
+<meta name="author" content="Mayank Saxena">
+<meta name="description" content="Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.">
+<link rel="canonical" href="https://mayank26saxena.github.io/blog/why-ai-answers-differ/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ask an AI the Same Question Twice and You Can Get Two Answers">
+<meta property="og:description" content="Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.">
+<meta property="og:url" content="https://mayank26saxena.github.io/blog/why-ai-answers-differ/">
+<meta property="og:image" content="https://mayank26saxena.github.io/blog/why-ai-answers-differ/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Mayank Saxena">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ask an AI the Same Question Twice and You Can Get Two Answers">
+<meta name="twitter:description" content="Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.">
+<meta name="twitter:image" content="https://mayank26saxena.github.io/blog/why-ai-answers-differ/share.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/tokens.css?v=0f4674ea">
+<style>
+  :root { --split-a: var(--ink-2); --split-b: var(--c-explicit); }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .seg button, .btn { font: 500 13px var(--sans); color: var(--ink-2); background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 6px 12px; cursor: pointer; }
+  .seg button:hover, .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .seg button.on, .btn.one { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.ghost { color: var(--muted); }
+  .slider { display: inline-flex; align-items: center; gap: 10px; font: 14px var(--sans); color: var(--ink-2); }
+  .tp-ctl .slider input[type=range] { width: 220px; accent-color: var(--brand); } .slider b { font: 600 14px var(--mono); min-width: 40px; color: var(--ink); }
+
+  .dz-q { font: 14.5px var(--sans); color: var(--ink-2); margin: 0 0 12px; }
+  .dz-r { display: grid; grid-template-columns: 120px 1fr 56px; gap: 10px; align-items: center; font: 14px var(--sans); padding: 4px 0; }
+  .dz-r .w { font-weight: 600; } .dz-r.other .w { font-weight: 400; color: var(--muted); }
+  .dz-r .b { height: 20px; background: #eceeed; border-radius: 2px; overflow: hidden; } .dz-r .b i { display: block; height: 100%; background: var(--c-explicit); transition: width .3s; }
+  .dz-r.other .b i { background: var(--c-broken); }
+  .dz-r .p { font: 500 13px var(--mono); text-align: right; }
+  .dz-r.hit .w { color: var(--t-soft); } .dz-r.hit .b i { background: var(--c-soft); }
+  .dz-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
+  .dz-out { font: 14px/1.5 var(--sans); color: var(--ink-2); margin: 0; min-height: 42px; }
+
+  .tp-ctl { margin: 0 0 12px; }
+  .tp-lab { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .tp-draws { display: flex; flex-wrap: wrap; gap: 5px; } .tp-draws .chip { font: 500 12.5px var(--sans); padding: 3px 8px; border-radius: 3px; background: #e6eef8; color: var(--t-explicit); }
+  .tp-draws .chip.alt { background: #f6ecd6; color: var(--t-soft); }
+
+  .rp-ctl { margin: 0 0 10px; } .rp-sum { font: 14px var(--sans); margin: 0 0 10px; }
+  .rp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .rp { font: 500 13px var(--sans); text-align: left; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-left: 3px solid var(--c-explicit); border-radius: 3px; padding: 7px 9px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rp:hover, .rp.on { border-color: var(--brand); border-left-color: var(--brand); }
+  .rp-full { font: 14px/1.55 var(--sans); color: var(--ink-2); margin: 12px 0 0; min-height: 44px; }
+
+  .bt-k { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .fp { padding: 0 0 18px; margin: 0 0 18px; border-bottom: 1px solid var(--rule); }
+  .fp-r { display: grid; grid-template-columns: 1fr 24px 60px; max-width: 420px; align-items: baseline; font: 500 16px var(--mono); padding: 3px 0; }
+  .fp-r .eq { color: var(--muted); text-align: center; } .fp-r .v { font-weight: 700; color: var(--t-explicit); }
+  .fp-n { font: 13.5px/1.5 var(--sans); color: var(--ink-2); margin: 8px 0 0; }
+  .bt-ctx { font: 14.5px var(--sans); margin: 0 0 12px; }
+  .bt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .bt-col .dz-r { grid-template-columns: 84px 1fr 52px; }
+  .bt-h { font: 600 14px var(--sans); margin: 0 0 6px; } .bt-h small { font: 400 12.5px var(--sans); color: var(--muted); margin-left: 6px; }
+  .bt-said { font: 13.5px var(--sans); color: var(--ink-2); margin: 6px 0 0; } .bt-said b { color: var(--t-soft); }
+
+  .tbl-wrap { overflow-x: auto; } td.num { font-family: var(--mono); }
+  ol.steps { padding-left: 22px; } ol.steps li { margin: 0 0 10px; }
+
+  @media (max-width: 640px) {
+    .dz-r { grid-template-columns: 92px 1fr 50px; gap: 8px; }
+    .rp-grid { grid-template-columns: repeat(2, 1fr); }
+    .bt-cols { grid-template-columns: 1fr; gap: 14px; }
+    .fp-r { font-size: 14px; grid-template-columns: 1fr 20px 44px; }
+    .tp-ctl .slider input[type=range] { width: 150px; }
+  }
+  ol.refs a { white-space: normal; overflow-wrap: anywhere; } /* long URLs must not widen the page on phones */
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+<style>
+  .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .crumbs a:hover { color: var(--brand); text-decoration: underline; }
+  header.top { padding-top: 44px; }
+</style>
+</head>
+<body>
+<div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/explainers/">Explainers</a></div>
+<header class="top"><div class="col">
+  <p class="kicker">How models work · explainer</p>
+  <h1>Ask an AI the Same Question Twice and You Can Get <span class="hi">Two Answers</span></h1>
+  <p class="standfirst">A chatbot does not look its answer up. It writes the reply one word at a time, and each word involves a little chance. This is where that chance comes from, when you can switch it off, why switching it off is not always enough, and what to do about it.</p>
+  <div class="meta"><span><b>Mayank Saxena</b></span><span>Explainer, with a small experiment on an open model</span></div>
+</div></header>
+
+<main>
+<div class="col">
+  <p class="ledger-head">In short</p>
+  <ul class="ledger">
+    <li><span class="k">Dice<small>every word</small></span><span>The model gives every possible next word a chance, then picks one. It does not have one fixed answer stored.</span></li>
+    <li><span class="k">Snowball<small>one word in</small></span><span>One different word early on sends the rest of the reply down a different path.</span></li>
+    <li><span class="k">Not quite off<small>even at zero</small></span><span>With the chance switched off, answers can still differ a little, because of how computers round numbers when many requests are handled together.</span></li>
+    <li><span class="k">What to do<small>for things that matter</small></span><span>Ask more than once. If the answers disagree, treat the answer as uncertain and check it.</span></li>
+  </ul>
+
+  <h2 id="s01"><span class="no">01</span><span class="nl">It rolls weighted dice for every word</span></h2>
+  <p>A language model, the kind of AI behind ChatGPT, Claude or Gemini, writes by repeatedly answering one question: <em>what comes next?</em> It reads everything so far and gives each possible next word a score. The scores are turned into chances that add up to 100%, a bit like a die whose faces are different sizes. Then one word is picked at random, with bigger faces more likely to come up. That word is added to the text, and the whole thing repeats for the next word, and the next.</p>
+  <p>(Strictly, models work in <em>tokens</em>, which are whole words or pieces of words. “Autumn” might be written as “Aut” then “umn”. For this post, “word” is close enough.)</p>
+  <p>Figure 1 shows the real odds from a small open model, Qwen3-4B, for the first word of its reply to a simple question. “Spring” is the favourite, but it is not certain. Ask a few times and you will see “Summer” sooner or later.</p>
+</div>
+<figure class="fig wide" id="fig1">
+  <p class="fig-title">The model’s first word is a weighted draw, not a lookup</p>
+  <p class="fig-sub">Press <b>Ask once</b> a few times, then <b>Ask 100 times</b>. Each press draws a word using the odds shown.</p>
+  <div class="dzw"></div>
+  <figcaption><b>Figure 1:</b> The chances Qwen3-4B gives to the first word of its reply, at its usual setting (temperature 1). “Spring” comes up about <span data-k="s1"></span> times in 100 and “Summer” about <span data-k="u1"></span>. The draws happen in your browser using these odds; the odds themselves are the model’s.</figcaption>
+</figure>
+<div class="col">
+  <div class="tbl-wrap"><table class="plain" id="tbl1"></table></div>
+
+  <h2 id="s02"><span class="no">02</span><span class="nl">Temperature decides how lopsided the dice are</span></h2>
+  <p>There is one dial that controls how much chance is involved. It is called <b>temperature</b>. At a low temperature, the favourite word gets even more likely and the long shots almost disappear. At a high temperature, the odds even out and unusual words come up more often. At temperature 0 there is no draw at all: the model always takes its top word.</p>
+  <p>The name comes from physics, where heat makes particles jump around more. For a model, a higher temperature means more variety, and also more chance of an odd choice.</p>
+</div>
+<figure class="fig wide" id="fig2">
+  <p class="fig-title">Turn the temperature down and one word takes over</p>
+  <p class="fig-sub">Drag the slider. The bars are the same model’s odds at each temperature; the chips below are twenty draws.</p>
+  <div class="tpw"></div>
+  <figcaption><b>Figure 2:</b> At temperature 0.5, “Spring” has a <span data-k="sH"></span> chance. At <span data-k="tX"></span> it drops to <span data-k="sX"></span>, and words like “Peace” and “Balance” start to appear. All odds come from the model; only the twenty draws are simulated.</figcaption>
+</figure>
+<div class="col">
+  <h2 id="s03"><span class="no">03</span><span class="nl">One different word changes everything after it</span></h2>
+  <p>Because the model writes one word at a time and each new word depends on everything before it, a single different choice early on sends the reply somewhere new. Pick “Mister” and you are likely to get “Mister Midnight”. Pick “Mochi” and the reason that follows is about sweetness, not shadows. Small differences snowball.</p>
+  <p>To see this, I asked the same model the same question 20 times, once with the usual randomness and once with it switched off.</p>
+</div>
+<figure class="fig wide" id="fig3">
+  <p class="fig-title">With randomness on, 20 tries gave 20 different replies</p>
+  <p class="fig-sub">Switch between the two settings. Click any reply to read it.</p>
+  <div class="rpw"></div>
+  <figcaption><b>Figure 3:</b> Twenty replies from Qwen3-4B to the same question. With randomness on (temperature 1), every reply was different; with it off (temperature 0), all twenty were the same. One reply slipped in a Chinese character: a long-shot word with a tiny chance, which came up once.</figcaption>
+</figure>
+<div class="col">
+  <p>Most replies still start with “M”, and “Mister Midnight” is the most common name. The randomness is not chaos: the model has strong preferences, and the draw mostly decides between a few good options. But you cannot predict which one you will get.</p>
+
+  <h2 id="s04"><span class="no">04</span><span class="nl">Why “randomness off” still isn’t always the same</span></h2>
+  <p>So if you switch the randomness off, do you always get the same answer? Not quite, and the reason is surprising.</p>
+  <p>Computers store numbers with a fixed number of digits, so they round after every step. That means the order you add numbers in can change the result. Add a tiny number to a huge one first, and the tiny one is rounded away; cancel the huge ones first, and it survives (Figure 4A). A model does billions of these sums for every word.</p>
+  <p>Big AI services do not run your request on its own. To keep costs down, they process many people’s requests together in a <em>batch</em>, and the size of the batch depends on how busy the service is. The way the computer splits up the sums depends on the batch size, so the rounding comes out slightly differently. Usually that changes nothing. But when two words are almost tied, a tiny rounding difference can tip the choice, and from there the reply snowballs as in section 03.</p>
+  <p>I tested this on my laptop’s graphics chip with the same model and randomness switched off. I asked eight questions one at a time, then all eight together as a batch. Asked alone twice, every question gave the same reply both times. But in the batch, <b><span data-k="changed"></span> of 8 replies changed</b>.</p>
+</div>
+<figure class="fig wide" id="fig4">
+  <p class="fig-title">Rounding can tip a tie, and a batch changes the rounding</p>
+  <p class="fig-sub">A: the same sum in two orders. B: the model’s odds for one word in the same reply, run alone and in a batch, with randomness off.</p>
+  <div class="btw"></div>
+  <figcaption><b>Figure 4:</b> A: adding in a different order gives a different answer on any computer. B: alone, Qwen3-4B gave “chef” and “superhero” exactly the same odds and took “chef”. In a batch, rounding nudged “superhero” ahead, so the reply said “superhero” instead. Both runs had randomness switched off.</figcaption>
+</figure>
+<div class="col">
+  <div class="tbl-wrap"><table class="plain" id="tbl4"></table></div>
+  <p>Researchers at Thinking Machines measured the same effect on a large model run on a standard serving system. They asked one question, “Tell me about Richard Feynman”, 1,000 times with randomness off, and got 80 different replies. All of them began “Feynman was born on May 11, 1918, in”, and then 992 continued “Queens, New York” while 8 said “New York City” (<a class="cite" href="#ref-he2025">He 2025</a>). They also showed it can be fixed: with code that does the sums in the same order whatever the batch size, all 1,000 replies were identical, at the cost of running somewhat slower.</p>
+
+  <h2 id="s05"><span class="no">05</span><span class="nl">Is the randomness a bug?</span></h2>
+  <p>No. The randomness is a deliberate choice. Always taking the single most likely word sounds safest, but it tends to produce flat, repetitive text that gets stuck in loops (<a class="cite" href="#ref-holtzman2020">Holtzman et al. 2020</a>). A little chance makes writing more natural and gives you variety when you want it, for brainstorming, names, or drafts. That is why chat apps leave it on.</p>
+  <p>The catch is that the same variety shows up where you do not want it: in facts, numbers, code and advice. A reply can sound equally confident whichever way the dice fell.</p>
+
+  <h2 id="s06"><span class="no">06</span><span class="nl">What to do about it</span></h2>
+  <ol class="steps">
+    <li><b>For anything that matters, ask more than once.</b> Regenerate the answer, or ask the question again in a new chat.</li>
+    <li><b>Treat agreement as a rough confidence signal.</b> If three tries give the same answer, that is a good sign. If they disagree, the model is unsure, however confident each reply sounds. Researchers use the same trick: asking a model several times and taking the most common answer made it much more accurate on maths word problems, by 17.9 percentage points on one test (<a class="cite" href="#ref-wang2023">Wang et al. 2023</a>).</li>
+    <li><b>Agreement is not proof.</b> A model can be consistently wrong. For facts, dates, numbers and anything medical, legal or financial, check a reliable source.</li>
+    <li><b>If you build with AI, lower the temperature for tasks that need consistency.</b> Many developer settings let you set temperature to 0 for more repeatable output, but as section 04 shows, that does not guarantee identical replies on a shared service. Save the inputs and outputs you depend on.</li>
+  </ol>
+  <p>The short version: a chatbot’s answer is one draw from many it could have given. Most of the time the draws agree. When they do not, that disagreement is useful information.</p>
+
+  <details class="appx" id="appendix-a"><summary>Appendix A: how the numbers were made</summary><div class="appx-body">
+    <p>Every number in the figures comes from one script, <code>exp/nondet_exp.py</code>, using Qwen3-4B-Instruct-2507 in bfloat16 through Hugging Face Transformers, with the model’s chat template. <b>Figures 1 and 2:</b> the odds for the first token of the reply, computed over the whole vocabulary at each temperature from 0 to 1.5. The six most likely tokens are shown; one, “Aut”, is shown as the word the model completes it to (“Autumn”). <b>Figure 3:</b> 20 replies sampled at temperature 1 with no other filtering (no top-k or top-p), seeds 0 to 19, up to 28 tokens each; and 20 replies with greedy decoding (temperature 0). Both on a laptop CPU. <b>Figure 4B and the table:</b> greedy decoding, up to 200 tokens, on the laptop’s Apple GPU (PyTorch MPS), each question run alone twice and then all eight in one left-padded batch; the table counts the first differing token from 1. The same batch test on the CPU changed nothing, so this effect depends on the hardware and software that run the model. The odds in Figure 4B are rounded to one decimal place.</p>
+  </div></details>
+
+  <h2 id="references">References</h2>
+  <ol class="refs">
+    <li id="ref-he2025">He, H. and Thinking Machines Lab (2025). Defeating Nondeterminism in LLM Inference. Thinking Machines Lab: Connectionism. <a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener noreferrer">thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference</a></li>
+    <li id="ref-holtzman2020">Holtzman, Buys, Du, Forbes, Choi (2020). The Curious Case of Neural Text Degeneration. ICLR 2020. <a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener noreferrer">arXiv:1904.09751</a></li>
+    <li id="ref-wang2023">Wang, Wei, Schuurmans, Le, Chi, Narang, Chowdhery, Zhou (2023). Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023. <a href="https://arxiv.org/abs/2203.11171" target="_blank" rel="noopener noreferrer">arXiv:2203.11171</a></li>
+  </ol>
+</div>
+</main>
+
+<footer><div class="col">Figures 1 to 4 use real outputs from Qwen3-4B-Instruct-2507 (Appendix A), except the arithmetic in Figure 4A, which your browser computes, and the simulated draws in Figures 1 and 2.</div></footer>
+
+<script src="data/figures.js?v=28c4c716"></script>
+<script src="post.js?v=7fa5310a"></script>
+<script>
+  const F = window.FIGURES;
+  Post.dice(document.querySelector("#fig1 .dzw"), F);
+  Post.temperature(document.querySelector("#fig2 .tpw"), F);
+  Post.replies(document.querySelector("#fig3 .rpw"), F);
+  Post.batching(document.querySelector("#fig4 .btw"), F);
+  Post.table(document.getElementById("tbl4"), F);
+  // Figure 1 data table and in-text numbers, from the data file
+  const t1 = F.e1.temps.find((x) => x.t === 1), tH = F.e1.temps.find((x) => x.t === 0.5), tX = F.e1.temps[F.e1.temps.length - 1];
+  document.getElementById("tbl1").innerHTML = `<thead><tr><th>First word</th><th class="num">Temp. 0.5</th><th class="num">Temp. 1</th><th class="num">Temp. ${tX.t}</th></tr></thead><tbody>` +
+    F.e1.words.map((w, i) => `<tr><td>${w}</td><td class="num">${(tH.p[i] * 100).toFixed(1)}%</td><td class="num">${(t1.p[i] * 100).toFixed(1)}%</td><td class="num">${(tX.p[i] * 100).toFixed(1)}%</td></tr>`).join("") + `</tbody>`;
+  const K = { changed: F.e4.rows.filter((r) => !r.same).length, s1: Math.round(t1.p[0] * 100), u1: Math.round(t1.p[1] * 100),
+    sH: (tH.p[0] * 100).toFixed(1) + "%", tX: tX.t, sX: Math.round(tX.p[0] * 100) + "%" };
+  document.querySelectorAll("[data-k]").forEach((e) => { e.textContent = K[e.dataset.k]; });
+  Post.chrome();
+</script>
+</body>
+</html>

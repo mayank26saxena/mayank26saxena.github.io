@@ -1,5 +1,12 @@
 [
   {
+    "slug": "why-ai-answers-differ",
+    "title": "Ask an AI the Same Question Twice and You Can Get Two Answers",
+    "description": "Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.",
+    "date": "2026-12-22",
+    "type": "explainer"
+  },
+  {
     "slug": "how-to-look-inside-a-language-model",
     "title": "How Do You Look Inside a Language Model?",
     "description": "A visual guide to the basic tools of interpretability: the residual stream, attention, neurons and features, superposition, and the experiments that test a story about what a model is doing. With seven interactive figures and real numbers from GPT-2 Small.",
