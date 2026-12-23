@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ask an AI the Same Question Twice and You Can Get Two Answers</title>
+<title>Why Language Models Are Non-Deterministic</title>
 <meta name="author" content="Mayank Saxena">
 <meta name="description" content="Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.">
 <link rel="canonical" href="https://mayank26saxena.github.io/blog/why-ai-answers-differ/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Ask an AI the Same Question Twice and You Can Get Two Answers">
+<meta property="og:title" content="Why Language Models Are Non-Deterministic">
 <meta property="og:description" content="Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.">
 <meta property="og:url" content="https://mayank26saxena.github.io/blog/why-ai-answers-differ/">
 <meta property="og:image" content="https://mayank26saxena.github.io/blog/why-ai-answers-differ/share.png">
@@ -17,7 +17,7 @@
 <meta property="article:author" content="Mayank Saxena">
 <meta property="article:published_time" content="2026-12-22">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Ask an AI the Same Question Twice and You Can Get Two Answers">
+<meta name="twitter:title" content="Why Language Models Are Non-Deterministic">
 <meta name="twitter:description" content="Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.">
 <meta name="twitter:image" content="https://mayank26saxena.github.io/blog/why-ai-answers-differ/share.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="../assets/tokens.css?v=0f4674ea">
 <style>
   :root { --split-a: var(--ink-2); --split-b: var(--c-explicit); }
+  h1 .hi { white-space: nowrap; } /* keep "Non-Deterministic" on one line on phones */
   .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
   .seg button, .btn { font: 500 13px var(--sans); color: var(--ink-2); background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 6px 12px; cursor: pointer; }
   .seg button:hover, .btn:hover { border-color: var(--brand); color: var(--brand); }
@@ -101,7 +102,7 @@
 <div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/explainers/">Explainers</a></div>
 <header class="top"><div class="col">
   <p class="kicker">How models work · explainer</p>
-  <h1>Ask an AI the Same Question Twice and You Can Get <span class="hi">Two Answers</span></h1>
+  <h1>Why Language Models Are <span class="hi">Non-Deterministic</span></h1>
   <p class="standfirst">A chatbot does not look its answer up. It writes the reply one word at a time, and each word involves a little chance. This is where that chance comes from, when you can switch it off, why switching it off is not always enough, and what to do about it.</p>
   <div class="meta"><span><b>Mayank Saxena</b></span><span>Explainer, with a small experiment on an open model</span></div>
 </div></header>
@@ -200,7 +201,7 @@
 <footer><div class="col">Figures 1 to 4 use real outputs from Qwen3-4B-Instruct-2507 (Appendix A), except the arithmetic in Figure 4A, which your browser computes, and the simulated draws in Figures 1 and 2.</div></footer>
 
 <script src="data/figures.js?v=296eefd3"></script>
-<script src="post.js?v=8507abfa"></script>
+<script src="post.js?v=a7ce9b0b"></script>
 <script>
   const F = window.FIGURES;
   Post.dice(document.querySelector("#fig1 .dzw"), F);

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Why AI Reads Past Your Typos and Hears Past the Noise</title>
+<title>How Language Models Handle Typos and Misheard Speech</title>
 <meta name="author" content="Mayank Saxena">
 <meta name="description" content="Type “recieved” or mumble “cheesecake” and a language model usually gets what you meant. One old idea, the noisy channel, explains both: weigh what arrived against what makes sense. With real measurements on two open models, and where the same trick backfires.">
 <link rel="canonical" href="https://mayank26saxena.github.io/blog/llm-typos-mishearing/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Why AI Reads Past Your Typos and Hears Past the Noise">
+<meta property="og:title" content="How Language Models Handle Typos and Misheard Speech">
 <meta property="og:description" content="Type “recieved” or mumble “cheesecake” and a language model usually gets what you meant. One old idea, the noisy channel, explains both: weigh what arrived against what makes sense. With real measurements on two open models, and where the same trick backfires.">
 <meta property="og:url" content="https://mayank26saxena.github.io/blog/llm-typos-mishearing/">
 <meta property="og:image" content="https://mayank26saxena.github.io/blog/llm-typos-mishearing/share.png">
@@ -17,7 +17,7 @@
 <meta property="article:author" content="Mayank Saxena">
 <meta property="article:published_time" content="2026-12-04">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Why AI Reads Past Your Typos and Hears Past the Noise">
+<meta name="twitter:title" content="How Language Models Handle Typos and Misheard Speech">
 <meta name="twitter:description" content="Type “recieved” or mumble “cheesecake” and a language model usually gets what you meant. One old idea, the noisy channel, explains both: weigh what arrived against what makes sense. With real measurements on two open models, and where the same trick backfires.">
 <meta name="twitter:image" content="https://mayank26saxena.github.io/blog/llm-typos-mishearing/share.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
@@ -117,7 +117,7 @@
 <div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/explainers/">Explainers</a></div>
 <header class="top"><div class="col">
   <p class="kicker">How models work · explainer</p>
-  <h1>Why AI Reads Past Your <span class="hi">Typos</span> and Hears Past the Noise</h1>
+  <h1>How Language Models Handle <span class="hi">Typos and Misheard Speech</span></h1>
   <p class="standfirst">Type “I defintely recieved the pakage” and a chatbot answers as if you had spelled it right. Mumble “cheesecake” into a transcription app and it usually writes cheesecake, unless you were saying something else. Both come from one old idea: weigh what arrived against what would make sense. This post walks through it, with measurements on two open models, and shows where the same trick goes wrong.</p>
   <div class="meta"><span><b>Mayank Saxena</b></span><span>Explainer, with a small experiment</span></div>
 </div></header>
@@ -335,7 +335,7 @@
 <footer><div class="col">Measurements use open models from the Qwen2.5 family; sound and typing-error scores in the demos are illustrative assumptions, as marked.</div></footer>
 
 <script src="data/figures.js?v=1ad98be8"></script>
-<script src="post.js?v=36835a5c"></script>
+<script src="post.js?v=445418fe"></script>
 <script>
   const F = window.FIGURES;
   const big = F.models[F.models.length - 1], small = F.models[0];

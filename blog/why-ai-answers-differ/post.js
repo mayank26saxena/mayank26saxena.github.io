@@ -1,4 +1,4 @@
-// Figures for "Ask an AI the Same Question Twice and You Can Get Two Answers". Plain JS, no libraries.
+// Figures for "Why Language Models Are Non-Deterministic". Plain JS, no libraries.
 (function () {
   const h = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; return e; };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

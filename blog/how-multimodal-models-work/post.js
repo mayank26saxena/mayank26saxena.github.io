@@ -1,4 +1,4 @@
-/* Figures for "How One Model Reads, Sees and Hears". Plain DOM, canvas and inline SVG; no libraries.
+/* Figures for "How Multimodal Models Work". Plain DOM, canvas and inline SVG; no libraries.
    Colours: text = slate, image = blue, audio = ochre, video = red. */
 (function () {
   const NS = "http://www.w3.org/2000/svg";

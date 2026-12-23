@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How One AI Model Reads, Sees and Hears</title>
+<title>How Multimodal Models Work</title>
 <meta name="author" content="Mayank Saxena">
 <meta name="description" content="How can one model understand text, photos, speech and video? Every input is turned into the same thing, a list of vectors, and one transformer reads them all. An illustrated walk through patches, spectrograms, frames, shared embedding spaces and the three ways models are wired.">
 <link rel="canonical" href="https://mayank26saxena.github.io/blog/how-multimodal-models-work/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How One AI Model Reads, Sees and Hears">
+<meta property="og:title" content="How Multimodal Models Work">
 <meta property="og:description" content="How can one model understand text, photos, speech and video? Every input is turned into the same thing, a list of vectors, and one transformer reads them all. An illustrated walk through patches, spectrograms, frames, shared embedding spaces and the three ways models are wired.">
 <meta property="og:url" content="https://mayank26saxena.github.io/blog/how-multimodal-models-work/">
 <meta property="og:image" content="https://mayank26saxena.github.io/blog/how-multimodal-models-work/share.png">
@@ -17,7 +17,7 @@
 <meta property="article:author" content="Mayank Saxena">
 <meta property="article:published_time" content="2026-12-04">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How One AI Model Reads, Sees and Hears">
+<meta name="twitter:title" content="How Multimodal Models Work">
 <meta name="twitter:description" content="How can one model understand text, photos, speech and video? Every input is turned into the same thing, a list of vectors, and one transformer reads them all. An illustrated walk through patches, spectrograms, frames, shared embedding spaces and the three ways models are wired.">
 <meta name="twitter:image" content="https://mayank26saxena.github.io/blog/how-multimodal-models-work/share.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
@@ -138,7 +138,7 @@
 <div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/explainers/">Explainers</a></div>
 <header class="top"><div class="col">
   <p class="kicker">How models work · explainer</p>
-  <h1>How One AI Model <span class="hi">Reads, Sees and Hears</span></h1>
+  <h1>How <span class="hi">Multimodal Models</span> Work</h1>
   <p class="standfirst">You can hand the same chatbot a paragraph, a photo, a voice note or a video clip, and it answers about all of them. There is no separate “eye” or “ear” bolted on at the end. Instead, every kind of input is turned into the same thing, a list of numbers, and one model reads them all together. This post shows how, step by step.</p>
   <div class="meta"><span><b>Mayank Saxena</b></span><span>Explainer</span></div>
 </div></header>
@@ -277,7 +277,7 @@
 <footer><div class="col">Figures 3, 6 and 7 are schematic illustrations. The spectrogram in Figure 4 is computed from a synthetic sound, not a recording.</div></footer>
 
 <script src="data/figures.js?v=166b1ef7"></script>
-<script src="post.js?v=c691d667"></script>
+<script src="post.js?v=10e3874e"></script>
 <script>
   const F = window.FIGURES;
   document.querySelectorAll("[data-k]").forEach((e) => { e.textContent = { para: F.text.words }[e.dataset.k]; });

@@ -1,4 +1,4 @@
-/* Figures for "Why AI Reads Past Your Typos". Plain DOM + inline SVG, no libraries. Data: window.FIGURES (data/figures.js). */
+/* Figures for "How Language Models Handle Typos and Misheard Speech". Plain DOM + inline SVG, no libraries. Data: window.FIGURES (data/figures.js). */
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs = {}, html) => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; };

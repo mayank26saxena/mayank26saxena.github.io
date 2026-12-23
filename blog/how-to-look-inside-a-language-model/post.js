@@ -1,4 +1,4 @@
-// Figures for "How Do You Look Inside a Language Model?". Plain JS, no libraries, everything client-side.
+// Figures for "The Basic Tools of Interpretability". Plain JS, no libraries, everything client-side.
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const h = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; return e; };
