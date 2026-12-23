@@ -38,6 +38,7 @@
   @media (prefers-reduced-motion: reduce) {
   * { animation: auto ease 0s 1 normal none running none !important; transition: none !important; }
   }
+main > .col:first-child > h2:first-child { margin-top: 36px; }
 </style>
 <style>
   .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
@@ -57,13 +58,6 @@
 
 <main>
 <div class="col">
-  <p class="ledger-head">In short</p>
-  <ul class="ledger">
-    <li><span class="k">Dice<small>every word</small></span><span>The model gives every possible next word a chance of being picked, then draws one. No finished answer is stored anywhere.</span></li>
-    <li><span class="k">Snowball<small>one word in</small></span><span>One different word early on sends the rest of the reply down a different path.</span></li>
-    <li><span class="k">Not quite off<small>even at zero</small></span><span>Even with the chance switched off, answers can differ, because computers round numbers slightly differently when they handle many requests together.</span></li>
-    <li><span class="k">What to do<small>for things that matter</small></span><span>Ask more than once. If the answers disagree, treat the answer as uncertain and check it.</span></li>
-  </ul>
 
   <h2 id="s01"><span class="no">01</span><span class="nl">How a model picks each word</span></h2>
   <p>ChatGPT, Claude and Gemini all run on language models, and a language model does one small job over and over: it guesses the next word. It reads everything written so far and gives each possible next word a score. The scores become chances that add up to 100%, like a die whose faces are different sizes. One word is drawn, with the bigger faces more likely to come up, and added to the text. Then the model does the same for the word after that.</p>

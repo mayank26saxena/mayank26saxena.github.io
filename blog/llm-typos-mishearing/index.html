@@ -46,6 +46,7 @@
   @media (prefers-reduced-motion: reduce) {
   * { animation: auto ease 0s 1 normal none running none !important; transition: none !important; }
   }
+main > .col:first-child > h2:first-child { margin-top: 36px; }
 </style>
 <style>
   .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
@@ -65,13 +66,6 @@
 
 <main>
 <div class="col">
-  <p class="ledger-head">In short</p>
-  <ul class="ledger">
-    <li><span class="k">Tokens<small>what the model sees</small></span><span>A model reads chunks of text called tokens, so a typo reaches it as a few unusual chunks in place of a familiar one. Some misspellings are so common online that they have their own token.</span></li>
-    <li><span class="k">Bayes<small>the one idea</small></span><span>Reading a typo and hearing through noise are the same problem. You want the message that explains what arrived <em>and</em> fits the sentence, and language models are very good at judging the fit.</span></li>
-    <li><span class="k" data-k="one_big"></span><span>In my test, one typo per prompt barely moved the larger model, Qwen2.5-1.5B (<span data-k="one_big_long"></span>). A typo in every word broke both models I tried, and the smaller one broke first.</span></li>
-    <li><span class="k">Overreach<small>the flip side</small></span><span>The same habit “corrects” rare names into common spellings and, on silent audio, can write whole sentences nobody said.</span></li>
-  </ul>
 
   <h2 id="s01"><span class="no">01</span><span class="nl">What the model receives</span></h2>
   <p>Before a language model reads anything, a tokenizer cuts the text into pieces from a fixed vocabulary of about 100,000 to 200,000 chunks. A common word is usually one piece, and a rare word is split into several (<a class="cite" href="#ref-sennrich2016">Sennrich et al. 2016</a>). Each piece has a number, and those numbers are all the model gets.</p>
@@ -228,8 +222,6 @@
   const share = (m, l) => `${S(m, l).top1} of ${S(m, l).n}`;
   const nm = F.cases.find((c) => c.id === "name").contexts, first = Object.entries(nm[0].prior).sort((a, b) => b[1] - a[1])[0];
   const vals = {
-    one_big: `${Math.round(S(big, "one").top1 / S(big, "one").n * 100)}%<small>right with one typo, vs ${Math.round(S(big, "clean").top1 / S(big, "clean").n * 100)}% clean</small>`,
-    one_big_long: `${share(big, "one")} prompts right, against ${share(big, "clean")} when spelled correctly`,
     b1: `${S(big, "clean").top1} right answers become ${S(big, "one").top1}`, s1: `from ${S(small, "clean").top1} right answers to ${S(small, "one").top1}`,
     n0: `${first[0]}”, at ${Math.round(first[1] * 100)}% against ${Math.round(nm[0].prior.Katelyn * 100)}% for “Katelyn`, n1: `${(nm[1].prior.Katelyn * 100).toFixed(1)}%`,
   };

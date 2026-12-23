@@ -43,6 +43,7 @@
   @media (prefers-reduced-motion: reduce) {
   * { animation: auto ease 0s 1 normal none running none !important; transition: none !important; }
   }
+main > .col:first-child > h2:first-child { margin-top: 36px; }
 </style>
 <style>
   .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
@@ -62,13 +63,6 @@
 
 <main>
 <div class="col">
-  <p class="ledger-head">In short</p>
-  <ul class="ledger">
-    <li><span class="k">Vectors<small>the common currency</small></span><span>Words, image patches, slices of sound and video frames are each turned into vectors: lists of a few thousand numbers. A transformer only ever sees vectors, so the same machinery can read all of them.</span></li>
-    <li><span class="k">Encoders<small>one per sense</small></span><span>Each kind of input has its own front end that cuts it into pieces and turns each piece into a vector: patches for images, spectrogram slices for audio, sampled frames for video.</span></li>
-    <li><span class="k">Alignment<small>why it makes sense</small></span><span>Training can pull a photo of a dog, the words “a dog” and a bark close together in the same space, so the model can connect what it sees with what it reads.</span></li>
-    <li><span class="k">Budget<small>why video is costly</small></span><span>One image costs hundreds of tokens and a minute of video thousands, against about 60 for a short paragraph. Models skip frames to cope, so they miss things.</span></li>
-  </ul>
 
   <h2 id="s01"><span class="no">01</span><span class="nl">Everything becomes a vector</span></h2>
   <p>A language model is built on the transformer (<a class="cite" href="#ref-vaswani2017">Vaswani et al. 2017</a>), and what a transformer takes in is a sequence of vectors, each a list of a few thousand numbers. For text, a tokenizer cuts the words into pieces and swaps each piece for its own learned vector. The transformer then lets each vector look at the ones before it, layer after layer, and predicts what comes next.</p>

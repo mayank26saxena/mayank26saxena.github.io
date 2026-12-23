@@ -40,6 +40,7 @@
   @media (prefers-reduced-motion: reduce) {
   * { animation: auto ease 0s 1 normal none running none !important; transition: none !important; }
   }
+main > .col:first-child > h2:first-child { margin-top: 36px; }
 </style>
 <style>
   .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
@@ -59,13 +60,6 @@
 
 <main>
 <div class="col">
-  <p class="ledger-head">In short</p>
-  <ul class="ledger">
-    <li><span class="k">Features<small>what’s represented</small></span><span>Concepts seem to be stored as directions in the model’s internal space. Single neurons rarely have tidy labels.</span></li>
-    <li><span class="k">Circuits<small>how it’s computed</small></span><span>Attention heads and neurons in different layers pass information along to produce an answer, a bit like functions in a program.</span></li>
-    <li><span class="k">Interventions<small>how you test a story</small></span><span>To show that a part matters, you have to change it and see whether the output changes.</span></li>
-    <li><span class="k">Evidence<small>it comes in strengths</small></span><span>In GPT-2 Small, the neuron that fires hardest on a Paris question pushes toward “Paris” only a little, and some strong ones push the other way.</span></li>
-  </ul>
 
   <h2 id="s01"><span class="no">01</span><span class="nl">What interpretability is trying to do</span></h2>
   <p>Nobody writes a language model’s logic. You set up a structure, show it trillions of words, and let an optimiser adjust billions of numbers (the <em>weights</em>) until it predicts the next word well. The result works, but it’s like a compiled program, a long list of numbers with no comments and no variable names.</p>

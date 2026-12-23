@@ -62,13 +62,6 @@
 <div class="col">
   <p class="aside">This is a write-up of a talk I gave to a team that works with real-world data. It is written to stand on its own.</p>
 
-  <p class="ledger-head">In short</p>
-  <ul class="ledger">
-    <li><span class="k">Benchmark<small>a shared exam</small></span><span>The same questions, answer key and score for every model. Good for comparing models in general and for shortlisting.</span></li>
-    <li><span class="k">Eval<small>your own test</small></span><span>Your users’ kind of questions, run through your whole product, graded by people who know the domain and the language.</span></li>
-    <li><span class="k">51% → 19%<small>the gap, in one result</small></span><span>On the same 404 harmful requests, Qwen3-8B’s explicit refusal rate fell from 51% in English to 19% in Hindi. An English-only test would never show it.</span></li>
-    <li><span class="k">People<small>the real bottleneck</small></span><span>What usually limits a good eval is finding native speakers and domain experts. Compute is the easier part.</span></li>
-  </ul>
 
   <p>A model sits near the top of a public leaderboard, so you build on it. Your first real user writes in Hindi and asks for something the model refuses without hesitation in English, and this time it goes along with the request. The leaderboard score was accurate, but it was about a different question from the one you needed answered.</p>
   <p><b>A benchmark tells you which model is better in general. An eval tells you whether your product works for your users.</b> People often use the two words as synonyms. If you mix them up, you can pick a model that does very well on the shared exam and still fails the people you built it for.</p>
