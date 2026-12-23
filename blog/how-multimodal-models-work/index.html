@@ -56,7 +56,7 @@
 <header class="top"><div class="col">
   <p class="kicker">How models work · explainer</p>
   <h1>How <span class="hi">Multimodal Models</span> Work</h1>
-  <p class="standfirst">You can hand the same chatbot a paragraph, a photo, a voice note or a video clip, and it answers about all of them. There is no separate “eye” or “ear” bolted on at the end. Instead, every kind of input is turned into the same thing, a list of numbers, and one model reads them all together. This post shows how, step by step.</p>
+  <p class="standfirst">You can hand the same chatbot a paragraph, a photo, a voice note or a video clip, and it answers about all of them. It can do that because every kind of input is first turned into lists of numbers, and one model reads them all together. This post goes through how that works for images, sound and video.</p>
   <div class="meta"><span><b>Mayank Saxena</b></span><span>Explainer</span></div>
 </div></header>
 
@@ -64,15 +64,15 @@
 <div class="col">
   <p class="ledger-head">In short</p>
   <ul class="ledger">
-    <li><span class="k">Vectors<small>the common currency</small></span><span>Words, image patches, slices of sound and video frames are each turned into vectors: lists of a few thousand numbers. A transformer only ever sees vectors, so it does not care where they came from.</span></li>
+    <li><span class="k">Vectors<small>the common currency</small></span><span>Words, image patches, slices of sound and video frames are each turned into vectors: lists of a few thousand numbers. A transformer only ever sees vectors, so the same machinery can read all of them.</span></li>
     <li><span class="k">Encoders<small>one per sense</small></span><span>Each kind of input has its own front end that cuts it into pieces and turns each piece into a vector: patches for images, spectrogram slices for audio, sampled frames for video.</span></li>
-    <li><span class="k">Alignment<small>why it makes sense</small></span><span>Training pulls a photo of a dog, the words “a dog” and a bark close together in the same space. That is what lets the model connect what it sees with what it reads.</span></li>
-    <li><span class="k">Budget<small>why video is costly</small></span><span>One image costs hundreds of tokens and a minute of video thousands, against about 60 for a short paragraph. Models sample sparsely to cope, which explains many of their blind spots.</span></li>
+    <li><span class="k">Alignment<small>why it makes sense</small></span><span>Training can pull a photo of a dog, the words “a dog” and a bark close together in the same space, so the model can connect what it sees with what it reads.</span></li>
+    <li><span class="k">Budget<small>why video is costly</small></span><span>One image costs hundreds of tokens and a minute of video thousands, against about 60 for a short paragraph. Models skip frames to cope, so they miss things.</span></li>
   </ul>
 
-  <h2 id="s01"><span class="no">01</span><span class="nl">The trick: turn everything into vectors</span></h2>
-  <p>A language model is built on the transformer (<a class="cite" href="#ref-vaswani2017">Vaswani et al. 2017</a>). Its input is not text. It is a sequence of vectors: lists of numbers, a few thousand long. For text, a tokenizer cuts the words into pieces and each piece is swapped for its own learned vector. The transformer then lets each vector look at the ones before it, layer after layer, and predicts what comes next.</p>
-  <p>Nothing in that machinery says the vectors must come from words. If you can turn a photo or a sound into vectors of the right length, you can put them in the same sequence. That is the whole idea of a multimodal model. The rest of this post is about how each kind of input becomes vectors, and how the model learns to make sense of them together.</p>
+  <h2 id="s01"><span class="no">01</span><span class="nl">Everything becomes a vector</span></h2>
+  <p>A language model is built on the transformer (<a class="cite" href="#ref-vaswani2017">Vaswani et al. 2017</a>), and what a transformer takes in is a sequence of vectors, each a list of a few thousand numbers. For text, a tokenizer cuts the words into pieces and swaps each piece for its own learned vector. The transformer then lets each vector look at the ones before it, layer after layer, and predicts what comes next.</p>
+  <p>The vectors don’t have to come from words. If you can turn a photo or a sound into vectors of the right length, you can put them in the same sequence as the text. Multimodal models are built on that. The rest of this post covers how each kind of input becomes vectors, and how the model learns to make sense of them together.</p>
 </div>
 <!-- visual:overview --><style>
 .ov { display: grid; grid-template-columns: 1fr 1.15fr 190px; gap: 12px 16px; font: 13.5px/1.35 var(--sans); align-items: center; } .ov .a { color: var(--ink-2); } .ov .a b { color: var(--ink); font-weight: 650; margin-right: 4px; } .ov .k { color: var(--muted); }
@@ -87,21 +87,21 @@
 </figure>
 <!-- /visual -->
 <div class="col">
-  <h2 id="s02"><span class="no">02</span><span class="nl">Images: cut into patches</span></h2>
-  <p>The standard way to feed an image to a transformer is to cut it into a grid of small squares, called patches, and treat each patch like a word. The paper that made this work was titled “An image is worth 16×16 words” (<a class="cite" href="#ref-dosovitskiy2021">Dosovitskiy et al. 2021</a>). Each patch’s pixels are flattened into one long list of numbers and multiplied by a learned matrix, which squeezes it into one vector. Smaller patches keep more detail but cost more: halving the patch size quadruples the count. A typical setup, 336-pixel images in 14-pixel patches, gives 24 × 24 = 576 image tokens (<a class="cite" href="#ref-liu2024">Liu et al. 2024</a>).</p>
+  <h2 id="s02"><span class="no">02</span><span class="nl">Images are cut into patches</span></h2>
+  <p>The standard way to feed an image to a transformer is to cut it into a grid of small squares, called patches, and treat each patch like a word. The paper that made this work was titled “An image is worth 16×16 words” (<a class="cite" href="#ref-dosovitskiy2021">Dosovitskiy et al. 2021</a>). Each patch’s pixels are flattened into one long list of numbers and multiplied by a learned matrix, which squeezes it into one vector. Smaller patches keep more detail but cost more, since halving the patch size quadruples the count. A typical setup, 336-pixel images in 14-pixel patches, gives 24 × 24 = 576 image tokens (<a class="cite" href="#ref-liu2024">Liu et al. 2024</a>).</p>
 </div>
 <div class="col">
-  <p>Those raw patch vectors are not yet very meaningful: one is “mostly red”, another “a green edge”. So they first pass through a <em>vision encoder</em>, itself a transformer, in which every patch looks at every other patch. By the end, the vector for a patch on the car’s wheel carries information like “part of a car”. Many models reuse an encoder called CLIP for this (<a class="cite" href="#ref-radford2021">Radford et al. 2021</a>). How CLIP learned to do that is the key to the whole story.</p>
+  <p>Those raw patch vectors don’t mean much yet. One is “mostly red” and another is “a green edge”. So they first pass through a <em>vision encoder</em>, itself a transformer, in which every patch looks at every other patch. By the end, the vector for a patch on the car’s wheel carries information like “part of a car”. Many models reuse an encoder called CLIP for this (<a class="cite" href="#ref-radford2021">Radford et al. 2021</a>), and the next section is about how CLIP was trained.</p>
 
-  <h2 id="s03"><span class="no">03</span><span class="nl">Making pictures and words meet</span></h2>
-  <p>Cutting an image into vectors is easy. Making those vectors mean the same things as the language model’s word vectors is the hard part. If the vector for a photo of a dog lands nowhere near the idea of “dog”, the language model cannot use it.</p>
-  <p>CLIP solved this with a simple game, played over 400 million image–caption pairs collected from the web. Show an image encoder and a text encoder a batch of photos and their captions. Reward them when each photo’s vector is closest to its own caption’s vector and far from the others. This is called <em>contrastive</em> training. After enough rounds, photos and descriptions of the same thing end up near each other in one shared space. Later work extended the same trick to sound, depth and other kinds of data (<a class="cite" href="#ref-girdhar2023">Girdhar et al. 2023</a>).</p>
+  <h2 id="s03"><span class="no">03</span><span class="nl">Matching pictures to words</span></h2>
+  <p>Cutting an image into vectors is easy. It’s harder to make those vectors mean the same things as the language model’s word vectors. If the vector for a photo of a dog lands nowhere near the idea of “dog”, the language model can’t use it.</p>
+  <p>CLIP solved this with a matching game over 400 million image–caption pairs collected from the web. An image encoder and a text encoder are shown a batch of photos and their captions, and they’re rewarded when each photo’s vector is closest to its own caption’s vector and far from the others. This is called <em>contrastive</em> training. After enough rounds, photos and descriptions of the same thing end up near each other in one shared space. Later work extended the method to sound, depth and other kinds of data (<a class="cite" href="#ref-girdhar2023">Girdhar et al. 2023</a>).</p>
 </div>
 <div class="col">
-  <p>With an aligned encoder in hand, the last step is small. A little <em>projector</em>, often just two layers, reshapes the image vectors to the exact size and style of the language model’s word vectors. LLaVA, one of the first open models to do this, then trained on image–instruction pairs so the model learned to talk about what it sees (<a class="cite" href="#ref-liu2023">Liu et al. 2023</a>).</p>
+  <p>Once the encoder is trained this way, connecting it to a language model takes little extra. A small <em>projector</em>, often just two layers, reshapes the image vectors to the exact size and style of the language model’s word vectors. LLaVA, one of the first open models to do this, then trained on image–instruction pairs so the model learned to talk about what it sees (<a class="cite" href="#ref-liu2023">Liu et al. 2023</a>).</p>
 
-  <h2 id="s04"><span class="no">04</span><span class="nl">Audio: a picture of sound</span></h2>
-  <p>Sound arrives as a wave: thousands of pressure readings per second. That raw wave is too long and too repetitive to read directly, so most models first draw a <em>spectrogram</em>, a picture of which pitches are loud at each moment. Speech then looks like stripes and bands, and a model can read it much as it reads an image.</p>
+  <h2 id="s04"><span class="no">04</span><span class="nl">Audio is read as a picture</span></h2>
+  <p>Sound arrives as a wave, with thousands of pressure readings per second. That’s too long and repetitive to read directly, so most models first draw a <em>spectrogram</em>, a picture of which pitches are loud at each moment. Speech shows up in it as stripes and bands, and a model can read it much as it reads an image.</p>
   <p>Whisper, OpenAI’s speech model, takes 25-millisecond slices every 10 milliseconds and measures 80 frequency bands in each (128 in its latest version) (<a class="cite" href="#ref-radford2022">Radford et al. 2022</a>). That gives 100 columns per second. Its encoder then merges neighbouring columns, leaving 50 vectors per second of audio. Gemini’s API counts 32 tokens per second (<a class="cite" href="#ref-gemini-tokens">Google, Gemini API docs</a>).</p>
 </div>
 <!-- visual:sound --><style>
@@ -115,11 +115,11 @@
 </figure>
 <!-- /visual -->
 <div class="col">
-  <p>There is a second way to turn audio into tokens, used when a model must also <em>speak</em>. A neural audio codec compresses sound into a sequence of discrete codes, like a tiny vocabulary of sound fragments, and can turn those codes back into audio (<a class="cite" href="#ref-zeghidour2021">Zeghidour et al. 2021</a>; <a class="cite" href="#ref-defossez2022">Défossez et al. 2022</a>). A model that predicts codec tokens can produce speech the same way it produces words.</p>
+  <p>Models that also have to <em>speak</em> need a second way to turn audio into tokens. A neural audio codec compresses sound into a sequence of discrete codes, like a tiny vocabulary of sound fragments, and can turn those codes back into audio (<a class="cite" href="#ref-zeghidour2021">Zeghidour et al. 2021</a>; <a class="cite" href="#ref-defossez2022">Défossez et al. 2022</a>). A model that predicts codec tokens can produce speech the same way it produces words.</p>
 
-  <h2 id="s05"><span class="no">05</span><span class="nl">Video: a flip-book of images</span></h2>
-  <p>A video is a stack of images over time, usually with a soundtrack. The simplest approach is to sample frames, turn each into image tokens and place them in order, with timestamps and the audio alongside. Some models instead cut video into small 3D blocks that span a few frames, so motion is captured inside a single token (<a class="cite" href="#ref-arnab2021">Arnab et al. 2021</a>).</p>
-  <p>Frames are expensive, so models sample sparingly. Gemini’s API, for example, samples one frame per second by default and counts video at 263 tokens per second (<a class="cite" href="#ref-gemini-tokens">Google, Gemini API docs</a>). That keeps costs manageable, but anything that happens between two sampled frames is simply not there. Change the rate in Figure 3 to see what that means.</p>
+  <h2 id="s05"><span class="no">05</span><span class="nl">Video is a stack of images</span></h2>
+  <p>A video is a series of images, usually with a soundtrack. The simplest approach is to sample frames, turn each into image tokens and place them in order, with timestamps and the audio alongside. Some models instead cut video into small 3D blocks that span a few frames, so motion is captured inside a single token (<a class="cite" href="#ref-arnab2021">Arnab et al. 2021</a>).</p>
+  <p>Frames are expensive, so models skip most of them. Gemini’s API, for example, samples one frame per second by default and counts video at 263 tokens per second (<a class="cite" href="#ref-gemini-tokens">Google, Gemini API docs</a>). That keeps the cost down, but the model never sees anything that happens between two sampled frames. Change the rate in Figure 3 to try it.</p>
 </div>
 <!-- visual:clip --><style>
 .ix .btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 13px/1.35 var(--sans); color: var(--ink-2); } .ix .btns > span { margin-right: 4px; }
@@ -170,8 +170,8 @@ draw(1);
 })();
 </script><!-- /visual -->
 <div class="col">
-  <h2 id="s06"><span class="no">06</span><span class="nl">Three ways to wire it together</span></h2>
-  <p>Given encoders that produce vectors, there are three main ways to connect them to a language model. They differ in what is reused, what is trained, and whether the model can produce images or sound as well as understand them.</p>
+  <h2 id="s06"><span class="no">06</span><span class="nl">Three ways to connect it all</span></h2>
+  <p>There are three main ways to connect these encoders to a language model. They differ in what is reused, what is trained, and whether the model can also produce images or sound.</p>
 </div>
 <div class="col">
   <ul>
@@ -181,12 +181,12 @@ draw(1);
   </ul>
 </div>
 <div class="col">
-  <h2 id="s07"><span class="no">07</span><span class="nl">Inside the sequence: words look at pixels</span></h2>
-  <p>Once image vectors and word vectors share a sequence, attention does the rest. When the model processes the word “car” in your question, attention lets it pull information from whichever vectors are most relevant, and after alignment training those include the patches that show the car. No special “vision module” answers the question; the same layers that link a pronoun to its noun link a word to a region of the picture.</p>
+  <h2 id="s07"><span class="no">07</span><span class="nl">How words look at the picture</span></h2>
+  <p>Once image vectors and word vectors share a sequence, attention connects them. When the model processes the word “car” in your question, attention lets it pull information from whichever vectors are most relevant, and after training those include the patches that show the car. The same layers that link a pronoun to its noun also link a word to a region of the picture.</p>
 </div>
 <div class="col">
   <h2 id="s08"><span class="no">08</span><span class="nl">The token budget</span></h2>
-  <p>Every vector in the sequence costs compute and fills up the model’s context window. Text is cheap. Pictures, sound and especially video are not.</p>
+  <p>Every vector in the sequence costs compute and takes up room in the model’s context window. Text uses little of it. Pictures and sound use more, and video uses the most.</p>
 </div>
 <!-- visual:budget --><style>
 .vb { display: grid; font: 13px/1.35 var(--sans); align-items: center; column-gap: 16px; } .vb .h { font-weight: 650; padding-bottom: 6px; align-self: end; } .vb .h small { display: block; font: 400 12px/1.35 var(--sans); color: var(--muted); }
@@ -203,13 +203,13 @@ draw(1);
 </figure>
 <!-- /visual -->
 <div class="col">
-  <h2 id="s09"><span class="no">09</span><span class="nl">What this explains about everyday quirks</span></h2>
+  <h2 id="s09"><span class="no">09</span><span class="nl">Quirks this explains</span></h2>
   <ul>
-    <li><strong>Small text in images is hard.</strong> A screenshot is shrunk and cut into patches; a line of tiny print may fall across a few patches and lose detail. Many systems now split large images into tiles to keep resolution, at the cost of more tokens.</li>
-    <li><strong>Fast events in video are missed.</strong> At one frame a second, a quick gesture or a ball hitting a can may never be sampled. The model fills the gap with a plausible guess.</li>
-    <li><strong>Counting and exact positions are shaky.</strong> The model reads a few hundred patch vectors, not objects. Five overlapping apples do not arrive as five separate things.</li>
+    <li><strong>Small text in images is hard.</strong> A screenshot is shrunk and cut into patches, so a line of tiny print may fall across a few patches and lose detail. Many systems now split large images into tiles to keep the resolution, which costs more tokens.</li>
+    <li><strong>Fast events in video are missed.</strong> At one frame a second, a quick gesture or a ball hitting a can may never be sampled, and the model may fill the gap with a plausible guess.</li>
+    <li><strong>Counting and exact positions are shaky.</strong> The model reads a few hundred patch vectors, and five overlapping apples don’t arrive as five separate things.</li>
     <li><strong>Long recordings run into limits.</strong> An hour of video can use close to a million tokens, so models summarise, sample less often or cut the input.</li>
-    <li><strong>Speaking and drawing are the same trick in reverse.</strong> To talk, a model predicts audio-codec tokens that are decoded into sound. To make pictures, it predicts image tokens or hands a description to a separate image generator.</li>
+    <li><strong>Speaking and drawing run the process in reverse.</strong> To talk, a model predicts audio-codec tokens that are decoded into sound. To make pictures, it predicts image tokens or hands a description to a separate image generator.</li>
   </ul>
 </div>
 <!-- visual:patches --><style>
@@ -225,7 +225,7 @@ draw(1);
 </figure>
 <!-- /visual -->
 <div class="col">
-  <p>Underneath the variety there is one idea: find a way to cut each kind of input into pieces, turn each piece into a vector, train until vectors about the same thing land in the same place, and let one transformer read them in a single line.</p>
+  <p>So a photo, a voice note and a paragraph all go through the same steps. Each is cut into pieces, each piece becomes a vector, and training teaches the model which vectors belong together. After that, one transformer reads them in a single line.</p>
 
   <h2 id="references">References</h2>
   <ol class="refs">

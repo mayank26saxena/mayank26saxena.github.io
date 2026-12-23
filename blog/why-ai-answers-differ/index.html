@@ -51,7 +51,7 @@
 <header class="top"><div class="col">
   <p class="kicker">How models work · explainer</p>
   <h1>Why Language Models Are <span class="hi">Non-Deterministic</span></h1>
-  <p class="standfirst">A chatbot does not look its answer up. It writes the reply one word at a time, and each word involves a little chance. This is where that chance comes from, when you can switch it off, why switching it off is not always enough, and what to do about it.</p>
+  <p class="standfirst">Ask a chatbot the same question twice and you may get two different answers. That’s because it writes a reply one word at a time, with a little chance in every word. This post explains where the chance comes from, why turning it off doesn’t always work, and what you can do about it.</p>
   <div class="meta"><span><b>Mayank Saxena</b></span><span>Explainer, with a small experiment on an open model</span></div>
 </div></header>
 
@@ -59,23 +59,23 @@
 <div class="col">
   <p class="ledger-head">In short</p>
   <ul class="ledger">
-    <li><span class="k">Dice<small>every word</small></span><span>The model gives every possible next word a chance, then picks one. It does not have one fixed answer stored.</span></li>
+    <li><span class="k">Dice<small>every word</small></span><span>The model gives every possible next word a chance of being picked, then draws one. No finished answer is stored anywhere.</span></li>
     <li><span class="k">Snowball<small>one word in</small></span><span>One different word early on sends the rest of the reply down a different path.</span></li>
-    <li><span class="k">Not quite off<small>even at zero</small></span><span>With the chance switched off, answers can still differ a little, because of how computers round numbers when many requests are handled together.</span></li>
+    <li><span class="k">Not quite off<small>even at zero</small></span><span>Even with the chance switched off, answers can differ, because computers round numbers slightly differently when they handle many requests together.</span></li>
     <li><span class="k">What to do<small>for things that matter</small></span><span>Ask more than once. If the answers disagree, treat the answer as uncertain and check it.</span></li>
   </ul>
 
-  <h2 id="s01"><span class="no">01</span><span class="nl">It rolls weighted dice for every word</span></h2>
-  <p>A language model, the kind of AI behind ChatGPT, Claude or Gemini, writes by repeatedly answering one question: <em>what comes next?</em> It reads everything so far and gives each possible next word a score. The scores are turned into chances that add up to 100%, a bit like a die whose faces are different sizes. Then one word is picked at random, with bigger faces more likely to come up. That word is added to the text, and the whole thing repeats for the next word, and the next.</p>
-  <p>(Strictly, models work in <em>tokens</em>, which are whole words or pieces of words. “Autumn” might be written as “Aut” then “umn”. For this post, “word” is close enough.)</p>
-  <p>Here is a real case. I asked a small open model, Qwen3-4B, “In one word, what is the best season?” With every word allowed, “Spring” is the favourite for its first word at <span data-k="s1"></span>%, but it is not certain: “Summer” has <span data-k="u1"></span>%, and a few odd words share the rest. Ask a few times and you will see “Summer” sooner or later. Figure 1, in the next section, shows the full odds and lets you try it.</p>
+  <h2 id="s01"><span class="no">01</span><span class="nl">How a model picks each word</span></h2>
+  <p>ChatGPT, Claude and Gemini all run on language models, and a language model does one small job over and over: it guesses the next word. It reads everything written so far and gives each possible next word a score. The scores become chances that add up to 100%, like a die whose faces are different sizes. One word is drawn, with the bigger faces more likely to come up, and added to the text. Then the model does the same for the word after that.</p>
+  <p>(Strictly, models work in <em>tokens</em>, which are whole words or pieces of words. “Autumn” might be written as “Aut” then “umn”. I’ll say “word” in this post because the difference doesn’t matter here.)</p>
+  <p>I asked a small open model, Qwen3-4B, “In one word, what is the best season?” “Spring” was the favourite for its first word at <span data-k="s1"></span>%. “Summer” had <span data-k="u1"></span>%, and a few odd words shared the rest. If the model could draw from all of them, you’d see “Summer” sooner or later. Figure 1, in the next section, shows the full odds and lets you try it.</p>
 </div>
 <div class="col">
 
-  <h2 id="s02"><span class="no">02</span><span class="nl">Temperature decides how lopsided the dice are</span></h2>
-  <p>There is one dial that controls how much chance is involved. It is called <b>temperature</b>. At a low temperature, the favourite word gets even more likely and the long shots almost disappear. At a high temperature, the odds even out and unusual words come up more often. At temperature 0 there is no draw at all: the model always takes its top word.</p>
-  <p>The name comes from physics, where heat makes particles jump around more. For a model, a higher temperature means more variety, and also more chance of an odd choice.</p>
-  <p>Most models also come with settings that trim the long shots before the draw. This model’s defaults are a temperature of <span data-k="dT"></span>, and then a draw only among the most likely words that together hold <span data-k="dP"></span> of the chance (and never more than <span data-k="dK"></span> of them). For the season question that leaves only “Spring”, so with its default settings the model would answer “Spring” every time. Questions with several good answers, like the one in the next section, still vary.</p>
+  <h2 id="s02"><span class="no">02</span><span class="nl">What temperature does</span></h2>
+  <p>The setting that controls how much chance is involved is called <b>temperature</b>. Turn it down and the favourite word gets even more likely, while the long shots almost disappear. Turn it up and the odds even out, so unusual words come up more often. At temperature 0 nothing is drawn, and the model always takes its top word.</p>
+  <p>The name is borrowed from physics, where heat makes particles jump around more. In a model, more heat gets you more variety and also more odd choices.</p>
+  <p>Most models also come with settings that throw out the long shots before the draw. This model’s defaults are a temperature of <span data-k="dT"></span>, and then a draw only among the most likely words that together hold <span data-k="dP"></span> of the chance (and never more than <span data-k="dK"></span> of them). For the season question only “Spring” survives that cut, so on default settings the model would say “Spring” every time. Questions with several good answers still vary, like the one in the next section.</p>
 </div>
 <!-- visual:temps --><style>
 .ix .btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 13px/1.35 var(--sans); color: var(--ink-2); } .ix .btns > span { margin-right: 4px; }
@@ -134,9 +134,9 @@ reset();
 })();
 </script><!-- /visual -->
 <div class="col">
-  <h2 id="s03"><span class="no">03</span><span class="nl">One different word changes everything after it</span></h2>
-  <p>Because the model writes one word at a time and each new word depends on everything before it, a single different choice early on sends the reply somewhere new. Pick “Mystic” and the reason that follows is about quiet wisdom; pick “Mister Midnight” and it is about prowling the shadows. Even after the same name, one different word sends the sentence another way. Small differences snowball.</p>
-  <p>To see this, I asked the same model the same question 20 times, once with its default settings and once with the randomness switched off. With the randomness off, all 20 replies were identical. With the default settings, I got <span data-k="u2"></span> different replies (ignoring dash style). Figure 2 merges them wherever they share the same opening words.</p>
+  <h2 id="s03"><span class="no">03</span><span class="nl">How one word changes the rest</span></h2>
+  <p>Each new word depends on everything before it, so one different choice early on takes the reply somewhere else. In the example below, if the model picks “Mystic” as a cat’s name, the reason it gives is about quiet wisdom. If it picks “Mister Midnight”, the reason is about prowling the shadows. Even two replies with the same name drift apart once a single word differs.</p>
+  <p>I asked the model to name a black cat 20 times with the randomness switched off, and all 20 replies were identical. Then I asked 20 times on the default settings and got <span data-k="u2"></span> different replies (ignoring dash style). Figure 2 merges them wherever they share the same opening words.</p>
 </div>
 <!-- visual:tree --><style>
 .wt ul { list-style: none; margin: 0; padding: 0; } .wt li { margin: 0; }
@@ -161,13 +161,13 @@ reset();
 </figure>
 <!-- /visual -->
 <div class="col">
-  <p>The randomness is not chaos. Only <span data-k="nN"></span> names came up, and “<span data-k="topN"></span>” in <span data-k="topC"></span> of the 20 replies: the model has strong preferences, and the draw mostly decides between a few good options and a few ways of saying them. But you cannot predict which one you will get.</p>
+  <p>Only <span data-k="nN"></span> names came up, and “<span data-k="topN"></span>” in <span data-k="topC"></span> of the 20 replies. The model has strong preferences, and the draw mostly chooses between a few good options and a few ways of saying them. You still can’t predict which one you’ll get.</p>
 
-  <h2 id="s04"><span class="no">04</span><span class="nl">Why “randomness off” still isn’t always the same</span></h2>
-  <p>So if you switch the randomness off, do you always get the same answer? Not quite, and the reason is surprising.</p>
-  <p>Computers store numbers with a fixed number of digits, so they round after every step. That means the order you add numbers in can change the result. Add a tiny number to a huge one first, and the tiny one is rounded away; cancel the huge ones first, and it survives (ask a computer for 10,000,000,000,000,000 + 1 − 10,000,000,000,000,000 and it will usually say 0). A model does billions of these sums for every word.</p>
-  <p>Big AI services do not run your request on its own. To keep costs down, they process many people’s requests together in a <em>batch</em>, and the size of the batch depends on how busy the service is. The way the computer splits up the sums depends on the batch size, so the rounding comes out slightly differently. Usually that changes nothing. But when two words are almost tied, a tiny rounding difference can tip the choice, and from there the reply snowballs as in section 03.</p>
-  <p>I tested this on my laptop’s graphics chip with the same model and randomness switched off. I asked eight questions one at a time, then all eight together as a batch. Asked alone twice, every question gave the same reply both times. But in the batch, <b><span data-k="changed"></span> of 8 replies changed</b>.</p>
+  <h2 id="s04"><span class="no">04</span><span class="nl">Why turning it off isn’t always enough</span></h2>
+  <p>With the randomness off you’d expect the same answer every time. You usually get it, but not always, and the cause is ordinary computer arithmetic.</p>
+  <p>Computers keep a fixed number of digits, so they round after every step, and that makes the order of a sum matter. If you add a tiny number to a huge one, the tiny one is rounded away. If the huge numbers cancel first, it survives. (Ask a computer for 10,000,000,000,000,000 + 1 − 10,000,000,000,000,000 and it will usually say 0.) A model does billions of these sums for every word.</p>
+  <p>Big AI services also don’t run your request on its own. To keep costs down they process many people’s requests together in a <em>batch</em>, and the size of the batch depends on how busy the service is. A different batch size splits up the sums differently, so the rounding comes out slightly different too. Most of the time you’d never notice. When two words are almost tied, though, that tiny difference can decide which one wins, and the rest of the reply follows from it as in section 03.</p>
+  <p>I tested this on my laptop’s graphics chip, using the same model with the randomness off. I asked eight questions one at a time, twice each, and every question got the same reply both times. Then I sent all eight together as a batch, and <b><span data-k="changed"></span> of 8 replies changed</b>.</p>
 </div>
 <!-- visual:tie --><style>
 .vb.ti { grid-template-columns: 84px 1fr 1fr; }
@@ -180,20 +180,20 @@ reset();
 <!-- /visual -->
 <div class="col">
   <div class="tbl-wrap"><table class="plain" id="tbl4"></table></div>
-  <p>Researchers at Thinking Machines measured the same effect on a large model run on a standard serving system. They asked one question, “Tell me about Richard Feynman”, 1,000 times with randomness off, and got 80 different replies. All of them began “Feynman was born on May 11, 1918, in”, and then 992 continued “Queens, New York” while 8 said “New York City” (<a class="cite" href="#ref-he2025">He 2025</a>). They also showed it can be fixed: with code that does the sums in the same order whatever the batch size, all 1,000 replies were identical, at the cost of running somewhat slower.</p>
+  <p>Researchers at Thinking Machines measured the same thing on a large model running on a standard serving system. They sent “Tell me about Richard Feynman” 1,000 times with the randomness off and got 80 different replies. All of them began “Feynman was born on May 11, 1918, in”, and then 992 continued “Queens, New York” while 8 said “New York City” (<a class="cite" href="#ref-he2025">He 2025</a>). They also fixed it. With code that does the sums in the same order whatever the batch size, all 1,000 replies were identical, though it ran somewhat slower.</p>
 
-  <h2 id="s05"><span class="no">05</span><span class="nl">Is the randomness a bug?</span></h2>
-  <p>No. The randomness is a deliberate choice. Always taking the single most likely word sounds safest, but it tends to produce flat, repetitive text that gets stuck in loops (<a class="cite" href="#ref-holtzman2020">Holtzman et al. 2020</a>). A little chance makes writing more natural and gives you variety when you want it, for brainstorming, names, or drafts. That is why chat apps leave it on.</p>
-  <p>The catch is that the same variety shows up where you do not want it: in facts, numbers, code and advice. A reply can sound equally confident whichever way the dice fell.</p>
+  <h2 id="s05"><span class="no">05</span><span class="nl">Why the randomness is there</span></h2>
+  <p>The randomness is there on purpose. Always taking the most likely word sounds like the safe option, but it tends to produce flat, repetitive text that gets stuck in loops (<a class="cite" href="#ref-holtzman2020">Holtzman et al. 2020</a>). A little chance makes the writing more natural, and it helps when you want variety, say for brainstorming or names. So chat apps leave it on.</p>
+  <p>You get the same variety where you don’t want it, in facts, numbers and code. The model sounds just as confident whichever word was drawn.</p>
 
-  <h2 id="s06"><span class="no">06</span><span class="nl">What to do about it</span></h2>
+  <h2 id="s06"><span class="no">06</span><span class="nl">What you can do about it</span></h2>
   <ol class="steps">
-    <li><b>For anything that matters, ask more than once.</b> Regenerate the answer, or ask the question again in a new chat.</li>
-    <li><b>Treat agreement as a rough confidence signal.</b> If three tries give the same answer, that is a good sign. If they disagree, the model is unsure, however confident each reply sounds. Researchers use the same trick: asking a model several times and taking the most common answer made it much more accurate on maths word problems, by 17.9 percentage points on one test (<a class="cite" href="#ref-wang2023">Wang et al. 2023</a>).</li>
-    <li><b>Agreement is not proof.</b> A model can be consistently wrong. For facts, dates, numbers and anything medical, legal or financial, check a reliable source.</li>
-    <li><b>If you build with AI, lower the temperature for tasks that need consistency.</b> Many developer settings let you set temperature to 0 for more repeatable output, but as section 04 shows, that does not guarantee identical replies on a shared service. Save the inputs and outputs you depend on.</li>
+    <li><b>Ask more than once when the answer matters.</b> Regenerate the reply, or ask the question again in a new chat.</li>
+    <li><b>Use agreement as a rough guide to confidence.</b> Three matching answers are a good sign. If they disagree, the model is unsure, even when each reply sounds certain. Researchers do this too. Asking a model several times and taking the most common answer made it much more accurate on maths word problems, by 17.9 percentage points on one test (<a class="cite" href="#ref-wang2023">Wang et al. 2023</a>).</li>
+    <li><b>Check the facts anyway.</b> A model can give the same wrong answer every time. For dates, numbers and anything medical, legal or financial, look at a reliable source.</li>
+    <li><b>If you build with AI, lower the temperature for tasks that need consistency.</b> Many developer settings let you set it to 0 for more repeatable output. As section 04 shows, that doesn’t guarantee identical replies on a shared service, so save the inputs and outputs you depend on.</li>
   </ol>
-  <p>The short version: a chatbot’s answer is one draw from many it could have given. Most of the time the draws agree. When they do not, that disagreement is useful information.</p>
+  <p>So the answer you see is one of many the model could have given. Most of the time the others would have said much the same thing. When they wouldn’t, it’s worth knowing before you rely on it.</p>
 
   <details class="appx" id="appendix-a"><summary>Appendix A: how the numbers were made</summary><div class="appx-body">
     <p>Every number in the figures comes from one script, <code>exp/nondet_exp.py</code>, using Qwen3-4B-Instruct-2507 in bfloat16 through Hugging Face Transformers, with the model’s chat template. <b>Figure 1:</b> the odds for the first token of the reply, computed over the whole vocabulary at each temperature from 0 to 1.5. The six most likely tokens are shown; one, “Aut”, is shown as the word the model completes it to (“Autumn”). <b>Figure 2:</b> 20 replies sampled with the model’s own default settings from its generation config (temperature 0.7, top-p 0.8, top-k 20), seeds 0 to 19, up to 40 tokens each; and 20 replies with greedy decoding (temperature 0). Both on a laptop CPU. A reply counts as different if its wording differs; dash style is ignored; names are the text before the first dash or full stop. <b>Figure 3 and the table:</b> greedy decoding, up to 200 tokens, on the laptop’s Apple GPU (PyTorch MPS), each question run alone twice and then all eight in one left-padded batch; the table counts the first differing token from 1. The same batch test on the CPU changed nothing, so this effect depends on the hardware and software that run the model. The odds in Figure 3 are rounded to one decimal place.</p>

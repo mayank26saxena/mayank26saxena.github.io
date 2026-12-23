@@ -59,7 +59,7 @@
 <header class="top"><div class="col">
   <p class="kicker">How models work · explainer</p>
   <h1>How Language Models Handle <span class="hi">Typos and Misheard Speech</span></h1>
-  <p class="standfirst">Type “I defintely recieved the pakage” and a chatbot answers as if you had spelled it right. Mumble “cheesecake” into a transcription app and it usually writes cheesecake, unless you were saying something else. Both come from one old idea: weigh what arrived against what would make sense. This post walks through it, with measurements on two open models, and shows where the same trick goes wrong.</p>
+  <p class="standfirst">Type “I defintely recieved the pakage” and a chatbot answers as if you had spelled it right. Mumble “cheesecake” into a transcription app and it usually writes cheesecake, unless you were saying something else. Both work by weighing what arrived against what would make sense, an idea that’s decades old. This post explains it, measures it on two open models, and shows where it goes wrong.</p>
   <div class="meta"><span><b>Mayank Saxena</b></span><span>Explainer, with a small experiment</span></div>
 </div></header>
 
@@ -67,15 +67,15 @@
 <div class="col">
   <p class="ledger-head">In short</p>
   <ul class="ledger">
-    <li><span class="k">Tokens<small>what the model sees</small></span><span>A model never sees letters. It sees chunks called tokens, and a typo just swaps a familiar chunk for a few unusual ones. Some misspellings are so common online that they have their own token.</span></li>
-    <li><span class="k">Bayes<small>the one idea</small></span><span>Reading a typo and hearing through noise are the same problem: pick the message that best explains what arrived <em>and</em> best fits the sentence. Language models are very good at the second half.</span></li>
+    <li><span class="k">Tokens<small>what the model sees</small></span><span>A model reads chunks of text called tokens, so a typo reaches it as a few unusual chunks in place of a familiar one. Some misspellings are so common online that they have their own token.</span></li>
+    <li><span class="k">Bayes<small>the one idea</small></span><span>Reading a typo and hearing through noise are the same problem. You want the message that explains what arrived <em>and</em> fits the sentence, and language models are very good at judging the fit.</span></li>
     <li><span class="k" data-k="one_big"></span><span>In my test, one typo per prompt barely moved the larger model, Qwen2.5-1.5B (<span data-k="one_big_long"></span>). A typo in every word broke both models I tried, and the smaller one broke first.</span></li>
     <li><span class="k">Overreach<small>the flip side</small></span><span>The same habit “corrects” rare names into common spellings and, on silent audio, can write whole sentences nobody said.</span></li>
   </ul>
 
-  <h2 id="s01"><span class="no">01</span><span class="nl">What the model actually receives</span></h2>
-  <p>Before a language model reads anything, a tokenizer cuts the text into pieces from a fixed vocabulary of about 100,000 to 200,000 chunks. Common words are one piece; rare words are split into several (<a class="cite" href="#ref-sennrich2016">Sennrich et al. 2016</a>). The model only ever sees the numbers of these pieces.</p>
-  <p>A typo does not reach the model as a “wrong letter”. It changes the pieces. Figure 1 shows it with GPT-4o’s real tokenizer; the Qwen2.5 models I test later cut these typos up in almost the same way.</p>
+  <h2 id="s01"><span class="no">01</span><span class="nl">What the model receives</span></h2>
+  <p>Before a language model reads anything, a tokenizer cuts the text into pieces from a fixed vocabulary of about 100,000 to 200,000 chunks. A common word is usually one piece, and a rare word is split into several (<a class="cite" href="#ref-sennrich2016">Sennrich et al. 2016</a>). Each piece has a number, and those numbers are all the model gets.</p>
+  <p>So a typo changes which pieces the model receives. Figure 1 shows this with GPT-4o’s real tokenizer. The Qwen2.5 models I test later cut these typos up in almost the same way.</p>
 </div>
 <!-- visual:tokens --><style>
 .tkz { display: grid; grid-template-columns: 124px 1fr; gap: 16px 14px; font: 13px/1.35 var(--sans); align-items: baseline; } .tkz .n b { font-weight: 650; display: block; } .tkz .n small { color: var(--muted); font-size: 12px; }
@@ -89,19 +89,19 @@
 </figure>
 <!-- /visual -->
 <div class="col">
-  <p>“Recieved” is a clue to the first half of the answer. Tokenizers learn their vocabulary by merging the letter sequences that show up most often in training text. If “recieved” earned its own token, the model has read it many thousands of times, nearly always in sentences where it meant “received”. To the model, a common misspelling is closer to a synonym than to an error.</p>
-  <p>Rarer typos do not get that shortcut. For those, the model needs the second half of the answer: context.</p>
+  <p>“Recieved” gets its own token, which tells you something. Tokenizers build their vocabulary by merging the letter sequences that show up most often in training text, so the model has probably read “recieved” many thousands of times, nearly always where the writer meant “received”. To the model, a misspelling that common works much like a synonym.</p>
+  <p>Rarer typos don’t get that shortcut, and for those the model has to rely on context.</p>
 
-  <h2 id="s02"><span class="no">02</span><span class="nl">One idea explains both: the noisy channel</span></h2>
-  <p>In 1948 Claude Shannon described communication as a message passing through a noisy channel (<a class="cite" href="#ref-shannon1948">Shannon 1948</a>). Decades later, spelling correctors and speech recognisers were built on the same picture (<a class="cite" href="#ref-bahl1983">Bahl et al. 1983</a>; <a class="cite" href="#ref-kernighan1990">Kernighan et al. 1990</a>). You meant something. Your fingers or a noisy room garbled it. The reader’s job is to guess what you meant.</p>
+  <h2 id="s02"><span class="no">02</span><span class="nl">The noisy channel</span></h2>
+  <p>In 1948 Claude Shannon described communication as a message passing through a noisy channel (<a class="cite" href="#ref-shannon1948">Shannon 1948</a>). Decades later, spelling correctors and speech recognisers were built on the same picture (<a class="cite" href="#ref-bahl1983">Bahl et al. 1983</a>; <a class="cite" href="#ref-kernighan1990">Kernighan et al. 1990</a>). You had something in mind, your fingers or a noisy room garbled it, and the reader has to guess what it was.</p>
 </div>
 <div class="col">
-  <p>In symbols, with <em>w</em> a candidate meaning and <em>x</em> what arrived:</p>
+  <p>Written as a formula, with <em>w</em> a candidate meaning and <em>x</em> what arrived:</p>
   <p class="formula">best guess = the <em>w</em> with the largest &nbsp;<span class="a">P(x | w)</span> × <span class="b">P(w | context)</span></p>
-  <p>The first factor is about the channel: how likely is it that someone meaning <em>w</em> produced <em>x</em>? The second is the <em>prior</em>: before looking at the noisy input at all, how likely is <em>w</em> here? A language model is trained on trillions of words to predict the next one, so it carries an extremely good prior.</p>
+  <p>The first factor describes the channel. If someone meant <em>w</em>, how likely is it that <em>x</em> came out? The second is the <em>prior</em>, which is how likely <em>w</em> is in this spot before you look at the noisy input at all. A language model has been trained on trillions of words to predict the next one, so its prior is extremely good.</p>
 
   <h3><span class="sub">02.1</span>A typo that is also a real word</h3>
-  <p>The hardest typos are real words, like “form” for “from”. No dictionary flags them. Only the context can. In Figure 2, the prior comes from a real model, Qwen2.5-1.5B: I asked it how likely each full sentence is. The typing-error numbers are a simple assumption: you almost always type what you mean, and swapping two letters is a small but real risk.</p>
+  <p>The hardest typos are real words, like “form” for “from”. A dictionary won’t flag them, so only the context can. In Figure 2 the prior comes from a real model, Qwen2.5-1.5B, which I asked how likely each full sentence is. The typing-error numbers are a simple assumption of mine: you almost always type what you mean, and swapping two letters is a small but real risk.</p>
 </div>
 <!-- visual:form --><style>
 .vb { display: grid; font: 13px/1.35 var(--sans); align-items: center; column-gap: 16px; } .vb .h { font-weight: 650; padding-bottom: 6px; align-self: end; } .vb .h small { display: block; font: 400 12px/1.35 var(--sans); color: var(--muted); }
@@ -118,10 +118,10 @@
 </figure>
 <!-- /visual -->
 <div class="col">
-  <p>A chatbot does not run this as an explicit formula. It reads your whole message and predicts a reply. But the effect is the same, because the model has learned, from its training text, what people usually mean when they write “form my bank”.</p>
+  <p>A chatbot doesn’t work through this formula step by step. It reads your whole message and predicts a reply. The effect is the same, because its training text taught it what people usually mean when they write “form my bank”.</p>
 
-  <h2 id="s03"><span class="no">03</span><span class="nl">How much do typos really cost? A small test</span></h2>
-  <p>To see how far this goes, I took 20 short fill-in-the-blank prompts such as “The capital of France is …” and checked whether a model’s top guess for the next word was the right answer. Then I damaged the prompts at three levels: one typo (two neighbouring letters swapped in the longest word), a typo in every word of four or more letters, and every such word scrambled with only its first and last letters kept. Each damaged version was drawn three times with different random typos, so each level has 60 prompts. I ran this on two sizes of the same open model family, Qwen2.5 (<a href="#appendix-a">Appendix A</a> has the details).</p>
+  <h2 id="s03"><span class="no">03</span><span class="nl">A small test of what typos cost</span></h2>
+  <p>I took 20 short fill-in-the-blank prompts such as “The capital of France is …” and checked whether a model’s top guess for the next word was the right answer. Then I damaged the prompts at three levels. The first had one typo, with two neighbouring letters swapped in the longest word. The second had a typo in every word of four or more letters. In the third, every such word was scrambled with only its first and last letters kept. I drew each damaged version three times with different random typos, so each level has 60 prompts. I ran all of it on two sizes of the same open model family, Qwen2.5 (<a href="#appendix-a">Appendix A</a> has the details).</p>
 </div>
 <!-- visual:facts --><style>
 .fs { display: grid; grid-template-columns: minmax(0,1fr) repeat(4, 74px); font: 13px/1.3 var(--sans); align-items: center; }
@@ -138,19 +138,19 @@
 </figure>
 <!-- /visual -->
 <div class="col">
-  <p>Two patterns are worth taking away. First, a single typo in an otherwise clear sentence costs the larger model almost nothing (<span data-k="b1"></span>), because the rest of the sentence carries the meaning. Second, the larger of the two models held on to more answers at every level: with one typo, the smaller one fell <span data-k="s1"></span>. Two sizes are not a trend, but the direction is the one you would expect. Cao and colleagues found the extreme end of this: GPT-4 could reconstruct sentences in which <em>every</em> word was scrambled, cutting the edit distance to the original (the number of letter changes needed to get back to it) by 95% (<a class="cite" href="#ref-cao2023">Cao et al. 2023</a>).</p>
+  <p>A single typo in an otherwise clear sentence cost the larger model almost nothing (<span data-k="b1"></span>), because the rest of the sentence carries the meaning. The larger model also held on to more answers at every level. With one typo, the smaller one fell <span data-k="s1"></span>. Two sizes aren’t enough to call a trend, but this is the direction you’d expect. Cao and colleagues pushed it much further. GPT-4 could reconstruct sentences in which <em>every</em> word was scrambled, cutting the edit distance to the original (the number of letter changes needed to get back to it) by 95% (<a class="cite" href="#ref-cao2023">Cao et al. 2023</a>).</p>
 </div>
 <div class="col">
   <h3><span class="sub">03.1</span>What happens inside</h3>
-  <p>If the model sees “def”, “int”, “ely”, where does “definitely” come back? Kaplan and colleagues looked inside several open models and found that the early and middle layers rebuild whole words from their pieces. After a few layers, the model’s internal state at the last piece looks like the state it would have for the whole word. This works for words split in odd places, for words outside the vocabulary and, less reliably, for typos (<a class="cite" href="#ref-kaplan2025">Kaplan et al. 2025</a>). In effect, the model keeps an inner dictionary that is larger and more forgiving than its tokenizer.</p>
+  <p>If the model receives “def”, “int”, “ely”, where does “definitely” come back? Kaplan and colleagues looked inside several open models and found that the early and middle layers rebuild whole words from their pieces. After a few layers, the model’s internal state at the last piece looks like the state it would have for the whole word. This works for words split in odd places, for words outside the vocabulary and, less reliably, for typos (<a class="cite" href="#ref-kaplan2025">Kaplan et al. 2025</a>). It’s as if the model keeps an inner dictionary that is larger and more forgiving than its tokenizer.</p>
 </div>
 <div class="col">
-  <h2 id="s04"><span class="no">04</span><span class="nl">Hearing: the same trick with sound</span></h2>
-  <p>Speech is a noisier channel than a keyboard. Accents, background noise and words that sound alike mean the audio alone often cannot decide. Classic speech recognisers had a separate acoustic model and language model and multiplied their scores, exactly as in the formula above (<a class="cite" href="#ref-bahl1983">Bahl et al. 1983</a>).</p>
-  <p>Modern systems like OpenAI’s Whisper fold both into one network (<a class="cite" href="#ref-radford2022">Radford et al. 2022</a>). An <em>encoder</em> turns the audio into a sequence of vectors. A <em>decoder</em>, which is a language model, then writes the transcript one token at a time, looking back at the audio vectors at every step. Because it was trained on 680,000 hours of audio with transcripts, the decoder has learned what people tend to say as well as how it sounds.</p>
+  <h2 id="s04"><span class="no">04</span><span class="nl">The same idea with sound</span></h2>
+  <p>Speech is noisier than typing. With accents, background noise and words that sound alike, the audio alone often can’t settle what was said. Classic speech recognisers had a separate acoustic model and language model and multiplied their scores, exactly as in the formula above (<a class="cite" href="#ref-bahl1983">Bahl et al. 1983</a>).</p>
+  <p>Modern systems like OpenAI’s Whisper fold both into one network (<a class="cite" href="#ref-radford2022">Radford et al. 2022</a>). An <em>encoder</em> turns the audio into a sequence of vectors. A <em>decoder</em>, which is a language model, then writes the transcript one token at a time, looking back at the audio vectors at every step. It was trained on 680,000 hours of audio with transcripts, so the decoder has picked up what people tend to say as well as how it sounds.</p>
 </div>
 <div class="col">
-  <p>Here is the cheesecake case. The muffled sound fits “cheesecake” best, “cheese cake” nearly as well, and “Jesus’ sake” only loosely. Figure 4 shows what wins in two different sentences.</p>
+  <p>Take the mumbled “cheesecake” from the start of this post. The muffled sound fits “cheesecake” best, “cheese cake” nearly as well, and “Jesus’ sake” only loosely. Figure 4 shows which one wins in two different sentences.</p>
 </div>
 <!-- visual:cheesecake --><style>
 .vb.rd { grid-template-columns: 104px repeat(3, 1fr); } .vb .sn { grid-column: 1 / -1; font: 400 15px/1.4 var(--sans); color: var(--ink-2); padding-bottom: 10px; } .vb .sn b { color: #1c4f8f; font-weight: 650; } .vb .sn.sp { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 16px; } @media (max-width: 640px) { .vb.rd { grid-template-columns: 70px repeat(3, 1fr); } }
@@ -162,27 +162,27 @@
 </figure>
 <!-- /visual -->
 <div class="col">
-  <h2 id="s05"><span class="no">05</span><span class="nl">When the prior wins too much</span></h2>
-  <p>A strong prior is a bet that you said or typed something ordinary. Most of the time that bet pays. It loses in three predictable places.</p>
+  <h2 id="s05"><span class="no">05</span><span class="nl">Where it goes wrong</span></h2>
+  <p>A strong prior amounts to betting that you said or typed something ordinary. That’s usually right, but there are three places where it tends to fail.</p>
 
   <h3><span class="sub">05.1</span>Rare names and jargon get “corrected”</h3>
-  <p>Katelyn, Kaitlyn and Caitlin sound identical. With nothing else to go on, a transcriber writes the spelling it has seen most often, whatever your colleague’s name actually is. When I gave Qwen2.5-1.5B “I had lunch with … yesterday”, it favoured “<span data-k="n0"></span>”. With “Katelyn Brooks” in a list of attendees above it, “Katelyn” went to <span data-k="n1"></span>. The same happens to product names, drug names and technical terms that sound like common words. The fix follows from the formula: give the model a better prior. Whisper accepts a text prompt that it treats as earlier transcript, and OpenAI suggests using it to list unusual names and acronyms (<a class="cite" href="#ref-openai-stt">OpenAI docs</a>).</p>
+  <p>Katelyn, Kaitlyn and Caitlin sound identical. With nothing else to go on, a transcriber writes the spelling it has seen most often, whatever your colleague’s name actually is. When I gave Qwen2.5-1.5B “I had lunch with … yesterday”, it favoured “<span data-k="n0"></span>”. With “Katelyn Brooks” in a list of attendees above it, “Katelyn” went to <span data-k="n1"></span>. The same happens to product names, drug names and technical terms that sound like common words. The formula suggests the fix, which is to give the model a better prior. Whisper accepts a text prompt that it treats as earlier transcript, and OpenAI suggests using it to list unusual names and acronyms (<a class="cite" href="#ref-openai-stt">OpenAI docs</a>).</p>
 </div>
 <div class="col">
   <h3><span class="sub">05.2</span>Silence filled with fluent text</h3>
-  <p>When the audio carries little or no speech, the first factor stops helping and the decoder is left with only its prior: what text usually comes next. A study of Whisper found that about 1% of transcriptions contained whole phrases or sentences that were never spoken, often during long pauses, and that nearly 40% of those were harmful in some way, such as invented violence or false associations (<a class="cite" href="#ref-koenecke2024">Koenecke et al. 2024</a>). Fluency is not evidence that the words were said.</p>
+  <p>When the audio carries little or no speech, the first factor stops helping, and the decoder has only its sense of what text usually comes next. A study of Whisper found that about 1% of transcriptions contained whole phrases or sentences that were never spoken, often during long pauses, and that nearly 40% of those were harmful in some way, such as invented violence or false associations (<a class="cite" href="#ref-koenecke2024">Koenecke et al. 2024</a>).</p>
 
-  <h3><span class="sub">05.3</span>Exact strings are invisible</h3>
-  <p>The flexibility that hides your typos also hides spelling itself. Because the model sees “strawberry” as one or a few tokens rather than ten letters, questions about letters, such as how many r’s it contains, are hard in a way that reading the word is not (<a class="cite" href="#ref-kaushal2022">Kaushal &amp; Mahowald 2022</a>). For the same reason, a model may quietly “fix” a typo in code, a product code or a password-like string that was meant to be exactly that.</p>
+  <h3><span class="sub">05.3</span>Exact spelling is hard to see</h3>
+  <p>What makes a model forgiving about spelling also makes it bad at spelling. It receives “strawberry” as one or a few tokens instead of ten letters, so asking how many r’s it contains is hard in a way that reading the word isn’t (<a class="cite" href="#ref-kaushal2022">Kaushal &amp; Mahowald 2022</a>). For the same reason, a model may quietly “fix” a typo in code, a product code or a password-like string that was meant to be exactly that.</p>
 
-  <h2 id="s06"><span class="no">06</span><span class="nl">What this means in practice</span></h2>
+  <h2 id="s06"><span class="no">06</span><span class="nl">In practice</span></h2>
   <ul>
-    <li><strong>Do not worry about typos in ordinary prompts.</strong> One slip in a clear sentence costs a large model almost nothing. Dozens of typos in a short prompt do cost something, more so with smaller models.</li>
-    <li><strong>Spell the things that must be exact.</strong> Names, numbers, code, IDs and quotes have no context to rescue them, and the model may “correct” them toward something more common.</li>
-    <li><strong>Give transcription a prior.</strong> A list of names and terms, or a sentence of earlier context, shifts the odds toward what was actually said.</li>
-    <li><strong>Distrust fluent text from bad audio.</strong> Check transcripts of noisy or silent stretches against the recording, especially where a wrong word matters.</li>
+    <li><strong>Don’t worry about typos in ordinary prompts.</strong> One slip in a clear sentence cost the larger model I tested almost nothing. Lots of typos in a short prompt do cost something, especially with a smaller model.</li>
+    <li><strong>Get names, numbers, code and IDs right.</strong> There’s often no context to rescue them, and the model may “correct” them to something more common.</li>
+    <li><strong>Tell your transcription app what to expect.</strong> A list of names and terms, or a sentence of earlier context, shifts the odds toward what was said.</li>
+    <li><strong>Check transcripts of bad audio.</strong> Compare the noisy or silent stretches with the recording, especially where a wrong word would matter.</li>
   </ul>
-  <p>The same principle runs through all of it: the model reports the most likely message, not the literal signal. That is why it reads past your typos, and why it sometimes reads past what you really meant.</p>
+  <p>In all of these cases the model gives you the most likely message, given what arrived. Usually that’s what you meant, and now and then it’s only what most people would have meant.</p>
 
   <h2 class="appx-head" id="methods">Methods</h2>
   <p class="appx-intro">How the measured numbers on this page were produced.</p>
