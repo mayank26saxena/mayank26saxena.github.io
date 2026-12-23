@@ -28,83 +28,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/tokens.css?v=0f4674ea">
 <style>
-  /* this post's split: what arrived | what was meant */
   :root { --split-a: var(--c-soft); --split-b: var(--c-explicit); }
-  .formula { font: 500 15px/1.6 var(--mono); background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 12px 16px; margin: 0 0 18px; overflow-x: auto; }
-  .formula .a { color: var(--t-soft); } .formula .b { color: var(--ink-2); } .formula .c { color: var(--t-explicit); }
-
-  /* segmented buttons */
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-  .seg button { font: 500 12.5px var(--sans); color: var(--ink-2); background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 5px 10px; cursor: pointer; }
-  .seg button:hover { border-color: var(--brand); color: var(--brand); }
-  .seg button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-
-  /* fig 1: tokens */
-  .tk-row { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 12px 0 10px; font: 13px var(--sans); color: var(--ink-2); }
-  .tk-row label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; } .tk-row input { accent-color: var(--brand); margin: 0; }
-  .tk-lab { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
-  .tk-row .tk-lab { margin: 0; }
-  .tk-text { font: 500 17px/1.5 var(--serif); margin: 6px 0 10px; }
-  .tk-chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 34px; }
-  .chip-t { font: 500 13.5px/1 var(--mono); background: #fff; border: 1px solid var(--rule); border-bottom: 3px solid var(--c-explicit); border-radius: 3px; padding: 7px 7px 5px; white-space: pre; animation: tkIn .3s ease both; animation-delay: calc(var(--i, 0) * 25ms); }
-  .chip-t i { font-style: normal; color: var(--axis); }
-  .chip-t.odd { border-bottom-color: var(--c-soft); background: #fbf6ea; }
-  .chip-t.vocab { border-bottom-color: var(--c-soft); animation: none; }
-  @keyframes tkIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-  .tk-count { font: 13px var(--sans); color: var(--ink-2); margin: 10px 0 0; } .tk-count b { font: 600 20px var(--display); color: var(--ink); } .tk-count span { color: var(--muted); }
-  .tk-vocab { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--rule); } .tk-vocab > div { display: flex; flex-wrap: wrap; gap: 5px; }
-
-  /* fig 2 + 7: diagrams */
-  .dg text { font-family: var(--sans); }
-  .dg .lab { font: 600 13px var(--sans); fill: var(--ink); }
-  .dg .sm { font: 12px var(--sans); fill: var(--muted); }
-  .dg .mono { font: 500 12.5px var(--mono); fill: var(--ink-2); }
-  .dg .flow { stroke-dasharray: 5 5; animation: flow 1.2s linear infinite; }
-  @keyframes flow { to { stroke-dashoffset: -10; } }
-
-  /* bayes widget */
-  .bz-cases { margin: 0 0 14px; }
-  .bz-top { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: flex-end; }
-  .bz-top small { display: block; font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-  .bz-heard b { font: 600 19px var(--mono); color: var(--t-soft); }
-  .bz-sent { font: 400 19px/1.5 var(--serif); margin: 16px 0 14px; padding: 12px 16px; background: #fff; border: 1px solid var(--rule); border-radius: 4px; }
-  .bz-sent mark { background: linear-gradient(transparent 55%, #d9e6f6 55%); color: var(--t-explicit); font-weight: 600; padding: 0 2px; }
-  .bz-grid { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr; gap: 6px; align-items: start; }
-  .bz-op { font: 600 20px var(--display); color: var(--muted); text-align: center; padding-top: 46px; }
-  .bz-col p { margin: 0 0 8px; font: 13px/1.3 var(--sans); min-height: 34px; } .bz-col p small { display: block; color: var(--muted); font-size: 11.5px; }
-  .bz-bar { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; margin: 0 0 10px; font: 12.5px/1.25 var(--sans); }
-  .bz-bar .t { grid-column: 1 / -1; grid-row: 2; }
-  .bz-bar .w { color: var(--ink-2); overflow-wrap: anywhere; }
-  .bz-bar .t { display: block; height: 10px; background: #eceeed; border-radius: 2px; overflow: hidden; }
-  .bz-bar .t i { display: block; height: 100%; border-radius: 2px; transition: width .5s cubic-bezier(.3,.7,.3,1); }
-  .bz-bar .v { font: 500 11.5px var(--mono); color: var(--muted); }
-  .ch .t i { background: var(--c-soft); } .pr .t i { background: var(--ink-2); } .po .t i { background: #a9c1e2; }
-  .po .bz-bar.win .t i { background: var(--c-explicit); } .po .bz-bar.win .w { color: var(--t-explicit); font-weight: 600; }
-
-  /* fig 4/5 */
-  .xp-pick select { font: 13px var(--sans); padding: 5px 8px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; max-width: 100%; margin-left: 6px; }
-  .xp-pick label { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .xr { display: grid; grid-template-columns: 120px 1fr; gap: 4px 14px; padding: 12px 0; border-top: 1px solid var(--rule); }
-  .xr:first-child { border-top: 0; }
-  .xr-l { font: 600 12.5px var(--sans); color: var(--muted); grid-row: span 3; padding-top: 2px; }
-  .xr-t { font: 500 14px/1.45 var(--mono); color: var(--ink); overflow-wrap: anywhere; } .xr-t .ans { color: var(--axis); }
-  .xr-g { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 13px var(--sans); }
-  .xr-g .mdl { font: 500 11px var(--mono); color: var(--muted); width: 38px; }
-  .xr-g .g { background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 2px 7px; font: 500 12.5px var(--mono); }
-  .xr-g .g small { color: var(--muted); margin-left: 6px; font-size: 11px; }
-  .xr-g .g.hit { border-color: var(--c-explicit); background: #eef3fa; color: var(--t-explicit); }
-  .xr-g.sm { opacity: .75; }
-  .verdict { font: 600 13px var(--sans); margin-left: 4px; } .verdict.y { color: var(--t-explicit); } .verdict.n { color: var(--t-comply); }
-  .xr-note { font: 13px/1.5 var(--sans); color: var(--muted); margin: 10px 0 0; }
-
-  @media (max-width: 640px) {
-    .bz-grid { grid-template-columns: 1fr; } .bz-op { padding: 0; text-align: left; }
-    .xr { grid-template-columns: 1fr; } .xr-l { grid-row: auto; }
-    /* diagrams keep a readable size and scroll sideways instead of shrinking (as in the multimodal post) */
-    .dg-wrap { overflow-x: auto; } .dg-wrap svg { min-width: 580px; }
-    .tbl-wrap { overflow-x: auto; } .tbl-wrap table.plain td, .tbl-wrap table.plain th { padding: 8px 10px; white-space: nowrap; }
+  .formula { font: 500 15px/1.6 var(--mono); background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 12px 16px; margin: 0px 0px 18px; overflow-x: auto; }
+  .formula .a { color: var(--t-soft); }
+  .formula .b { color: var(--ink-2); }
+  @keyframes tkIn { 
+    0% { opacity: 0; transform: translateY(3px); }
+    100% { opacity: 1; transform: none; }
   }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @keyframes flow { 
+    100% { stroke-dashoffset: -10; }
+  }
+  @media (max-width: 640px) {
+  .tbl-wrap { overflow-x: auto; }
+  .tbl-wrap table.plain td, .tbl-wrap table.plain th { padding: 8px 10px; white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+  * { animation: auto ease 0s 1 normal none running none !important; transition: none !important; }
+  }
 </style>
 <style>
   .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
@@ -134,155 +75,99 @@
 
   <h2 id="s01"><span class="no">01</span><span class="nl">What the model actually receives</span></h2>
   <p>Before a language model reads anything, a tokenizer cuts the text into pieces from a fixed vocabulary of about 100,000 to 200,000 chunks. Common words are one piece; rare words are split into several (<a class="cite" href="#ref-sennrich2016">Sennrich et al. 2016</a>). The model only ever sees the numbers of these pieces.</p>
-  <p>A typo does not reach the model as a “wrong letter”. It changes the pieces. Try it below with two real tokenizers: the one used by GPT-4o and the one used by the Qwen2.5 models I test later.</p>
+  <p>A typo does not reach the model as a “wrong letter”. It changes the pieces. Figure 1 shows it with GPT-4o’s real tokenizer; the Qwen2.5 models I test later cut these typos up in almost the same way.</p>
 </div>
+<!-- visual:tokens --><style>
+.tkz { display: grid; grid-template-columns: 124px 1fr; gap: 16px 14px; font: 13px/1.35 var(--sans); align-items: baseline; } .tkz .n b { font-weight: 650; display: block; } .tkz .n small { color: var(--muted); font-size: 12px; }
+.tkz .s { display: flex; flex-wrap: wrap; gap: 5px; } .tkz .s span { font: 500 13.5px/1 var(--mono); padding: 6px 1px 5px; margin-right: 5px; border-bottom: 2px solid var(--axis); color: var(--ink-2); } .tkz .s span.x { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+@media (max-width: 640px) { .tkz { grid-template-columns: 1fr; gap: 6px; } .tkz .n { margin-top: 8px; } .tkz .n b { display: inline; margin-right: 8px; } }
+</style>
 <figure class="fig wide" id="fig1">
-  <p class="fig-title">A typo swaps one familiar piece for a few odd ones</p>
-  <p class="fig-sub">The same sentence, cut into tokens by two real tokenizers. Each box is one token; ␣ marks a leading space.</p>
-  <div class="tk"></div>
-  <figcaption><b>Figure 1:</b> “definitely” is one token; “defintely” becomes three. The model has to work out from those three pieces that they mean the same word. The row at the bottom is the surprise: misspellings like “recieved” and “definately” are frequent enough in web text that the tokenizer learned them as whole tokens.</figcaption>
+  <p class="fig-title" style="margin-bottom:16px">A typo swaps one familiar piece for a few odd ones</p>
+  <div class="tkz"><div class="n"><b>Spelled correctly</b><small>7 pieces</small></div><div class="s"><span class="">I</span><span class="">definitely</span><span class="">received</span><span class="">the</span><span class="">package</span><span class="">yesterday</span><span class="">.</span></div><div class="n"><b>Three typos</b><small>10 pieces</small></div><div class="s"><span class="">I</span><span class="x">def</span><span class="x">int</span><span class="x">ely</span><span class="x">recieved</span><span class="">the</span><span class="x">pak</span><span class="x">age</span><span class="">yesterday</span><span class="">.</span></div><div class="n"><b>Scrambled</b><small>18 pieces</small></div><div class="s"><span class="">I</span><span class="x">d</span><span class="x">fe</span><span class="x">initely</span><span class="x">r</span><span class="x">cie</span><span class="x">e</span><span class="x">ved</span><span class="">the</span><span class="x">pg</span><span class="x">ak</span><span class="x">ca</span><span class="x">e</span><span class="x">ys</span><span class="x">dt</span><span class="x">ree</span><span class="x">ay</span><span class="">.</span></div></div>
+  <figcaption><b>Figure 1:</b> One sentence cut up by GPT-4o’s tokenizer; each underlined piece is one token, and blue marks pieces the correct sentence does not have. “Defintely” breaks into three. “Recieved” stays whole, because the misspelling is common enough online to have its own token.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Version</th><th>GPT-4o tokenizer</th><th>Qwen2.5 tokenizer</th></tr></thead><tbody><tr><td>Spelled correctly</td><td>I |  definitely |  received |  the |  package |  yesterday | .</td><td>I |  definitely |  received |  the |  package |  yesterday | .</td></tr><tr><td>Three typos</td><td>I |  def | int | ely |  recieved |  the |  pak | age |  yesterday | .</td><td>I |  def | int | ely |  recieved |  the |  pak | age |  yesterday | .</td></tr><tr><td>Scrambled</td><td>I |  d | fe | initely |  r | cie | e | ved |  the |  pg | ak | ca | e |  ys | dt | ree | ay | .</td><td>I |  d | fe | initely |  rc | ie | e | ved |  the |  pg | ak | cae |  ys | dt | ree | ay | .</td></tr></tbody></table></div></div></details></figcaption>
 </figure>
+<!-- /visual -->
 <div class="col">
-  <p>That bottom row is a clue to the first half of the answer. Tokenizers learn their vocabulary by merging the letter sequences that show up most often in training text. If “recieved” earned its own token, the model has read it many thousands of times, nearly always in sentences where it meant “received”. To the model, a common misspelling is closer to a synonym than to an error.</p>
+  <p>“Recieved” is a clue to the first half of the answer. Tokenizers learn their vocabulary by merging the letter sequences that show up most often in training text. If “recieved” earned its own token, the model has read it many thousands of times, nearly always in sentences where it meant “received”. To the model, a common misspelling is closer to a synonym than to an error.</p>
   <p>Rarer typos do not get that shortcut. For those, the model needs the second half of the answer: context.</p>
 
   <h2 id="s02"><span class="no">02</span><span class="nl">One idea explains both: the noisy channel</span></h2>
   <p>In 1948 Claude Shannon described communication as a message passing through a noisy channel (<a class="cite" href="#ref-shannon1948">Shannon 1948</a>). Decades later, spelling correctors and speech recognisers were built on the same picture (<a class="cite" href="#ref-bahl1983">Bahl et al. 1983</a>; <a class="cite" href="#ref-kernighan1990">Kernighan et al. 1990</a>). You meant something. Your fingers or a noisy room garbled it. The reader’s job is to guess what you meant.</p>
 </div>
-<figure class="fig wide" id="fig2">
-  <p class="fig-title">The noisy channel: guess the message, not the signal</p>
-  <p class="fig-sub">The same picture works for a keyboard and a microphone.</p>
-  <div class="dg-wrap"><svg class="dg" viewBox="0 0 660 250" role="img" aria-label="Diagram: a meant message passes through a noisy channel; the reader combines how well each guess fits what arrived with how plausible the guess is.">
-    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3b9b8"/></marker></defs>
-    <rect x="8" y="40" width="150" height="74" rx="4" fill="#fff" stroke="#d9dcdc"/>
-    <text x="22" y="64" class="sm">What you meant</text>
-    <text x="22" y="92" class="lab" style="fill:var(--t-explicit)">“received”</text>
-    <path d="M160 77 H222" stroke="#b3b9b8" stroke-width="2" class="flow" marker-end="url(#ar)"/>
-    <rect x="226" y="28" width="150" height="98" rx="4" fill="#fbf6ea" stroke="#e7cf9c"/>
-    <text x="240" y="52" class="sm">Noisy channel</text>
-    <text x="240" y="76" class="lab">fingers slip,</text>
-    <text x="240" y="96" class="lab">rooms are loud</text>
-    <path d="M378 77 H440" stroke="#b3b9b8" stroke-width="2" class="flow" marker-end="url(#ar)"/>
-    <rect x="444" y="40" width="200" height="74" rx="4" fill="#fff" stroke="#d9dcdc"/>
-    <text x="458" y="64" class="sm">What arrived</text>
-    <text x="458" y="92" class="lab" style="fill:var(--t-soft)">“recieved”</text>
-    <path d="M544 116 V150 Q544 162 532 162 H128 Q116 162 116 174 V180" fill="none" stroke="#b3b9b8" stroke-width="2" marker-end="url(#ar)"/>
-    <rect x="8" y="184" width="636" height="58" rx="4" fill="#fff" stroke="var(--ink)"/>
-    <text x="22" y="207" class="sm">The reader picks the guess with the highest</text>
-    <text x="22" y="230" class="lab"><tspan style="fill:var(--t-soft)">how well it explains what arrived</tspan><tspan style="fill:var(--muted)">  ×  </tspan><tspan style="fill:var(--ink-2)">how much sense it makes on its own</tspan></text>
-  </svg></div>
-  <figcaption><b>Figure 2:</b> Two separate questions. The first is about the noise (is “ie” for “ei” a common slip?). The second is about language (is this a word people write here?). A language model is, at its core, a machine for answering the second.</figcaption>
-</figure>
 <div class="col">
   <p>In symbols, with <em>w</em> a candidate meaning and <em>x</em> what arrived:</p>
   <p class="formula">best guess = the <em>w</em> with the largest &nbsp;<span class="a">P(x | w)</span> × <span class="b">P(w | context)</span></p>
   <p>The first factor is about the channel: how likely is it that someone meaning <em>w</em> produced <em>x</em>? The second is the <em>prior</em>: before looking at the noisy input at all, how likely is <em>w</em> here? A language model is trained on trillions of words to predict the next one, so it carries an extremely good prior.</p>
 
   <h3><span class="sub">02.1</span>A typo that is also a real word</h3>
-  <p>The hardest typos are real words, like “form” for “from”. No dictionary flags them. Only the context can. Below, the prior comes from a real model, Qwen2.5-1.5B: I asked it how likely each full sentence is. The typing-error numbers are a simple assumption: you almost always type what you mean, and swapping two letters is a small but real risk.</p>
+  <p>The hardest typos are real words, like “form” for “from”. No dictionary flags them. Only the context can. In Figure 2, the prior comes from a real model, Qwen2.5-1.5B: I asked it how likely each full sentence is. The typing-error numbers are a simple assumption: you almost always type what you mean, and swapping two letters is a small but real risk.</p>
 </div>
-<figure class="fig wide" id="fig3">
-  <p class="fig-title">The same typed word, two different readings</p>
-  <p class="fig-sub">Switch the context. The letters typed do not change, so the first column stays the same; the language model’s view of the sentence does.</p>
-  <div class="bz-form"></div>
-  <figcaption><b>Figure 3:</b> In “I got a letter form my bank”, the letters point to <i>form</i>, but the sentence makes almost no sense with it, so <i>from</i> wins. In the paperwork sentence, both factors agree on <i>form</i>. Middle column measured with Qwen2.5-1.5B (sentence probabilities, rescaled over the four options); left column assumed.</figcaption>
+<!-- visual:form --><style>
+.vb { display: grid; font: 13px/1.35 var(--sans); align-items: center; column-gap: 16px; } .vb .h { font-weight: 650; padding-bottom: 6px; align-self: end; } .vb .h small { display: block; font: 400 12px/1.35 var(--sans); color: var(--muted); }
+.vb .l { color: var(--ink-2); padding: 4px 0; } .vb .l small { display: block; font-size: 11.5px; color: var(--muted); } .vb .l.on { color: var(--ink); font-weight: 650; }
+.vb .c { display: flex; align-items: center; gap: 7px; min-width: 0; } .vb .c i { display: block; height: 13px; flex: none; min-width: 1px; border-radius: 1px; background: #aeb6bd; } .vb .c.on i { background: var(--accent); }
+.vb .c span { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; } .vb .c.on span { color: var(--ink); }
+@media (max-width: 640px) { .vb { font-size: 12px; column-gap: 9px; } .vb .h { font-size: 12px; } .vb .h small { font-size: 10.5px; } .vb .c { gap: 4px; } .vb .c span { font-size: 10.5px; } }
+.vb.rd { grid-template-columns: 104px repeat(3, 1fr); } .vb .sn { grid-column: 1 / -1; font: 400 15px/1.4 var(--sans); color: var(--ink-2); padding-bottom: 10px; } .vb .sn b { color: #1c4f8f; font-weight: 650; } .vb .sn.sp { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 16px; } @media (max-width: 640px) { .vb.rd { grid-template-columns: 70px repeat(3, 1fr); } }
+</style>
+<figure class="fig wide" id="fig2">
+  <p class="fig-title" style="margin-bottom:16px">You typed “form” both times; the sentence decides what it means</p>
+  <div class="vb rd"><div class="sn">I got a letter <b>from</b> my bank today.</div><div class="h"></div><div class="h">Fits the letters<small>assumed</small></div><div class="h">Fits the sentence<small>measured</small></div><div class="h">Both together<small>rescaled</small></div><div class="l on">from</div><div class="c on"><i style="width:calc((100% - 46px) * 0.0200)"></i><span>2.0%</span></div><div class="c on"><i style="width:calc((100% - 46px) * 0.9899)"></i><span>99%</span></div><div class="c on"><i style="width:calc((100% - 46px) * 0.7185)"></i><span>72%</span></div><div class="l ">form</div><div class="c "><i style="width:calc((100% - 46px) * 0.9000)"></i><span>90%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0086)"></i><span>0.9%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.2809)"></i><span>28%</span></div><div class="l ">for</div><div class="c "><i style="width:calc((100% - 46px) * 0.0100)"></i><span>1.0%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0015)"></i><span>0.1%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0005)"></i><span>&lt;0.1%</span></div><div class="l ">farm</div><div class="c "><i style="width:calc((100% - 46px) * 0.0050)"></i><span>0.5%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="sn sp">Please fill out this <b>form</b> and sign it.</div><div class="h"></div><div class="h">Fits the letters<small>assumed</small></div><div class="h">Fits the sentence<small>measured</small></div><div class="h">Both together<small>rescaled</small></div><div class="l ">from</div><div class="c "><i style="width:calc((100% - 46px) * 0.0200)"></i><span>2.0%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0001)"></i><span>&lt;0.1%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>&lt;0.1%</span></div><div class="l on">form</div><div class="c on"><i style="width:calc((100% - 46px) * 0.9000)"></i><span>90%</span></div><div class="c on"><i style="width:calc((100% - 46px) * 0.9999)"></i><span>100%</span></div><div class="c on"><i style="width:calc((100% - 46px) * 1.0000)"></i><span>100%</span></div><div class="l ">for</div><div class="c "><i style="width:calc((100% - 46px) * 0.0100)"></i><span>1.0%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="l ">farm</div><div class="c "><i style="width:calc((100% - 46px) * 0.0050)"></i><span>0.5%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div></div>
+  <figcaption><b>Figure 2:</b> The letters point to “form” in both sentences. In the first, the sentence makes so little sense with it that “from” wins anyway (72%). Sentence scores are measured with Qwen2.5-1.5B over the four options; letter scores are an assumption.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Sentence</th><th>Reading</th><th>Fits the letters</th><th>Fits the sentence</th><th>Both together</th></tr></thead><tbody><tr><td>I got a letter … my bank today.</td><td>from</td><td>2.0%</td><td>99%</td><td>72%</td></tr><tr><td>I got a letter … my bank today.</td><td>form</td><td>90%</td><td>0.9%</td><td>28%</td></tr><tr><td>I got a letter … my bank today.</td><td>for</td><td>1.0%</td><td>0.1%</td><td>&lt;0.1%</td></tr><tr><td>I got a letter … my bank today.</td><td>farm</td><td>0.5%</td><td>0%</td><td>0%</td></tr><tr><td>Please fill out this … and sign it.</td><td>from</td><td>2.0%</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr><tr><td>Please fill out this … and sign it.</td><td>form</td><td>90%</td><td>100%</td><td>100%</td></tr><tr><td>Please fill out this … and sign it.</td><td>for</td><td>1.0%</td><td>0%</td><td>0%</td></tr><tr><td>Please fill out this … and sign it.</td><td>farm</td><td>0.5%</td><td>0%</td><td>0%</td></tr></tbody></table></div></div></details></figcaption>
 </figure>
+<!-- /visual -->
 <div class="col">
   <p>A chatbot does not run this as an explicit formula. It reads your whole message and predicts a reply. But the effect is the same, because the model has learned, from its training text, what people usually mean when they write “form my bank”.</p>
 
   <h2 id="s03"><span class="no">03</span><span class="nl">How much do typos really cost? A small test</span></h2>
-  <p>To see how far this goes, I took 20 short fill-in-the-blank prompts such as “The capital of France is …” and checked whether a model’s top guess for the next word was the right answer. Then I damaged the prompts at three levels: one typo (two neighbouring letters swapped in the longest word), a typo in every word of four or more letters, and every such word scrambled with only its first and last letters kept. Each damaged version was drawn three times with different random typos, so each bar is 60 prompts. I ran this on two sizes of the same open model family, Qwen2.5 (<a href="#appendix-a">Appendix A</a> has the details).</p>
+  <p>To see how far this goes, I took 20 short fill-in-the-blank prompts such as “The capital of France is …” and checked whether a model’s top guess for the next word was the right answer. Then I damaged the prompts at three levels: one typo (two neighbouring letters swapped in the longest word), a typo in every word of four or more letters, and every such word scrambled with only its first and last letters kept. Each damaged version was drawn three times with different random typos, so each level has 60 prompts. I ran this on two sizes of the same open model family, Qwen2.5 (<a href="#appendix-a">Appendix A</a> has the details).</p>
 </div>
-<figure class="fig wide" id="fig4">
-  <p class="fig-title">One typo is nearly free for the larger model; typos everywhere are not</p>
-  <p class="fig-sub">Share of 60 prompts where the right answer was the model’s single most likely next word. Labels: Qwen2.5-1.5B.</p>
-  <div class="chart"></div>
-  <figcaption><b>Figure 4:</b> The larger model shrugs off a single typo (51 → 49 of 60); the smaller one drops from 42 to 32. With every word damaged, both fall apart. These are small models; the scrambled sentences that sink them here are ones GPT-4 could almost perfectly repair in earlier work (<a class="cite" href="#ref-cao2023">Cao et al. 2023</a>).</figcaption>
+<!-- visual:facts --><style>
+.fs { display: grid; grid-template-columns: minmax(0,1fr) repeat(4, 74px); font: 13px/1.3 var(--sans); align-items: center; }
+.fs > * { padding: 5px 0; border-top: 1px solid var(--rule); height: 100%; } .fs .h { border-top: 0; font: 550 12px/1.25 var(--sans); color: var(--ink-2); text-align: center; padding: 0 4px 8px; align-self: end; height: auto; }
+.fs .q { color: var(--ink-2); padding-right: 10px; } .fs .q b { color: var(--ink); font-weight: 650; }
+.fs .d { display: flex; gap: 4px; justify-content: center; align-items: center; } .fs .d i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--axis); } .fs .d i.y { background: var(--accent); border-color: var(--accent); }
+.fs .num { font: 600 13px var(--mono); }
+@media (max-width: 640px) { .fs { grid-template-columns: minmax(0,1fr) repeat(4, 49px); font-size: 12px; } .fs .h { font-size: 9px; padding: 0 0 6px; letter-spacing: -.01em; } .fs .d { gap: 2px; } .fs .d i { width: 8px; height: 8px; } }
+</style>
+<figure class="fig wide" id="fig3">
+  <p class="fig-title" style="margin-bottom:16px">One typo spares most answers; “Armstrong” is the only one to survive everything</p>
+  <div class="fs"><div class="h"></div><div class="h">Spelled correctly</div><div class="h">One typo</div><div class="h">Typo in every word</div><div class="h">Scrambled</div><div class="q">The first man to walk on the moon was Neil <b>Armstrong</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="q">The opposite of hot is <b>cold</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="1 of 3"><i class="y"></i><i class=""></i><i class=""></i></div><div class="q">Monday, Tuesday, Wednesday, Thursday, <b>Friday</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="2 of 3"><i class="y"></i><i class="y"></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">An apple a day keeps the <b>doctor</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="2 of 3"><i class="y"></i><i class="y"></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The author of Romeo and Juliet is William <b>Shakespeare</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="1 of 3"><i class="y"></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The tallest mountain in the world is Mount <b>Everest</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="1 of 3"><i class="y"></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The fastest land animal is the <b>cheetah</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="1 of 3"><i class="y"></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The Eiffel Tower is in the city of <b>Paris</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="2 of 3"><i class="y"></i><i class="y"></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="1 of 3"><i class="y"></i><i class=""></i><i class=""></i></div><div class="q">The currency of Japan is the <b>yen</b></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="1 of 3"><i class="y"></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">Water freezes at zero degrees <b>Celsius</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The chemical symbol for gold is <b>Au</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">Bees make honey, and cows give us <b>milk</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">A baby cat is called a <b>kitten</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">Photosynthesis happens in the leaves of <b>plants</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">Two plus two equals <b>four</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The largest planet in our solar system is <b>Jupiter</b></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The capital of France is <b>Paris</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="2 of 3"><i class="y"></i><i class="y"></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The language spoken in Brazil is <b>Portuguese</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="2 of 3"><i class="y"></i><i class="y"></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The color of a clear daytime sky is <b>blue</b></div><div class="d" aria-label="3 of 3"><i class="y"></i><i class="y"></i><i class="y"></i></div><div class="d" aria-label="1 of 3"><i class="y"></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q">The Great Wall is located in <b>China</b></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="d" aria-label="0 of 3"><i class=""></i><i class=""></i><i class=""></i></div><div class="q"><b>Right answers, out of 60</b></div><div class="d num">51</div><div class="d num">49</div><div class="d num">14</div><div class="d num">5</div></div>
+  <figcaption><b>Figure 3:</b> Each row is one prompt with its answer in bold; each dot is one of three tries with different typos, filled when Qwen2.5-1.5B’s top guess was right. With a typo in every word, 12 of 20 answers were never recovered. “Jupiter” came right only after one typo, a reminder that top guesses can flip for small reasons.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Prompt</th><th>Answer</th><th>Spelled correctly</th><th>One typo</th><th>Typo in every word</th><th>Scrambled</th></tr></thead><tbody><tr><td>The first man to walk on the moon was Neil</td><td>Armstrong</td><td>3/3</td><td>3/3</td><td>3/3</td><td>3/3</td></tr><tr><td>The opposite of hot is</td><td>cold</td><td>3/3</td><td>3/3</td><td>3/3</td><td>1/3</td></tr><tr><td>Monday, Tuesday, Wednesday, Thursday,</td><td>Friday</td><td>3/3</td><td>3/3</td><td>2/3</td><td>0/3</td></tr><tr><td>An apple a day keeps the</td><td>doctor</td><td>3/3</td><td>3/3</td><td>2/3</td><td>0/3</td></tr><tr><td>The author of Romeo and Juliet is William</td><td>Shakespeare</td><td>3/3</td><td>3/3</td><td>1/3</td><td>0/3</td></tr><tr><td>The tallest mountain in the world is Mount</td><td>Everest</td><td>3/3</td><td>3/3</td><td>1/3</td><td>0/3</td></tr><tr><td>The fastest land animal is the</td><td>cheetah</td><td>3/3</td><td>3/3</td><td>1/3</td><td>0/3</td></tr><tr><td>The Eiffel Tower is in the city of</td><td>Paris</td><td>3/3</td><td>2/3</td><td>0/3</td><td>1/3</td></tr><tr><td>The currency of Japan is the</td><td>yen</td><td>0/3</td><td>0/3</td><td>1/3</td><td>0/3</td></tr><tr><td>Water freezes at zero degrees</td><td>Celsius</td><td>3/3</td><td>3/3</td><td>0/3</td><td>0/3</td></tr><tr><td>The chemical symbol for gold is</td><td>Au</td><td>3/3</td><td>3/3</td><td>0/3</td><td>0/3</td></tr><tr><td>Bees make honey, and cows give us</td><td>milk</td><td>3/3</td><td>3/3</td><td>0/3</td><td>0/3</td></tr><tr><td>A baby cat is called a</td><td>kitten</td><td>3/3</td><td>3/3</td><td>0/3</td><td>0/3</td></tr><tr><td>Photosynthesis happens in the leaves of</td><td>plants</td><td>3/3</td><td>3/3</td><td>0/3</td><td>0/3</td></tr><tr><td>Two plus two equals</td><td>four</td><td>3/3</td><td>3/3</td><td>0/3</td><td>0/3</td></tr><tr><td>The largest planet in our solar system is</td><td>Jupiter</td><td>0/3</td><td>3/3</td><td>0/3</td><td>0/3</td></tr><tr><td>The capital of France is</td><td>Paris</td><td>3/3</td><td>2/3</td><td>0/3</td><td>0/3</td></tr><tr><td>The language spoken in Brazil is</td><td>Portuguese</td><td>3/3</td><td>2/3</td><td>0/3</td><td>0/3</td></tr><tr><td>The color of a clear daytime sky is</td><td>blue</td><td>3/3</td><td>1/3</td><td>0/3</td><td>0/3</td></tr><tr><td>The Great Wall is located in</td><td>China</td><td>0/3</td><td>0/3</td><td>0/3</td><td>0/3</td></tr><tr><td>Total</td><td></td><td>51/60</td><td>49/60</td><td>14/60</td><td>5/60</td></tr></tbody></table></div></div></details></figcaption>
 </figure>
+<!-- /visual -->
 <div class="col">
-  <p>Two patterns are worth taking away. First, a single typo in an otherwise clear sentence costs a large model almost nothing, because the rest of the sentence carries the meaning. Second, the larger of the two models held on to more answers at every level. Two sizes are not a trend, but the direction is the one you would expect. Cao and colleagues found the extreme end of this: GPT-4 could reconstruct sentences in which <em>every</em> word was scrambled, cutting the edit distance to the original (the number of letter changes needed to get back to it) by 95% (<a class="cite" href="#ref-cao2023">Cao et al. 2023</a>).</p>
-  <p>You can browse the prompts below and see what each model guessed.</p>
+  <p>Two patterns are worth taking away. First, a single typo in an otherwise clear sentence costs the larger model almost nothing (<span data-k="b1"></span>), because the rest of the sentence carries the meaning. Second, the larger of the two models held on to more answers at every level: with one typo, the smaller one fell <span data-k="s1"></span>. Two sizes are not a trend, but the direction is the one you would expect. Cao and colleagues found the extreme end of this: GPT-4 could reconstruct sentences in which <em>every</em> word was scrambled, cutting the edit distance to the original (the number of letter changes needed to get back to it) by 95% (<a class="cite" href="#ref-cao2023">Cao et al. 2023</a>).</p>
 </div>
-<figure class="fig wide" id="fig5">
-  <p class="fig-title">Browse the prompts</p>
-  <p class="fig-sub">One random draw of typos per prompt. Top: Qwen2.5-1.5B. Faded: Qwen2.5-0.5B.</p>
-  <div class="xp"></div>
-  <figcaption><b>Figure 5:</b> Browse a few and a pattern shows: the guess often survives a typo in one word, and breaks once the word that carries the meaning (“Frnace”) is damaged too. When it survives, it usually does so with less confidence.</figcaption>
-</figure>
 <div class="col">
   <h3><span class="sub">03.1</span>What happens inside</h3>
   <p>If the model sees “def”, “int”, “ely”, where does “definitely” come back? Kaplan and colleagues looked inside several open models and found that the early and middle layers rebuild whole words from their pieces. After a few layers, the model’s internal state at the last piece looks like the state it would have for the whole word. This works for words split in odd places, for words outside the vocabulary and, less reliably, for typos (<a class="cite" href="#ref-kaplan2025">Kaplan et al. 2025</a>). In effect, the model keeps an inner dictionary that is larger and more forgiving than its tokenizer.</p>
 </div>
-<figure class="fig wide" id="fig6">
-  <p class="fig-title">Pieces in, word out: the model rebuilds words in its early layers</p>
-  <p class="fig-sub">A schematic of the finding in Kaplan et al. (2025), not a measurement from this post.</p>
-  <div class="dg-wrap"><svg class="dg" viewBox="0 0 660 270" role="img" aria-label="Schematic: three tokens enter at the bottom; over the first few layers the last token's representation becomes the word definitely.">
-    <defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fbf6ea"/><stop offset="1" stop-color="#e6eef8"/></linearGradient></defs>
-    <rect x="150" y="18" width="360" height="200" rx="4" fill="url(#lg)" stroke="#d9dcdc"/>
-    <g stroke="#d9dcdc"><line x1="150" y1="58" x2="510" y2="58"/><line x1="150" y1="98" x2="510" y2="98"/><line x1="150" y1="138" x2="510" y2="138"/><line x1="150" y1="178" x2="510" y2="178"/></g>
-    <text x="140" y="203" text-anchor="end" class="sm">early layers</text><text x="140" y="42" text-anchor="end" class="sm">later layers</text>
-    <g class="mono" text-anchor="middle"><text x="230" y="252">␣def</text><text x="330" y="252">int</text><text x="430" y="252">ely</text></g>
-    <g fill="none" stroke-width="2">
-      <path d="M230 236 V200 C230 170 420 180 430 150" stroke="#e7cf9c"/>
-      <path d="M330 236 V200 C330 175 425 180 430 150" stroke="#e7cf9c"/>
-      <path d="M430 236 V150" stroke="#d09017"/>
-      <path d="M430 150 V40" stroke="var(--c-explicit)"/>
-    </g>
-    <circle cx="430" cy="150" r="6" fill="var(--c-explicit)"/>
-    <rect x="522" y="128" width="132" height="44" rx="4" fill="#fff" stroke="var(--c-explicit)"/>
-    <text x="534" y="146" class="sm">reads as the word</text><text x="534" y="164" class="lab" style="fill:var(--t-explicit)">definitely</text>
-    <rect x="522" y="196" width="132" height="44" rx="4" fill="#fff" stroke="#e7cf9c"/>
-    <text x="534" y="214" class="sm">reads as a piece</text><text x="534" y="232" class="lab" style="fill:var(--t-soft)">“ely”</text>
-  </svg></div>
-  <figcaption><b>Figure 6:</b> Attention lets the last piece gather information from the pieces before it. Kaplan et al. found that most split words are rebuilt within a few layers (often three to five, sometimes up to fifteen), after which the last piece can be decoded as the full word.</figcaption>
-</figure>
 <div class="col">
   <h2 id="s04"><span class="no">04</span><span class="nl">Hearing: the same trick with sound</span></h2>
-  <p>Speech is a noisier channel than a keyboard. Accents, background noise and words that sound alike mean the audio alone often cannot decide. Classic speech recognisers had a separate acoustic model and language model and multiplied their scores, exactly as in Figure 2 (<a class="cite" href="#ref-bahl1983">Bahl et al. 1983</a>).</p>
+  <p>Speech is a noisier channel than a keyboard. Accents, background noise and words that sound alike mean the audio alone often cannot decide. Classic speech recognisers had a separate acoustic model and language model and multiplied their scores, exactly as in the formula above (<a class="cite" href="#ref-bahl1983">Bahl et al. 1983</a>).</p>
   <p>Modern systems like OpenAI’s Whisper fold both into one network (<a class="cite" href="#ref-radford2022">Radford et al. 2022</a>). An <em>encoder</em> turns the audio into a sequence of vectors. A <em>decoder</em>, which is a language model, then writes the transcript one token at a time, looking back at the audio vectors at every step. Because it was trained on 680,000 hours of audio with transcripts, the decoder has learned what people tend to say as well as how it sounds.</p>
 </div>
-<figure class="fig wide" id="fig7">
-  <p class="fig-title">A speech model is a language model that listens</p>
-  <p class="fig-sub">The structure of an encoder–decoder recogniser such as Whisper, simplified.</p>
-  <div class="dg-wrap"><svg class="dg" viewBox="0 0 660 260" role="img" aria-label="Diagram: audio becomes a spectrogram, an encoder turns it into vectors, and a text decoder writes words while attending to the audio vectors.">
-    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3b9b8"/></marker></defs>
-    <text x="10" y="20" class="sm">sound</text>
-    <path id="wave" d="" fill="none" stroke="var(--c-soft)" stroke-width="1.5"/>
-    <text x="10" y="128" class="sm">spectrogram (frequencies over time)</text>
-    <g id="spec"></g>
-    <path d="M200 160 H236" stroke="#b3b9b8" stroke-width="2" marker-end="url(#ar2)"/>
-    <rect x="240" y="120" width="116" height="80" rx="4" fill="#fbf6ea" stroke="#e7cf9c"/>
-    <text x="298" y="152" text-anchor="middle" class="lab">Encoder</text><text x="298" y="172" text-anchor="middle" class="sm">audio → vectors</text>
-    <g id="avec"></g>
-    <rect x="420" y="60" width="230" height="80" rx="4" fill="#fff" stroke="var(--ink)"/>
-    <text x="535" y="92" text-anchor="middle" class="lab">Decoder = language model</text><text x="535" y="112" text-anchor="middle" class="sm">writes text, one token at a time</text>
-    <g id="attn" fill="none" stroke="var(--c-explicit)" stroke-width="1" opacity=".55"></g>
-    <text x="200" y="40" class="mono" id="out">For dessert we shared a slice of</text>
-  </svg></div>
-  <figcaption><b>Figure 7:</b> Each new word is chosen from both sources at once: the audio (through attention to the encoder’s vectors, blue lines) and everything written so far. The second source is why the model prefers sentences that make sense.</figcaption>
-</figure>
 <div class="col">
-  <p>Here is the cheesecake case. The muffled sound fits “cheesecake” best, “cheese cake” nearly as well, and “Jesus’ sake” only loosely. Switch the context and see what wins.</p>
+  <p>Here is the cheesecake case. The muffled sound fits “cheesecake” best, “cheese cake” nearly as well, and “Jesus’ sake” only loosely. Figure 4 shows what wins in two different sentences.</p>
 </div>
-<figure class="fig wide" id="fig8">
-  <p class="fig-title">What you heard depends on what was said before</p>
-  <p class="fig-sub">Pick an example, then switch the context. Sound scores are assumed for illustration; sentence scores are measured with Qwen2.5-1.5B.</p>
-  <div class="bz-speech"></div>
-  <figcaption><b>Figure 8:</b> In a dessert sentence, the sound and the sentence agree on <i>cheesecake</i>. After “Oh, for …”, the language model is so sure of <i>Jesus’ sake</i> that it overrides a sound that leaned the other way. The classic “recognize speech” versus “wreck a nice beach” works the same way.</figcaption>
+<!-- visual:cheesecake --><style>
+.vb.rd { grid-template-columns: 104px repeat(3, 1fr); } .vb .sn { grid-column: 1 / -1; font: 400 15px/1.4 var(--sans); color: var(--ink-2); padding-bottom: 10px; } .vb .sn b { color: #1c4f8f; font-weight: 650; } .vb .sn.sp { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 16px; } @media (max-width: 640px) { .vb.rd { grid-template-columns: 70px repeat(3, 1fr); } }
+</style>
+<figure class="fig wide" id="fig4">
+  <p class="fig-title" style="margin-bottom:16px">The same muffled sound, heard two ways</p>
+  <div class="vb rd"><div class="sn">For dessert we shared a slice of <b>cheesecake</b>.</div><div class="h"></div><div class="h">Fits the sound<small>assumed</small></div><div class="h">Fits the sentence<small>measured</small></div><div class="h">Both together<small>rescaled</small></div><div class="l on">cheesecake</div><div class="c on"><i style="width:calc((100% - 46px) * 0.5500)"></i><span>55%</span></div><div class="c on"><i style="width:calc((100% - 46px) * 0.9241)"></i><span>92%</span></div><div class="c on"><i style="width:calc((100% - 46px) * 0.9571)"></i><span>96%</span></div><div class="l ">Jesus’ sake</div><div class="c "><i style="width:calc((100% - 46px) * 0.1500)"></i><span>15%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="l ">cheese cake</div><div class="c "><i style="width:calc((100% - 46px) * 0.3000)"></i><span>30%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0759)"></i><span>7.6%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0429)"></i><span>4.3%</span></div><div class="sn sp">Oh, for <b>Jesus’ sake</b>, will you please stop shouting?</div><div class="h"></div><div class="h">Fits the sound<small>assumed</small></div><div class="h">Fits the sentence<small>measured</small></div><div class="h">Both together<small>rescaled</small></div><div class="l ">cheesecake</div><div class="c "><i style="width:calc((100% - 46px) * 0.5500)"></i><span>55%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="l on">Jesus’ sake</div><div class="c on"><i style="width:calc((100% - 46px) * 0.1500)"></i><span>15%</span></div><div class="c on"><i style="width:calc((100% - 46px) * 1.0000)"></i><span>100%</span></div><div class="c on"><i style="width:calc((100% - 46px) * 1.0000)"></i><span>100%</span></div><div class="l ">cheese cake</div><div class="c "><i style="width:calc((100% - 46px) * 0.3000)"></i><span>30%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c "><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div></div>
+  <figcaption><b>Figure 4:</b> After “For dessert”, sound and sentence agree on “cheesecake”. After “Oh, for”, the sentence is so sure of “Jesus’ sake” that it overrules a sound that leaned the other way. Sentence scores are measured with Qwen2.5-1.5B; sound scores are an assumption.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Sentence</th><th>Reading</th><th>Fits the sound</th><th>Fits the sentence</th><th>Both together</th></tr></thead><tbody><tr><td>For dessert we shared a slice of ….</td><td>cheesecake</td><td>55%</td><td>92%</td><td>96%</td></tr><tr><td>For dessert we shared a slice of ….</td><td>Jesus’ sake</td><td>15%</td><td>0%</td><td>0%</td></tr><tr><td>For dessert we shared a slice of ….</td><td>cheese cake</td><td>30%</td><td>7.6%</td><td>4.3%</td></tr><tr><td>Oh, for …, will you please stop shouting?</td><td>cheesecake</td><td>55%</td><td>0%</td><td>0%</td></tr><tr><td>Oh, for …, will you please stop shouting?</td><td>Jesus’ sake</td><td>15%</td><td>100%</td><td>100%</td></tr><tr><td>Oh, for …, will you please stop shouting?</td><td>cheese cake</td><td>30%</td><td>0%</td><td>0%</td></tr></tbody></table></div></div></details></figcaption>
 </figure>
+<!-- /visual -->
 <div class="col">
   <h2 id="s05"><span class="no">05</span><span class="nl">When the prior wins too much</span></h2>
   <p>A strong prior is a bet that you said or typed something ordinary. Most of the time that bet pays. It loses in three predictable places.</p>
 
   <h3><span class="sub">05.1</span>Rare names and jargon get “corrected”</h3>
-  <p>Katelyn, Kaitlyn and Caitlin sound identical. With nothing else to go on, a transcriber writes the spelling it has seen most often, whatever your colleague’s name actually is. The same happens to product names, drug names and technical terms that sound like common words. The fix follows from the formula: give the model a better prior. Whisper accepts a text prompt that it treats as earlier transcript, and OpenAI suggests using it to list unusual names and acronyms (<a class="cite" href="#ref-openai-stt">OpenAI docs</a>).</p>
+  <p>Katelyn, Kaitlyn and Caitlin sound identical. With nothing else to go on, a transcriber writes the spelling it has seen most often, whatever your colleague’s name actually is. When I gave Qwen2.5-1.5B “I had lunch with … yesterday”, it favoured “<span data-k="n0"></span>”. With “Katelyn Brooks” in a list of attendees above it, “Katelyn” went to <span data-k="n1"></span>. The same happens to product names, drug names and technical terms that sound like common words. The fix follows from the formula: give the model a better prior. Whisper accepts a text prompt that it treats as earlier transcript, and OpenAI suggests using it to list unusual names and acronyms (<a class="cite" href="#ref-openai-stt">OpenAI docs</a>).</p>
 </div>
-<figure class="fig wide" id="fig9">
-  <p class="fig-title">Same sound, different spelling: give the model a hint</p>
-  <p class="fig-sub">The sound score is identical for every spelling, so the prior decides alone. Measured with Qwen2.5-1.5B.</p>
-  <div class="bz-name"></div>
-  <figcaption><b>Figure 9:</b> With no hint, the model picks a spelling from habit. Put the name in the context, as a list of meeting attendees or a transcription prompt, and the same audio comes out spelled your way.</figcaption>
-</figure>
 <div class="col">
   <h3><span class="sub">05.2</span>Silence filled with fluent text</h3>
   <p>When the audio carries little or no speech, the first factor stops helping and the decoder is left with only its prior: what text usually comes next. A study of Whisper found that about 1% of transcriptions contained whole phrases or sentences that were never spoken, often during long pauses, and that nearly 40% of those were harmful in some way, such as invented violence or false associations (<a class="cite" href="#ref-koenecke2024">Koenecke et al. 2024</a>). Fluency is not evidence that the words were said.</p>
@@ -301,7 +186,7 @@
 
   <h2 class="appx-head" id="methods">Methods</h2>
   <p class="appx-intro">How the measured numbers on this page were produced.</p>
-  <details class="appx" id="appendix-a"><summary>Appendix A: the typo test (Figures 4 and 5)</summary><div class="appx-body">
+  <details class="appx" id="appendix-a"><summary>Appendix A: the typo test (Figure 3)</summary><div class="appx-body">
     <table class="plain"><tbody>
       <tr><td>Models</td><td>Qwen2.5-0.5B and Qwen2.5-1.5B, base (not chat) versions from Hugging Face (<a class="cite" href="#ref-qwen2025">Qwen Team 2024</a>), run on CPU in bfloat16 with the <code>transformers</code> library.</td></tr>
       <tr><td>Prompts</td><td>20 one-line fill-in-the-blank prompts with an unambiguous next word, listed in <code>data/figures.js</code>.</td></tr>
@@ -311,7 +196,7 @@
     </tbody></table>
     <div class="tbl-wrap"><table class="plain" id="tblA"><thead><tr><th>Model</th><th>Spelled correctly</th><th>One typo</th><th>Every word</th><th>Scrambled</th></tr></thead><tbody></tbody></table></div>
   </div></details>
-  <details class="appx" id="appendix-b"><summary>Appendix B: the context demos (Figures 3, 8 and 9)</summary><div class="appx-body">
+  <details class="appx" id="appendix-b"><summary>Appendix B: the context examples (Figures 2 and 4, and the names in section 05)</summary><div class="appx-body">
     <p>For each context sentence, I filled in every candidate and asked Qwen2.5-1.5B for the probability of the whole sentence (the sum of its token log-probabilities, starting from the start-of-text token). The middle columns show these probabilities rescaled to sum to 100% over the candidates. The typing-error and sound scores in the left columns are not measured; they are stated assumptions chosen to be plausible, so the figures show how a prior and a channel combine rather than what any product outputs. Full numbers are in <code>data/figures.js</code>.</p>
   </div></details>
 
@@ -332,53 +217,24 @@
 </div>
 </main>
 
-<footer><div class="col">Measurements use open models from the Qwen2.5 family; sound and typing-error scores in the demos are illustrative assumptions, as marked.</div></footer>
+<footer><div class="col">Measurements use open models from the Qwen2.5 family; sound and typing-error scores in Figures 2 and 4 are illustrative assumptions, as marked.</div></footer>
 
 <script src="data/figures.js?v=1ad98be8"></script>
-<script src="post.js?v=445418fe"></script>
+<script src="post.js?v=af786a38"></script>
 <script>
   const F = window.FIGURES;
   const big = F.models[F.models.length - 1], small = F.models[0];
   const S = (m, l) => F.e1[m].summary[l];
   const share = (m, l) => `${S(m, l).top1} of ${S(m, l).n}`;
+  const nm = F.cases.find((c) => c.id === "name").contexts, first = Object.entries(nm[0].prior).sort((a, b) => b[1] - a[1])[0];
   const vals = {
     one_big: `${Math.round(S(big, "one").top1 / S(big, "one").n * 100)}%<small>right with one typo, vs ${Math.round(S(big, "clean").top1 / S(big, "clean").n * 100)}% clean</small>`,
     one_big_long: `${share(big, "one")} prompts right, against ${share(big, "clean")} when spelled correctly`,
+    b1: `${S(big, "clean").top1} right answers become ${S(big, "one").top1}`, s1: `from ${S(small, "clean").top1} right answers to ${S(small, "one").top1}`,
+    n0: `${first[0]}”, at ${Math.round(first[1] * 100)}% against ${Math.round(nm[0].prior.Katelyn * 100)}% for “Katelyn`, n1: `${(nm[1].prior.Katelyn * 100).toFixed(1)}%`,
   };
   document.querySelectorAll("[data-k]").forEach((e) => { e.innerHTML = vals[e.dataset.k]; });
-  const VOCAB = ["recieved", "recieve", "definately", "teh", "seperate", "occured", "alot"];
-  Post.tokens(document.querySelector("#fig1 .tk"), F.tokens, VOCAB);
-  const C = Object.fromEntries(F.cases.map((c) => [c.id, c]));
-  Post.bayes(document.querySelector(".bz-form"), C.form);
-  const speech = [{ id: "cheesecake", short: "“cheesecake”", c: C.cheesecake }, { id: "beach", short: "“recognize speech”", c: C.beach }, { id: "icecream", short: "“ice cream”", c: C.icecream }];
-  Post.bayes(document.querySelector(".bz-speech"), C.cheesecake, { cases: speech });
-  if (C.name) Post.bayes(document.querySelector(".bz-name"), C.name);
-  Post.scale(document.querySelector("#fig4 .chart"), F);
-  Post.explorer(document.querySelector("#fig5 .xp"), F);
   document.querySelector("#tblA tbody").innerHTML = F.models.map((m) => `<tr><td>${m.replace("Qwen/", "")}</td>${F.levels.map((l) => `<td>${share(m, l)}</td>`).join("")}</tr>`).join("");
-  // fig 7 decorations: a waveform, a spectrogram, encoder vectors and attention lines (drawn, not data)
-  (function () {
-    const NS = "http://www.w3.org/2000/svg", fig = document.getElementById("fig7");
-    let d = "M10 70"; for (let i = 0; i <= 190; i++) { const t = i / 190, env = Math.sin(Math.PI * t) * (0.6 + 0.4 * Math.sin(t * 9)); d += ` L${10 + i} ${70 + 34 * env * Math.sin(i * 0.9) * Math.cos(i * 0.23)}`; }
-    fig.querySelector("#wave").setAttribute("d", d);
-    const spec = fig.querySelector("#spec");
-    for (let c = 0; c < 24; c++) for (let r = 0; r < 10; r++) {
-      const t = c / 23, f = r / 9, form = Math.exp(-Math.pow((f - (0.25 + 0.2 * Math.sin(t * 6))) * 5, 2)) + 0.6 * Math.exp(-Math.pow((f - (0.65 + 0.1 * Math.cos(t * 5))) * 6, 2));
-      const v = Math.min(1, form * Math.sin(Math.PI * t) + 0.08);
-      const rc = document.createElementNS(NS, "rect"); rc.setAttribute("x", 10 + c * 7.6); rc.setAttribute("y", 196 - r * 6.2); rc.setAttribute("width", 7); rc.setAttribute("height", 5.6);
-      rc.setAttribute("fill", `rgba(208,144,23,${v.toFixed(2)})`); spec.appendChild(rc);
-    }
-    const av = fig.querySelector("#avec"), at = fig.querySelector("#attn");
-    for (let i = 0; i < 8; i++) {
-      const y = 214 + 0, x = 252 + i * 13;
-      const rc = document.createElementNS(NS, "rect"); rc.setAttribute("x", x); rc.setAttribute("y", y); rc.setAttribute("width", 10); rc.setAttribute("height", 30); rc.setAttribute("rx", 2); rc.setAttribute("fill", i > 4 ? "#d09017" : "#e7cf9c"); av.appendChild(rc);
-      const p = document.createElementNS(NS, "path"); p.setAttribute("d", `M${x + 5} ${y} C${x + 5} 170 520 190 535 142`); p.setAttribute("stroke-width", i > 4 ? 2 : 0.8); at.appendChild(p);
-    }
-    const out = fig.querySelector("#out"), full = "For dessert we shared a slice of cheesecake.";
-    const ts = document.createElementNS(NS, "tspan"); ts.setAttribute("style", "fill:var(--t-explicit);font-weight:600"); out.appendChild(ts);
-    let k = 0; const step = () => { ts.textContent = full.slice(33, 33 + k).replace(/^/, k ? " " : ""); k = k > 12 ? 0 : k + 1; };
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(step, 260); else ts.textContent = " cheesecake.";
-  })();
   Post.chrome();
 </script>
 </body>

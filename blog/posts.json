@@ -9,7 +9,7 @@
   {
     "slug": "how-to-look-inside-a-language-model",
     "title": "The Basic Tools of Interpretability",
-    "description": "A visual guide to the basic tools of interpretability: the residual stream, attention, neurons and features, superposition, and the experiments that test a story about what a model is doing. With seven interactive figures and real numbers from GPT-2 Small.",
+    "description": "A visual guide to the basic tools of interpretability: the residual stream, attention, neurons and features, superposition, and the experiments that test a story about what a model is doing. With real numbers from GPT-2 Small.",
     "date": "2026-12-05",
     "type": "explainer"
   },

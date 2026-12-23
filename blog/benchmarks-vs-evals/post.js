@@ -1,4 +1,4 @@
-// Contents rail and scroll state (same as the other explainers).
+// Page behaviour for "The Difference Between Benchmarks and Evals": the contents list. Figures come from visuals/build.py.
 (function () {
   function chrome() {
     const hs = [...document.querySelectorAll("main h2[id]")]; if (!hs.length) return;
@@ -17,5 +17,6 @@
     document.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#appendix"]'); if (a) open(a.getAttribute("href")); });
     addEventListener("hashchange", () => open(location.hash)); open(location.hash);
   }
+
   window.Post = { chrome };
 })();

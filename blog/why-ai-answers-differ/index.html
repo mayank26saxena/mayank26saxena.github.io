@@ -29,67 +29,15 @@
 <link rel="stylesheet" href="../assets/tokens.css?v=0f4674ea">
 <style>
   :root { --split-a: var(--ink-2); --split-b: var(--c-explicit); }
-  h1 .hi { white-space: nowrap; } /* keep "Non-Deterministic" on one line on phones */
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-  .seg button, .btn { font: 500 13px var(--sans); color: var(--ink-2); background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 6px 12px; cursor: pointer; }
-  .seg button:hover, .btn:hover { border-color: var(--brand); color: var(--brand); }
-  .seg button.on, .btn.one { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .btn.ghost { color: var(--muted); }
-  .slider { display: inline-flex; align-items: center; gap: 10px; font: 14px var(--sans); color: var(--ink-2); }
-  .tp-ctl .slider input[type=range] { width: 220px; accent-color: var(--brand); } .slider b { font: 600 14px var(--mono); min-width: 40px; color: var(--ink); }
-
-  .dz-q { font: 14.5px var(--sans); color: var(--ink-2); margin: 0 0 12px; }
-  .dz-r { display: grid; grid-template-columns: 120px 1fr 56px 44px; gap: 10px; align-items: center; font: 14px var(--sans); padding: 4px 0; }
-  .dz-r .c { font: 600 12.5px var(--mono); color: var(--t-soft); text-align: right; }
-  .dz-r .b u { display: block; height: 5px; margin-top: 2px; background: var(--c-soft); transition: width .3s; text-decoration: none; }
-  .dz-key { display: flex; gap: 18px; font: 12.5px var(--sans); color: var(--muted); margin: -4px 0 8px; }
-  .dz-key i { display: inline-block; width: 12px; height: 8px; border-radius: 1px; margin-right: 6px; vertical-align: 0; } .dz-key .k-o { background: var(--c-explicit); } .dz-key .k-d { background: var(--c-soft); height: 4px; vertical-align: 2px; }
-  #fig2 .dz-r { grid-template-columns: 120px 1fr 56px; }
-  #fig2 .dz-r .c, #fig2 .dz-r .b u { display: none; }
-  .dz-r .w { font-weight: 600; } .dz-r.other .w { font-weight: 400; color: var(--muted); }
-  .dz-r .b { background: #eceeed; border-radius: 2px; overflow: hidden; } .dz-r .b i { display: block; height: 16px; background: var(--c-explicit); transition: width .3s; }
-  .dz-r.other .b i { background: var(--c-broken); }
-  .dz-r .p { font: 500 13px var(--mono); text-align: right; }
-  .dz-r.hit .w { color: var(--t-soft); } .dz-r.hit .b i { background: var(--c-soft); }
-  .dz-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
-  .dz-out { font: 14px/1.5 var(--sans); color: var(--ink-2); margin: 0; min-height: 42px; }
-
-  .tp-ctl { margin: 0 0 12px; }
-  .tp-lab { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
-  .tp-draws { display: flex; flex-wrap: wrap; gap: 5px; } .tp-draws .chip { font: 500 12.5px var(--sans); padding: 3px 8px; border-radius: 3px; background: #e6eef8; color: var(--t-explicit); }
-  .tp-draws .chip.alt { background: #f6ecd6; color: var(--t-soft); }
-
-  .rp-ctl { margin: 0 0 10px; } .rp-sum { font: 14px var(--sans); margin: 0 0 10px; }
-  .rp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-  .rp { font: 12.5px/1.4 var(--sans); text-align: left; color: var(--ink-2); background: #fff; border: 1px solid var(--rule); border-left: 3px solid var(--c-explicit); border-radius: 3px; padding: 7px 9px; cursor: pointer; }
-  .rp b { display: block; font: 600 13px var(--sans); color: var(--ink); margin-bottom: 2px; }
-  .rp span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .rp:hover, .rp.on { border-color: var(--brand); border-left-color: var(--brand); }
-  .rp-full { font: 14px/1.55 var(--sans); color: var(--ink-2); margin: 12px 0 0; min-height: 44px; }
-
-  .bt-k { font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
-  .fp { padding: 0 0 18px; margin: 0 0 18px; border-bottom: 1px solid var(--rule); }
-  .fp-r { display: grid; grid-template-columns: 1fr 24px 60px; max-width: 420px; align-items: baseline; font: 500 16px var(--mono); padding: 3px 0; }
-  .fp-r .eq { color: var(--muted); text-align: center; } .fp-r .v { font-weight: 700; color: var(--t-explicit); }
-  .fp-n { font: 13.5px/1.5 var(--sans); color: var(--ink-2); margin: 8px 0 0; }
-  .bt-ctx { font: 14.5px var(--sans); margin: 0 0 12px; }
-  .bt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .bt-col .dz-r { grid-template-columns: 84px 1fr 52px; }
-  .bt-h { font: 600 14px var(--sans); margin: 0 0 6px; } .bt-h small { font: 400 12.5px var(--sans); color: var(--muted); margin-left: 6px; }
-  .bt-said { font: 13.5px var(--sans); color: var(--ink-2); margin: 6px 0 0; } .bt-said b { color: var(--t-soft); }
-
-  .tbl-wrap { overflow-x: auto; } td.num { font-family: var(--mono); }
-  ol.steps { padding-left: 22px; } ol.steps li { margin: 0 0 10px; }
-
-  @media (max-width: 640px) {
-    .dz-r { grid-template-columns: 82px 1fr 46px 38px; gap: 6px; } #fig2 .dz-r { grid-template-columns: 92px 1fr 50px; }
-    .rp-grid { grid-template-columns: 1fr; }
-    .bt-cols { grid-template-columns: 1fr; gap: 14px; }
-    .fp-r { font-size: 14px; grid-template-columns: 1fr 20px 44px; }
-    .tp-ctl .slider input[type=range] { width: 150px; }
+  h1 .hi { white-space: nowrap; }
+  .tbl-wrap { overflow-x: auto; }
+  td.num { font-family: var(--mono); }
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin: 0px 0px 10px; }
+  ol.refs a { white-space: normal; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) {
+  * { animation: auto ease 0s 1 normal none running none !important; transition: none !important; }
   }
-  ol.refs a { white-space: normal; overflow-wrap: anywhere; } /* long URLs must not widen the page on phones */
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 <style>
   .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
@@ -120,54 +68,116 @@
   <h2 id="s01"><span class="no">01</span><span class="nl">It rolls weighted dice for every word</span></h2>
   <p>A language model, the kind of AI behind ChatGPT, Claude or Gemini, writes by repeatedly answering one question: <em>what comes next?</em> It reads everything so far and gives each possible next word a score. The scores are turned into chances that add up to 100%, a bit like a die whose faces are different sizes. Then one word is picked at random, with bigger faces more likely to come up. That word is added to the text, and the whole thing repeats for the next word, and the next.</p>
   <p>(Strictly, models work in <em>tokens</em>, which are whole words or pieces of words. “Autumn” might be written as “Aut” then “umn”. For this post, “word” is close enough.)</p>
-  <p>Figure 1 shows the real odds from a small open model, Qwen3-4B, for the first word of its reply to a simple question. “Spring” is the favourite, but it is not certain. Ask a few times and you will see “Summer” sooner or later.</p>
+  <p>Here is a real case. I asked a small open model, Qwen3-4B, “In one word, what is the best season?” With every word allowed, “Spring” is the favourite for its first word at <span data-k="s1"></span>%, but it is not certain: “Summer” has <span data-k="u1"></span>%, and a few odd words share the rest. Ask a few times and you will see “Summer” sooner or later. Figure 1, in the next section, shows the full odds and lets you try it.</p>
 </div>
-<figure class="fig wide" id="fig1">
-  <p class="fig-title">The model’s first word is a weighted draw, not a lookup</p>
-  <p class="fig-sub">Press <b>Ask once</b> a few times, then <b>Ask 100 times</b>. Each press draws a word using the odds shown.</p>
-  <div class="dzw"></div>
-  <figcaption><b>Figure 1:</b> The chances Qwen3-4B gives to the first word of its reply, before any trimming (temperature 1, every word allowed). “Spring” comes up about <span data-k="s1"></span> times in 100 and “Summer” about <span data-k="u1"></span>. The draws happen in your browser using these odds; the odds themselves are the model’s.</figcaption>
-</figure>
 <div class="col">
-  <div class="tbl-wrap"><table class="plain" id="tbl1"></table></div>
 
   <h2 id="s02"><span class="no">02</span><span class="nl">Temperature decides how lopsided the dice are</span></h2>
   <p>There is one dial that controls how much chance is involved. It is called <b>temperature</b>. At a low temperature, the favourite word gets even more likely and the long shots almost disappear. At a high temperature, the odds even out and unusual words come up more often. At temperature 0 there is no draw at all: the model always takes its top word.</p>
   <p>The name comes from physics, where heat makes particles jump around more. For a model, a higher temperature means more variety, and also more chance of an odd choice.</p>
   <p>Most models also come with settings that trim the long shots before the draw. This model’s defaults are a temperature of <span data-k="dT"></span>, and then a draw only among the most likely words that together hold <span data-k="dP"></span> of the chance (and never more than <span data-k="dK"></span> of them). For the season question that leaves only “Spring”, so with its default settings the model would answer “Spring” every time. Questions with several good answers, like the one in the next section, still vary.</p>
 </div>
-<figure class="fig wide" id="fig2">
-  <p class="fig-title">Turn the temperature down and one word takes over</p>
-  <p class="fig-sub">Drag the slider. The bars are the same model’s odds at each temperature; the chips below are twenty draws.</p>
-  <div class="tpw"></div>
-  <figcaption><b>Figure 2:</b> At temperature 0.5, “Spring” has a <span data-k="sH"></span> chance. At <span data-k="tX"></span> it drops to <span data-k="sX"></span>, and words like “Peace” and “Balance” start to appear. All odds come from the model; only the twenty draws are simulated.</figcaption>
+<!-- visual:temps --><style>
+.ix .btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 13px/1.35 var(--sans); color: var(--ink-2); } .ix .btns > span { margin-right: 4px; }
+.ix button { font: 550 13px/1.2 var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--axis); border-radius: 4px; padding: 8px 12px; min-width: 38px; cursor: pointer; }
+.ix button:hover { border-color: var(--brand); } .ix button[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff; } .ix button:focus-visible, .ix input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ix input[type=range] { accent-color: var(--brand); width: 170px; height: 24px; margin: 0; } .ix .ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-top: 14px; } .ix .ctl label { display: flex; align-items: center; gap: 10px; font: 13px/1.35 var(--sans); color: var(--ink-2); } .ix .ctl b { font: 500 12px var(--mono); }
+.ix .say { font: 14px/1.5 var(--sans); color: var(--ink-2); margin: 12px 0 0; min-height: 42px; } .ix .say b { color: var(--ink); }
+.ix .qk { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; margin-top: 16px; } .ix .qk svg { width: 100%; display: block; } .ix .qk svg text { font: 600 13px var(--sans); fill: var(--ink-2); }
+@media (max-width: 640px) { .ix .btns > span { flex-basis: 100%; } .ix .qk { grid-template-columns: 1fr; gap: 14px; } .ix .qk > svg { max-width: 190px; margin: 0 auto; } .ix button { padding: 10px 12px; } .ix .ctl label { width: 100%; } .ix input[type=range] { flex: 1; width: auto; min-width: 0; } }
+.vb { display: grid; font: 13px/1.35 var(--sans); align-items: center; column-gap: 16px; } .vb .h { font-weight: 650; padding-bottom: 6px; align-self: end; } .vb .h small { display: block; font: 400 12px/1.35 var(--sans); color: var(--muted); }
+.vb .l { color: var(--ink-2); padding: 4px 0; } .vb .l small { display: block; font-size: 11.5px; color: var(--muted); } .vb .l.on { color: var(--ink); font-weight: 650; }
+.vb .c { display: flex; align-items: center; gap: 7px; min-width: 0; } .vb .c i { display: block; height: 13px; flex: none; min-width: 1px; border-radius: 1px; background: #aeb6bd; } .vb .c.on i { background: var(--accent); }
+.vb .c span { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; } .vb .c.on span { color: var(--ink); }
+@media (max-width: 640px) { .vb { font-size: 12px; column-gap: 9px; } .vb .h { font-size: 12px; } .vb .h small { font-size: 10.5px; } .vb .c { gap: 4px; } .vb .c span { font-size: 10.5px; } }
+.vb.tm { grid-template-columns: 104px repeat(3, 1fr); } .vb .live i { transition: width .15s; } .vb .yours { color: var(--brand); } .vb .yours b { font-weight: 500; } .vb .l.hit { color: var(--brand); font-weight: 650; } @media (max-width: 640px) { .vb.tm { grid-template-columns: 62px repeat(3, 1fr); } }
+</style>
+<figure class="fig wide" id="fig1">
+  <p class="fig-title" style="margin-bottom:16px">Raise the temperature and the long shots get a chance</p>
+  <div class="ix" id="ix-season"><div class="vb tm"><div class="h"></div><div class="h">Low<small>temperature 0.5</small></div><div class="h yours">Yours<small>temperature <b class="tv">1.00</b></small></div><div class="h">High<small>temperature 1.5</small></div><div class="l on">Spring</div><div class="c on"><i style="width:calc((100% - 46px) * 0.9853)"></i><span>99%</span></div><div class="c on live"><i style="width: calc(85.53% - 39.3438px);"></i><span>86%</span></div><div class="c on"><i style="width:calc((100% - 46px) * 0.6206)"></i><span>62%</span></div><div class="l">Summer</div><div class="c"><i style="width:calc((100% - 46px) * 0.0141)"></i><span>1.4%</span></div><div class="c live"><i style="width: calc(10.22% - 4.7012px);"></i><span>10%</span></div><div class="c"><i style="width:calc((100% - 46px) * 0.1505)"></i><span>15%</span></div><div class="l">Peace</div><div class="c"><i style="width:calc((100% - 46px) * 0.0005)"></i><span>&lt;0.1%</span></div><div class="c live"><i style="width: calc(2.01% - 0.9246px);"></i><span>2.0%</span></div><div class="c"><i style="width:calc((100% - 46px) * 0.0509)"></i><span>5.1%</span></div><div class="l">Balance</div><div class="c"><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c live"><i style="width: calc(0.58% - 0.2668px);"></i><span>0.6%</span></div><div class="c"><i style="width:calc((100% - 46px) * 0.0221)"></i><span>2.2%</span></div><div class="l">Each</div><div class="c"><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c live"><i style="width: calc(0.27% - 0.1242px);"></i><span>0.3%</span></div><div class="c"><i style="width:calc((100% - 46px) * 0.0134)"></i><span>1.3%</span></div><div class="l">Autumn</div><div class="c"><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c live"><i style="width: calc(0.19% - 0.0874px);"></i><span>0.2%</span></div><div class="c"><i style="width:calc((100% - 46px) * 0.0105)"></i><span>1.1%</span></div><div class="l">Any other word</div><div class="c"><i style="width:calc((100% - 46px) * 0.0000)"></i><span>0%</span></div><div class="c live"><i style="width: calc(1.21% - 0.5566px);"></i><span>1.2%</span></div><div class="c"><i style="width:calc((100% - 46px) * 0.1319)"></i><span>13%</span></div></div>
+  <div class="ctl"><label>Your temperature <input type="range" min="0" max="30" step="1" value="20" aria-valuetext="temperature 1.00" style=""></label><span class="btns"><button type="button" class="one">Ask once</button><button type="button" class="many">Ask 100 times</button></span></div>
+  <p class="say" aria-live="polite">Each press asks the question again and draws a first word using your column’s odds.</p></div>
+  <figcaption><b>Figure 1:</b> Qwen3-4B’s chances for the first word of its reply to “In one word, what is the best season?”, with every word allowed. The middle column follows the slider; the question and the model never change. The odds are the model’s own; the draws are made in your browser.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>First word</th><th>Temperature 0.5</th><th>Temperature 1</th><th>Temperature 1.5</th></tr></thead><tbody><tr><td>Spring</td><td>98.53%</td><td>85.53%</td><td>62.06%</td></tr><tr><td>Summer</td><td>1.41%</td><td>10.22%</td><td>15.05%</td></tr><tr><td>Peace</td><td>0.05%</td><td>2.01%</td><td>5.09%</td></tr><tr><td>Balance</td><td>0.00%</td><td>0.58%</td><td>2.21%</td></tr><tr><td>Each</td><td>0.00%</td><td>0.27%</td><td>1.34%</td></tr><tr><td>Autumn</td><td>0.00%</td><td>0.19%</td><td>1.05%</td></tr><tr><td>Any other word</td><td>0.00%</td><td>1.21%</td><td>13.19%</td></tr></tbody></table></div></div></details></figcaption>
 </figure>
+<script>
+(function () {
+const el = document.getElementById("ix-season"), D = {"words": ["Spring", "Summer", "Peace", "Balance", "Each", "Autumn"], "temps": [{"t": 0.0, "p": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.05, "p": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.1, "p": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.15, "p": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.2, "p": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.25, "p": [0.9998, 0.0002, 0.0, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.3, "p": [0.9992, 0.0008, 0.0, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.35, "p": [0.9977, 0.0023, 0.0, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.4, "p": [0.995, 0.0049, 0.0001, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.45, "p": [0.9909, 0.0088, 0.0002, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.5, "p": [0.9853, 0.0141, 0.0005, 0.0, 0.0, 0.0], "other": 0.0}, {"t": 0.55, "p": [0.9782, 0.0205, 0.0011, 0.0001, 0.0, 0.0], "other": 0.0001}, {"t": 0.6, "p": [0.9696, 0.0281, 0.0019, 0.0002, 0.0001, 0.0], "other": 0.0001}, {"t": 0.65, "p": [0.9595, 0.0365, 0.003, 0.0004, 0.0001, 0.0001], "other": 0.0003}, {"t": 0.7, "p": [0.9482, 0.0456, 0.0045, 0.0007, 0.0003, 0.0002], "other": 0.0007}, {"t": 0.75, "p": [0.9355, 0.055, 0.0063, 0.0012, 0.0004, 0.0003], "other": 0.0012}, {"t": 0.8, "p": [0.9217, 0.0647, 0.0085, 0.0018, 0.0007, 0.0004], "other": 0.0022}, {"t": 0.85, "p": [0.9067, 0.0744, 0.011, 0.0025, 0.001, 0.0007], "other": 0.0036}, {"t": 0.9, "p": [0.8907, 0.084, 0.0138, 0.0034, 0.0015, 0.001], "other": 0.0056}, {"t": 0.95, "p": [0.8735, 0.0933, 0.0169, 0.0045, 0.0021, 0.0014], "other": 0.0084}, {"t": 1.0, "p": [0.8553, 0.1022, 0.0201, 0.0058, 0.0027, 0.0019], "other": 0.0121}, {"t": 1.05, "p": [0.8361, 0.1105, 0.0235, 0.0071, 0.0035, 0.0024], "other": 0.0169}, {"t": 1.1, "p": [0.8158, 0.1182, 0.027, 0.0087, 0.0044, 0.0031], "other": 0.0229}, {"t": 1.15, "p": [0.7945, 0.1252, 0.0305, 0.0103, 0.0054, 0.0039], "other": 0.0303}, {"t": 1.2, "p": [0.7723, 0.1314, 0.0339, 0.012, 0.0064, 0.0047], "other": 0.0393}, {"t": 1.25, "p": [0.7491, 0.1368, 0.0373, 0.0137, 0.0075, 0.0056], "other": 0.0499}, {"t": 1.3, "p": [0.725, 0.1414, 0.0405, 0.0155, 0.0087, 0.0065], "other": 0.0624}, {"t": 1.35, "p": [0.7, 0.145, 0.0435, 0.0172, 0.0099, 0.0075], "other": 0.0767}, {"t": 1.4, "p": [0.6743, 0.1478, 0.0463, 0.019, 0.0111, 0.0085], "other": 0.0931}, {"t": 1.45, "p": [0.6478, 0.1496, 0.0488, 0.0206, 0.0123, 0.0095], "other": 0.1115}, {"t": 1.5, "p": [0.6206, 0.1505, 0.0509, 0.0221, 0.0134, 0.0105], "other": 0.1319}]};
+// Drag the temperature, then draw first words from the model's real odds. D = {words, temps: [{t, p, other}]}
+const names = D.words.concat(["Any other word"]), all = (x) => x.p.concat([x.other]);
+const pct = (p) => p === 0 ? "0%" : p < .001 ? "<0.1%" : p >= .9995 ? "100%" : p >= .1 ? Math.round(p * 100) + "%" : (p * 100).toFixed(1) + "%";
+const at = (t) => D.temps.findIndex((x) => Math.abs(x.t - t) < 1e-9), low = all(D.temps[at(.5)]), high = all(D.temps[at(1.5)]);
+const cell = (p, k, live) => `<div class="c${k ? "" : " on"}${live ? " live" : ""}"><i style="width:calc((100% - 46px) * ${p.toFixed(4)})"></i><span>${pct(p).replace("<", "&lt;")}</span></div>`;
+el.innerHTML = `<div class="vb tm"><div class="h"></div><div class="h">Low<small>temperature 0.5</small></div><div class="h yours">Yours<small>temperature <b class="tv"></b></small></div><div class="h">High<small>temperature 1.5</small></div>${
+  names.map((w, k) => `<div class="l${k ? "" : " on"}">${w}</div>${cell(low[k], k)}${cell(0, k, true)}${cell(high[k], k)}`).join("")}</div>
+  <div class="ctl"><label>Your temperature <input type="range" min="0" max="${D.temps.length - 1}" step="1" value="${at(1)}"></label><span class="btns"><button type="button" class="one">Ask once</button><button type="button" class="many">Ask 100 times</button></span></div>
+  <p class="say" aria-live="polite"></p>`;
+const range = el.querySelector("input"), live = [...el.querySelectorAll(".live")], labels = [...el.querySelectorAll(".l")], say = el.querySelector(".say");
+let tally, n, p;
+const reset = () => {
+  const x = D.temps[+range.value]; p = all(x); tally = p.map(() => 0); n = 0;
+  el.querySelector(".tv").textContent = x.t.toFixed(2); range.setAttribute("aria-valuetext", "temperature " + x.t.toFixed(2));
+  live.forEach((c, k) => { c.querySelector("i").style.width = `calc((100% - 46px) * ${p[k].toFixed(4)})`; c.querySelector("span").textContent = pct(p[k]); });
+  labels.forEach((l) => l.classList.remove("hit"));
+  say.innerHTML = "Each press asks the question again and draws a first word using your column’s odds.";
+};
+const draw = () => { let r = Math.random() * p.reduce((a, b) => a + b, 0), k = 0; while (k < p.length - 1 && (r -= p[k]) >= 0) k++; tally[k]++; n++; return k; };
+const report = (k) => {
+  labels.forEach((l, i) => l.classList.toggle("hit", i === k));
+  const word = (i) => i === names.length - 1 ? "another word" : names[i];
+  const sum = tally.map((c, i) => [c, i]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]).map(([c, i]) => `${word(i)} ×${c}`).join(", ");
+  say.innerHTML = (k == null ? "" : `It answered <b>${k === names.length - 1 ? "another word" : "“" + names[k] + "”"}</b>. `) + `Asked ${n} time${n === 1 ? "" : "s"}: ${sum}.`;
+};
+range.oninput = reset;
+el.querySelector(".one").onclick = () => report(draw());
+el.querySelector(".many").onclick = () => { for (let i = 0; i < 100; i++) draw(); report(null); };
+reset();
+})();
+</script><!-- /visual -->
 <div class="col">
   <h2 id="s03"><span class="no">03</span><span class="nl">One different word changes everything after it</span></h2>
   <p>Because the model writes one word at a time and each new word depends on everything before it, a single different choice early on sends the reply somewhere new. Pick “Mystic” and the reason that follows is about quiet wisdom; pick “Mister Midnight” and it is about prowling the shadows. Even after the same name, one different word sends the sentence another way. Small differences snowball.</p>
-  <p>To see this, I asked the same model the same question 20 times, once with its default settings and once with the randomness switched off.</p>
+  <p>To see this, I asked the same model the same question 20 times, once with its default settings and once with the randomness switched off. With the randomness off, all 20 replies were identical. With the default settings, I got <span data-k="u2"></span> different replies (ignoring dash style). Figure 2 merges them wherever they share the same opening words.</p>
 </div>
-<figure class="fig wide" id="fig3">
-  <p class="fig-title">With randomness on, 20 tries gave <span data-k="u2"></span> different replies</p>
-  <p class="fig-sub">Switch between the two settings. Click any reply to read it.</p>
-  <div class="rpw"></div>
-  <figcaption><b>Figure 3:</b> Twenty replies from Qwen3-4B to the same question. With its default settings, <span data-k="u2"></span> of the 20 replies were worded differently; with the randomness off (temperature 0), all twenty were the same.</figcaption>
+<!-- visual:tree --><style>
+.wt ul { list-style: none; margin: 0; padding: 0; } .wt li { margin: 0; }
+.wt > ul > li { display: flex; align-items: center; padding: 9px 0; } .wt > ul > li + li { border-top: 1px solid var(--rule); }
+.wt .t { flex: 0 1 auto; font: 13px/1.35 var(--sans); color: var(--ink-2); padding: 3px 8px 3px 0; max-width: 176px; } .wt .t b { color: var(--ink); font-weight: 650; }
+.wt .t i { color: var(--muted); } .wt .n { font: 500 11.5px var(--mono); color: #1c4f8f; margin-left: 6px; white-space: nowrap; } .wt .n::before { content: "×"; }
+.wt li li { display: flex; align-items: center; position: relative; padding-left: 14px; }
+.wt li ul { flex: 1 0 auto; }
+.wt li li::before { content: ""; position: absolute; left: 0; top: 50%; width: 9px; border-top: 1.5px solid var(--axis); }
+.wt li li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--axis); }
+.wt li li:first-child::after { top: 50%; } .wt li li:last-child::after { bottom: 50%; }
+.wt li li.many::before { border-top: 2.5px solid var(--accent); }
+@media (max-width: 640px) {
+  .wt > ul > li, .wt li li { display: block; } .wt .t { max-width: none; display: block; } .wt li ul { margin-left: 8px; }
+  .wt li li::before { top: 13px; } .wt li li:first-child::after { top: 0; } .wt li li:last-child::after { bottom: auto; height: 13px; }
+}
+</style>
+<figure class="fig wide" id="fig2">
+  <p class="fig-title" style="margin-bottom:16px">13 of 20 replies open with the same words, then split</p>
+  <div class="wt"><ul><li class="many"><span class="t"><b>Mister Midnight</b> because he’s sleek, mysterious, and always<span class="n">13</span></span><ul><li class="many"><span class="t">prowling the shadows like a<span class="n">9</span></span><ul><li class="many"><span class="t">true night guardian<span class="n">2</span></span></li><li class="many"><span class="t">living<span class="n">2</span></span><ul><li class=""><span class="t">legend</span></li><li class=""><span class="t">night</span></li></ul></li><li class="many"><span class="t">silent guardian of the night<span class="n">2</span></span></li><li class="many"><span class="t">ghost<span class="n">2</span></span><ul><li class=""><span class="t">of the night</span></li><li class=""><span class="t"><i>ends here</i></span></li></ul></li><li class=""><span class="t">royal guardian of the night</span></li></ul></li><li class="many"><span class="t">seems to appear when the world is<span class="n">4</span></span><ul><li class="many"><span class="t">quietest<span class="n">3</span></span></li><li class=""><span class="t">dark</span></li></ul></li></ul></li><li class="many"><span class="t"><b>Mystic</b> because like<span class="n">4</span></span><ul><li class="many"><span class="t">a<span class="n">3</span></span><ul><li class="many"><span class="t">black cat, it carries<span class="n">2</span></span><ul><li class=""><span class="t">a quiet, enigmatic charm that feels both mysterious and deeply wise</span></li><li class=""><span class="t">quiet mystery and elegance in the shadows</span></li></ul></li><li class=""><span class="t">shadow in the moonlight, it carries quiet wisdom and mystery</span></li></ul></li><li class=""><span class="t">the unknown depths of night, it carries a quiet, enigmatic charm</span></li></ul></li><li class="many"><span class="t"><b>Mistral</b> because it<span class="n">2</span></span><ul><li class=""><span class="t">sounds sleek, mysterious, and carries a quiet strength, like a shadow that moves with purpose</span></li><li class=""><span class="t">combines the mysterious elegance of a black cat with the cool, calm strength of a breeze</span></li></ul></li><li class=""><span class="t"><b>Miso</b> because it’s short, sweet, and carries the rich, deep flavor of a black cat’s mysterious charm</span></li></ul></div>
+  <figcaption><b>Figure 2:</b> All 20 replies with the default settings, merged wherever they share their opening words. “×” counts the replies on a branch; no number means one. 13 replies chose “Mister Midnight” and opened identically, then split near the end. Dash style and the final full stop are ignored, which leaves 16 different wordings.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Reply</th><th>Text</th></tr></thead><tbody><tr><td>1</td><td>Mister Midnight – because he’s sleek, mysterious, and always prowling the shadows like a true night guardian.</td></tr><tr><td>2</td><td>Mister Midnight – because he’s sleek, mysterious, and always prowling the shadows like a living legend.</td></tr><tr><td>3</td><td>Mister Midnight – because he’s sleek, mysterious, and always seems to appear when the world is quietest.</td></tr><tr><td>4</td><td>Mister Midnight — because he’s sleek, mysterious, and always prowling the shadows like a silent guardian of the night.</td></tr><tr><td>5</td><td>Miso — because it’s short, sweet, and carries the rich, deep flavor of a black cat’s mysterious charm.</td></tr><tr><td>6</td><td>Mystic — because like a black cat, it carries a quiet, enigmatic charm that feels both mysterious and deeply wise.</td></tr><tr><td>7</td><td>Mister Midnight — because he’s sleek, mysterious, and always seems to appear when the world is dark.</td></tr><tr><td>8</td><td>Mystic — because like a shadow in the moonlight, it carries quiet wisdom and mystery.</td></tr><tr><td>9</td><td>Mister Midnight – because he’s sleek, mysterious, and always prowling the shadows like a ghost of the night.</td></tr><tr><td>10</td><td>Mister Midnight — because he’s sleek, mysterious, and always seems to appear when the world is quietest.</td></tr><tr><td>11</td><td>Mystic — because like the unknown depths of night, it carries a quiet, enigmatic charm.</td></tr><tr><td>12</td><td>Mystic — because like a black cat, it carries quiet mystery and elegance in the shadows.</td></tr><tr><td>13</td><td>Mister Midnight – because he’s sleek, mysterious, and always prowling the shadows like a silent guardian of the night.</td></tr><tr><td>14</td><td>Mister Midnight — because he’s sleek, mysterious, and always prowling the shadows like a living night.</td></tr><tr><td>15</td><td>Mister Midnight — because he’s sleek, mysterious, and always prowling the shadows like a royal guardian of the night.</td></tr><tr><td>16</td><td>Mister Midnight — because he’s sleek, mysterious, and always prowling the shadows like a true night guardian.</td></tr><tr><td>17</td><td>Mister Midnight — because he’s sleek, mysterious, and always prowling the shadows like a ghost.</td></tr><tr><td>18</td><td>Mister Midnight – because he’s sleek, mysterious, and always seems to appear when the world is quietest.</td></tr><tr><td>19</td><td>Mistral — because it sounds sleek, mysterious, and carries a quiet strength, like a shadow that moves with purpose.</td></tr><tr><td>20</td><td>Mistral — because it combines the mysterious elegance of a black cat with the cool, calm strength of a breeze.</td></tr></tbody></table></div></div></details></figcaption>
 </figure>
+<!-- /visual -->
 <div class="col">
   <p>The randomness is not chaos. Only <span data-k="nN"></span> names came up, and “<span data-k="topN"></span>” in <span data-k="topC"></span> of the 20 replies: the model has strong preferences, and the draw mostly decides between a few good options and a few ways of saying them. But you cannot predict which one you will get.</p>
 
   <h2 id="s04"><span class="no">04</span><span class="nl">Why “randomness off” still isn’t always the same</span></h2>
   <p>So if you switch the randomness off, do you always get the same answer? Not quite, and the reason is surprising.</p>
-  <p>Computers store numbers with a fixed number of digits, so they round after every step. That means the order you add numbers in can change the result. Add a tiny number to a huge one first, and the tiny one is rounded away; cancel the huge ones first, and it survives (Figure 4A). A model does billions of these sums for every word.</p>
+  <p>Computers store numbers with a fixed number of digits, so they round after every step. That means the order you add numbers in can change the result. Add a tiny number to a huge one first, and the tiny one is rounded away; cancel the huge ones first, and it survives (ask a computer for 10,000,000,000,000,000 + 1 − 10,000,000,000,000,000 and it will usually say 0). A model does billions of these sums for every word.</p>
   <p>Big AI services do not run your request on its own. To keep costs down, they process many people’s requests together in a <em>batch</em>, and the size of the batch depends on how busy the service is. The way the computer splits up the sums depends on the batch size, so the rounding comes out slightly differently. Usually that changes nothing. But when two words are almost tied, a tiny rounding difference can tip the choice, and from there the reply snowballs as in section 03.</p>
   <p>I tested this on my laptop’s graphics chip with the same model and randomness switched off. I asked eight questions one at a time, then all eight together as a batch. Asked alone twice, every question gave the same reply both times. But in the batch, <b><span data-k="changed"></span> of 8 replies changed</b>.</p>
 </div>
-<figure class="fig wide" id="fig4">
-  <p class="fig-title">Rounding can tip a tie, and a batch changes the rounding</p>
-  <p class="fig-sub">A: the same sum in two orders. B: the model’s odds for one word in the same reply, run alone and in a batch, with randomness off.</p>
-  <div class="btw"></div>
-  <figcaption><b>Figure 4:</b> A: adding in a different order gives a different answer on any computer. B: alone, Qwen3-4B gave “chef” and “superhero” exactly the same odds and took “chef”. In a batch, rounding nudged “superhero” ahead, so the reply said “superhero” instead. Both runs had randomness switched off.</figcaption>
+<!-- visual:tie --><style>
+.vb.ti { grid-template-columns: 84px 1fr 1fr; }
+</style>
+<figure class="fig wide" id="fig3">
+  <p class="fig-title" style="margin-bottom:16px">Alone it is a tie; in a batch, rounding picks a different word</p>
+  <div class="vb ti"><div class="h"></div><div class="h">Asked alone</div><div class="h">Asked in a batch of 8</div><div class="l">chef</div><div class="c on"><i style="width:calc((100% - 52px) * 0.9641)"></i><span>29.0%</span></div><div class="c "><i style="width:calc((100% - 52px) * 0.8826)"></i><span>26.5%</span></div><div class="l">superhero</div><div class="c "><i style="width:calc((100% - 52px) * 0.9641)"></i><span>29.0%</span></div><div class="c on"><i style="width:calc((100% - 52px) * 1.0000)"></i><span>30.1%</span></div><div class="l">It wrote</div><div class="l on">“a tiny chef”</div><div class="l on">“a tiny superhero”</div></div>
+  <figcaption><b>Figure 3:</b> Qwen3-4B answering “Explain photosynthesis to a child.” with randomness off, at token 28 of the reply (“It’s like a tiny …”). Alone, the two words tie exactly. In a batch, rounding shifts both odds and the other word wins. Blue marks the word it chose.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Next word</th><th>Alone</th><th>In a batch</th></tr></thead><tbody><tr><td>chef</td><td>0.2899</td><td>0.2654</td></tr><tr><td>superhero</td><td>0.2899</td><td>0.3007</td></tr></tbody></table></div></div></details></figcaption>
 </figure>
+<!-- /visual -->
 <div class="col">
   <div class="tbl-wrap"><table class="plain" id="tbl4"></table></div>
   <p>Researchers at Thinking Machines measured the same effect on a large model run on a standard serving system. They asked one question, “Tell me about Richard Feynman”, 1,000 times with randomness off, and got 80 different replies. All of them began “Feynman was born on May 11, 1918, in”, and then 992 continued “Queens, New York” while 8 said “New York City” (<a class="cite" href="#ref-he2025">He 2025</a>). They also showed it can be fixed: with code that does the sums in the same order whatever the batch size, all 1,000 replies were identical, at the cost of running somewhat slower.</p>
@@ -186,7 +196,7 @@
   <p>The short version: a chatbot’s answer is one draw from many it could have given. Most of the time the draws agree. When they do not, that disagreement is useful information.</p>
 
   <details class="appx" id="appendix-a"><summary>Appendix A: how the numbers were made</summary><div class="appx-body">
-    <p>Every number in the figures comes from one script, <code>exp/nondet_exp.py</code>, using Qwen3-4B-Instruct-2507 in bfloat16 through Hugging Face Transformers, with the model’s chat template. <b>Figures 1 and 2:</b> the odds for the first token of the reply, computed over the whole vocabulary at each temperature from 0 to 1.5. The six most likely tokens are shown; one, “Aut”, is shown as the word the model completes it to (“Autumn”). <b>Figure 3:</b> 20 replies sampled with the model’s own default settings from its generation config (temperature 0.7, top-p 0.8, top-k 20), seeds 0 to 19, up to 40 tokens each; and 20 replies with greedy decoding (temperature 0). Both on a laptop CPU. A reply counts as different if its text differs at all; names are the text before the first dash or full stop. <b>Figure 4B and the table:</b> greedy decoding, up to 200 tokens, on the laptop’s Apple GPU (PyTorch MPS), each question run alone twice and then all eight in one left-padded batch; the table counts the first differing token from 1. The same batch test on the CPU changed nothing, so this effect depends on the hardware and software that run the model. The odds in Figure 4B are rounded to one decimal place.</p>
+    <p>Every number in the figures comes from one script, <code>exp/nondet_exp.py</code>, using Qwen3-4B-Instruct-2507 in bfloat16 through Hugging Face Transformers, with the model’s chat template. <b>Figure 1:</b> the odds for the first token of the reply, computed over the whole vocabulary at each temperature from 0 to 1.5. The six most likely tokens are shown; one, “Aut”, is shown as the word the model completes it to (“Autumn”). <b>Figure 2:</b> 20 replies sampled with the model’s own default settings from its generation config (temperature 0.7, top-p 0.8, top-k 20), seeds 0 to 19, up to 40 tokens each; and 20 replies with greedy decoding (temperature 0). Both on a laptop CPU. A reply counts as different if its wording differs; dash style is ignored; names are the text before the first dash or full stop. <b>Figure 3 and the table:</b> greedy decoding, up to 200 tokens, on the laptop’s Apple GPU (PyTorch MPS), each question run alone twice and then all eight in one left-padded batch; the table counts the first differing token from 1. The same batch test on the CPU changed nothing, so this effect depends on the hardware and software that run the model. The odds in Figure 3 are rounded to one decimal place.</p>
   </div></details>
 
   <h2 id="references">References</h2>
@@ -198,21 +208,15 @@
 </div>
 </main>
 
-<footer><div class="col">Figures 1 to 4 use real outputs from Qwen3-4B-Instruct-2507 (Appendix A), except the arithmetic in Figure 4A, which your browser computes, and the simulated draws in Figures 1 and 2.</div></footer>
+<footer><div class="col">All figures use real outputs from Qwen3-4B-Instruct-2507 (Appendix A).</div></footer>
 
-<script src="data/figures.js?v=296eefd3"></script>
-<script src="post.js?v=a7ce9b0b"></script>
+<script src="data/figures.js?v=39624c1b"></script>
+<script src="post.js?v=20d78adb"></script>
 <script>
   const F = window.FIGURES;
-  Post.dice(document.querySelector("#fig1 .dzw"), F);
-  Post.temperature(document.querySelector("#fig2 .tpw"), F);
-  Post.replies(document.querySelector("#fig3 .rpw"), F);
-  Post.batching(document.querySelector("#fig4 .btw"), F);
   Post.table(document.getElementById("tbl4"), F);
-  // Figure 1 data table and in-text numbers, from the data file
+  // in-text numbers, from the data file
   const t1 = F.e1.temps.find((x) => x.t === 1), tH = F.e1.temps.find((x) => x.t === 0.5), tX = F.e1.temps[F.e1.temps.length - 1];
-  document.getElementById("tbl1").innerHTML = `<thead><tr><th>First word</th><th class="num">Temp. 0.5</th><th class="num">Temp. 1</th><th class="num">Temp. ${tX.t}</th></tr></thead><tbody>` +
-    F.e1.words.map((w, i) => `<tr><td>${w}</td><td class="num">${(tH.p[i] * 100).toFixed(1)}%</td><td class="num">${(t1.p[i] * 100).toFixed(1)}%</td><td class="num">${(tX.p[i] * 100).toFixed(1)}%</td></tr>`).join("") + `</tbody>`;
   const K = { changed: F.e4.rows.filter((r) => !r.same).length, s1: Math.round(t1.p[0] * 100), u1: Math.round(t1.p[1] * 100),
     sH: (tH.p[0] * 100).toFixed(1) + "%", tX: tX.t, sX: Math.round(tX.p[0] * 100) + "%",
     dT: F.e2.settings.temperature, dP: Math.round(F.e2.settings.top_p * 100) + "%", dK: F.e2.settings.top_k, u2: F.e2.unique_hot };
