@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Why Language Models Are Non-Deterministic</title>
 <meta name="author" content="Mayank Saxena">
-<meta name="description" content="Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.">
+<meta name="description" content="Why a chatbot can answer the same question differently each time.">
 <link rel="canonical" href="https://mayank26saxena.github.io/blog/why-ai-answers-differ/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Why Language Models Are Non-Deterministic">
-<meta property="og:description" content="Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.">
+<meta property="og:description" content="Why a chatbot can answer the same question differently each time.">
 <meta property="og:url" content="https://mayank26saxena.github.io/blog/why-ai-answers-differ/">
 <meta property="og:image" content="https://mayank26saxena.github.io/blog/why-ai-answers-differ/share.png">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="article:published_time" content="2026-12-22">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Why Language Models Are Non-Deterministic">
-<meta name="twitter:description" content="Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.">
+<meta name="twitter:description" content="Why a chatbot can answer the same question differently each time.">
 <meta name="twitter:image" content="https://mayank26saxena.github.io/blog/why-ai-answers-differ/share.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
 <link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png?v=3">
@@ -60,7 +60,7 @@ main > .col:first-child > h2:first-child { margin-top: 36px; }
 <div class="col">
 
   <h2 id="s01"><span class="no">01</span><span class="nl">How a model picks each word</span></h2>
-  <p>ChatGPT, Claude and Gemini all run on language models, and a language model does one small job over and over: it guesses the next word. It reads everything written so far and gives each possible next word a score. The scores become chances that add up to 100%, like a die whose faces are different sizes. One word is drawn, with the bigger faces more likely to come up, and added to the text. Then the model does the same for the word after that.</p>
+  <p>ChatGPT, Claude and Gemini all run on language models, and a language model does one small job over and over: it guesses the next word. It reads everything written so far and gives each possible next word a score. The scores become chances that add up to 100%. One word might get 86%, another 10%, and the rest share what’s left. The model then picks one at random, so the 86% word usually wins, but not every time. It adds that word to the text and does the same for the next one.</p>
   <p>(Strictly, models work in <em>tokens</em>, which are whole words or pieces of words. “Autumn” might be written as “Aut” then “umn”. I’ll say “word” in this post because the difference doesn’t matter here.)</p>
   <p>I asked a small open model, Qwen3-4B, “In one word, what is the best season?” “Spring” was the favourite for its first word at <span data-k="s1"></span>%. “Summer” had <span data-k="u1"></span>%, and a few odd words shared the rest. If the model could draw from all of them, you’d see “Summer” sooner or later. Figure 1, in the next section, shows the full odds and lets you try it.</p>
 </div>

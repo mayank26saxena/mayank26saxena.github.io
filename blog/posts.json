@@ -2,7 +2,7 @@
   {
     "slug": "why-ai-answers-differ",
     "title": "Why Language Models Are Non-Deterministic",
-    "description": "Why a chatbot can give two answers to one question, in plain language: the weighted dice behind every word, why one word changes the rest, and what to do about it.",
+    "description": "Why a chatbot can answer the same question differently each time.",
     "date": "2026-12-22",
     "type": "explainer"
   },
