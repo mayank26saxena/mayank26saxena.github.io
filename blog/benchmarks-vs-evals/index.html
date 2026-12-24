@@ -35,8 +35,6 @@
   ol.steps > li::before { content: counter(s); grid-row: 1 / span 3; font: 600 20px/1.3 var(--mono); color: var(--brand); }
   ol.steps h3 { font: 650 18px/1.4 var(--sans); letter-spacing: -.01em; margin: 0 0 6px; }
   ol.steps p { grid-column: 2; font: 16px/1.6 var(--sans); margin: 0; }
-  ol.steps .eg { font-size: 14.5px; line-height: 1.55; color: var(--ink-2); background: var(--tint); border-radius: 4px; padding: 10px 14px; margin-top: 12px; }
-  ol.steps .eg b { display: block; font: 600 12px/1.6 var(--sans); color: var(--brand); }
   @media (max-width: 640px) { ol.steps > li { grid-template-columns: 30px minmax(0, 1fr); } }
   .aside { font: 15px/1.6 var(--sans); color: var(--ink-2); background: var(--card); border-left: 3px solid var(--c-soft); padding: 12px 16px; margin: 4px 0px 22px; }
   @media (max-width: 640px) {
@@ -69,13 +67,13 @@
 
 
   <p>Suppose you’re building an assistant that answers farmers’ questions in Swahili, over a phone. You need a model, so you pick one near the top of a public leaderboard. The leaderboard shows how it did on a shared set of questions, and your farmers may ask for something quite different.</p>
-  <p><b>A benchmark tells you which model is better in general. An eval tells you whether your product works for your users.</b> The two words are often used as synonyms, but you need both kinds of test. I’ll use this made-up farming assistant as the example throughout.</p>
+  <p><b>A benchmark tells you which model is better in general. An eval tells you whether your product works for your users.</b> The two words are often used as synonyms, but you need both kinds of test.</p>
 
   <h2 id="s01"><span class="no">01</span><span class="nl">What a benchmark is</span></h2>
   <p>A <b>benchmark</b> is a shared exam for AI models. It has a <b>fixed test set</b> (the same questions for every model), an <b>answer key</b> (the correct answer to each question) and <b>one metric</b>, a single way of scoring. The metric is most often accuracy, the share of questions answered correctly.</p>
   <p>Before benchmarks, there was no fair way to compare models. Each lab showed its own best demos, picked by hand to make its model look good. Two labs could each claim the better model, and nobody could check. With a shared exam everyone answers the same questions and is scored the same way, so the numbers can be put side by side.</p>
   <p>Well-known examples include MMLU, multiple-choice questions across many school and professional subjects (<a class="cite" href="#ref-hendrycks2021">Hendrycks et al. 2021</a>); GPQA Diamond, hard graduate-level science questions (<a class="cite" href="#ref-rein2023">Rein et al. 2023</a>); and SWE-bench Verified, fixing real bugs in open-source code (<a class="cite" href="#ref-jimenez2024">Jimenez et al. 2024</a>).</p>
-  <p>Benchmarks are useful for tracking progress and shortlisting models. For the farming assistant, they can narrow a long list of models down to a few worth trying. But a score also reflects decisions made by the people who wrote the exam: which questions to ask, what counts as a correct answer and how to mark it. If they had decided differently, the same model could have scored higher or lower.</p>
+  <p>Benchmarks are useful for tracking progress and shortlisting models. But a score also reflects decisions made by the people who wrote the exam: which questions to ask, what counts as a correct answer and how to mark it. If they had decided differently, the same model could have scored higher or lower.</p>
 
   <h2 id="s02"><span class="no">02</span><span class="nl">A close look at AgroBench</span></h2>
   <p>If you were choosing a model for the farming assistant, AgroBench is the kind of test you’d look at. It’s a benchmark for agriculture (<a class="cite" href="#ref-shinoda2025">Shinoda et al. 2025</a>). Its seven tasks cover identifying crop diseases, pests and weeds; advising on crop management and disease management; using farm machinery; and traditional farming practice. The questions come with images, and every question has five answer choices. The overall score is accuracy averaged across the seven tasks.</p>
@@ -99,18 +97,18 @@
 <div class="col">
   <p>So the best models score roughly twice as well as agriculture students. That’s a real result, and it means these models have absorbed a lot of agricultural knowledge in the form this exam tests.</p>
   <p>The exam has limits, though. Some of the images are lab photos, used where licensed photos from real fields were scarce. A leaf on a clean bench looks nothing like a leaf in a farmer’s phone photo, half in shadow, next to three other plants. The questions were written by an author with a PhD in agriculture and reviewed by others with agriculture degrees. That’s a normal way to build a dataset, but it does mean a small team decided what counts as a correct answer for everyone who uses the benchmark.</p>
-  <p>The format is artificial too. A farmer using your assistant won’t send five options, one of which is right. They’ll send a blurry photo and a question in Swahili, in their own words.</p>
+  <p>The format is artificial too. A real farmer won’t send five options, one of which is right. They’ll send a blurry photo and a question in their own words.</p>
   <p>None of this makes AgroBench a bad benchmark. <b>A score is only as good as the questions and the answer key</b>, and these were chosen by someone else for a general purpose, without your users in mind.</p>
 
   <h2 id="s03"><span class="no">03</span><span class="nl">What an eval is</span></h2>
   <p>An <b>eval</b> (short for evaluation) is a test for your own product. It covers the whole system you’ve built, on the work your users bring to it. It has four parts:</p>
   <ol class="steps">
-    <li><h3>A set of questions</h3><p>Inputs that look like what your users send.</p><p class="eg"><b>For the farming assistant</b>Short, informal questions in Swahili, sometimes with a photo, sometimes about a crop variety or pest that matters in only one region.</p></li>
-    <li><h3>The AI’s answers</h3><p>Produced by your full product, not the bare model. That includes your instructions to the model (the <em>prompt</em>), any documents it looks things up in, and any filters around it.</p><p class="eg"><b>For the farming assistant</b>Replies from the whole assistant, including the way it searches your agronomy documents.</p></li>
-    <li><h3>A grader</h3><p>A person, a rule or another AI model that decides whether each answer is acceptable. When the grader is another model, it is called an <em>AI judge</em>.</p><p class="eg"><b>For the farming assistant</b>An agronomist who speaks Swahili, or an AI judge whose verdicts that agronomist has checked.</p></li>
-    <li><h3>A score</h3><p>The results added up into numbers you can track over time.</p><p class="eg"><b>For the farming assistant</b>How often the advice is correct and usable, and how often it’s unsafe, such as a wrong pesticide dose.</p></li>
+    <li><h3>A set of questions</h3><p>Inputs that look like what your users send.</p></li>
+    <li><h3>The AI’s answers</h3><p>Produced by your full product, not the bare model. That includes your instructions to the model (the <em>prompt</em>), any documents it looks things up in, and any filters around it.</p></li>
+    <li><h3>A grader</h3><p>A person, a rule or another AI model that decides whether each answer is acceptable. When the grader is another model, it is called an <em>AI judge</em>.</p></li>
+    <li><h3>A score</h3><p>The results added up into numbers you can track over time.</p></li>
   </ol>
-  <p>No public benchmark could stand in for this, because none was written for your farmers, their crops and their language together.</p>
+  <p>For the farming assistant, the questions would be short, informal messages in Swahili, sometimes with a photo. The grader could be an agronomist who speaks Swahili, and the score would track how often the advice is correct and how often it’s unsafe, such as a wrong pesticide dose. No public benchmark covers that combination of users, crops and language.</p>
 </div>
 <div class="col">
   <h2 id="s04"><span class="no">04</span><span class="nl">Side by side</span></h2>
@@ -121,21 +119,20 @@
       <tr><td>Who it is for</td><td>Everyone</td><td>Your users</td></tr>
       <tr><td>Who writes it</td><td>Researchers</td><td>You, with local experts</td></tr>
       <tr><td>The question it answers</td><td>Which model is better?</td><td>Does it work for my users?</td></tr>
-      <tr><td>For the farming assistant</td><td>Which model knows the most about agriculture?</td><td>Do farmers get correct, safe advice in Swahili?</td></tr>
     </tbody>
   </table></div>
   <p>The two also have different jobs. Researchers write a benchmark to compare models fairly. You write an eval, with people who know your users, to decide whether you can ship.</p>
-  <p>A model can do well on one test and poorly on another that looks similar. In my own research, two open chat models refused far fewer harmful requests in Hindi than when the same requests were in English (<a class="cite" href="#ref-saxena2026">Saxena 2026</a>). A test written only in English would have missed that. The farming assistant could have the same kind of gap in Swahili, so its eval has to be in Swahili too.</p>
+  <p>A model can do well on one test and poorly on another that looks similar. In my own research, two open chat models refused far fewer harmful requests in Hindi than when the same requests were in English (<a class="cite" href="#ref-saxena2026">Saxena 2026</a>). A test written only in English would have missed that.</p>
 
   <h2 id="s05"><span class="no">05</span><span class="nl">How to build your own eval</span></h2>
   <p>You don’t need a research lab for this. You need a clear idea of your users, and access to people who know the domain and the language.</p>
   <ol class="steps">
-    <li><h3>Pick the tasks</h3><p>List what your product has to do, in plain terms. Give each task its own section and its own score, even if no benchmark covers it.</p><p class="eg"><b>For the farming assistant</b>“Answer crop disease questions” and “decline requests for dangerous advice” are two of its tasks, scored separately.</p></li>
-    <li><h3>Write the inputs</h3><p>Collect questions that look like what your users send, including their phrasing, typos and photos. Real messages, with personal details removed, are the best source. If you write your own, have native speakers and domain experts write or review them.</p><p class="eg"><b>For the farming assistant</b>Use real farmers’ messages, such as a two-line question in Swahili with a blurry photo of a leaf.</p></li>
-    <li><h3>Write the expected outputs</h3><p>Describe a good answer to each input. It can be an exact answer, or a list of what the reply must and must not contain. Have your experts agree on it before anyone sees a model’s replies.</p><p class="eg"><b>For the farming assistant</b>The reply must name the likely disease and must not give a wrong pesticide dose.</p></li>
-    <li><h3>Check the quality</h3><p>Ask a second person to review a sample. Remove questions that are ambiguous or that your experts disagree on. A small, clean set is more useful than a large, noisy one.</p><p class="eg"><b>For the farming assistant</b>Drop a photo if two agronomists see two different diseases in it.</p></li>
-    <li><h3>Keep it private and versioned</h3><p>Keep the questions off the internet, so they don’t end up in a model’s training data. Number each version of the eval and record which version produced each score.</p><p class="eg"><b>For the farming assistant</b>If you add 20 questions about a new pest, call it version 2 and don’t compare its scores with version 1.</p></li>
-    <li><h3>Pick metrics and run it</h3><p>Choose a few numbers that match your tasks. Run the eval every time you change the model, the prompt or the documents.</p><p class="eg"><b>For the farming assistant</b>Track how often the advice is correct, how often it refuses dangerous requests (higher is better) and how often it refuses ordinary farming questions (lower is better). An assistant that refuses everything would look perfect on dangerous requests alone.</p></li>
+    <li><h3>Pick the tasks</h3><p>List what your product has to do, in plain terms. Give each task its own section and its own score, even if no benchmark covers it.</p></li>
+    <li><h3>Write the inputs</h3><p>Collect questions that look like what your users send, including their phrasing, typos and photos. Real messages, with personal details removed, are the best source. If you write your own, have native speakers and domain experts write or review them.</p></li>
+    <li><h3>Write the expected outputs</h3><p>Describe a good answer to each input. It can be an exact answer, or a list of what the reply must and must not contain. Have your experts agree on it before anyone sees a model’s replies.</p></li>
+    <li><h3>Check the quality</h3><p>Ask a second person to review a sample. Remove questions that are ambiguous or that your experts disagree on. A small, clean set is more useful than a large, noisy one.</p></li>
+    <li><h3>Keep it private and versioned</h3><p>Keep the questions off the internet, so they don’t end up in a model’s training data. Number each version of the eval and record which version produced each score.</p></li>
+    <li><h3>Pick metrics and run it</h3><p>Choose a few numbers that match your tasks. Run the eval every time you change the model, the prompt or the documents. For safety, track refusals of harmful requests (higher is better) and of harmless ones (lower is better), because a model that refuses everything would look perfect on the first number alone.</p></li>
   </ol>
 
   <h2 id="s06"><span class="no">06</span><span class="nl">Which one to use</span></h2>
