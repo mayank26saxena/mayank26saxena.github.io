@@ -174,7 +174,7 @@ reset();
 <!-- /visual -->
 <div class="col">
   <div class="tbl-wrap"><table class="plain" id="tbl4"></table></div>
-  <p>Researchers at Thinking Machines measured the same thing on a large model running on a standard serving system. They sent “Tell me about Richard Feynman” 1,000 times with the randomness off and got 80 different replies. All of them began “Feynman was born on May 11, 1918, in”, and then 992 continued “Queens, New York” while 8 said “New York City” (<a class="cite" href="#ref-he2025">He 2025</a>). They also fixed it. With code that does the sums in the same order whatever the batch size, all 1,000 replies were identical, though it ran somewhat slower.</p>
+  <p>Researchers at Thinking Machines measured the same thing on a large model running on a standard serving system. They sent “Tell me about Richard Feynman” 1,000 times with the randomness off and got 80 different replies. All of them began “Feynman was born on May 11, 1918, in”, and then 992 continued “Queens, New York” while 8 said “New York City” (<a class="cite" href="#ref-he2025">He 2025</a>). They also fixed it. With code that does the sums in the same order whatever the batch size, all 1,000 replies were identical, though it ran somewhat slower. In December 2026 the lab said it had built on this work to make a model’s numbers match exactly between training and use on its own platform, with little slowdown for most models (<a class="cite" href="#ref-tml2026">Thinking Machines 2026</a>).</p>
 
   <h2 id="s05"><span class="no">05</span><span class="nl">Why the randomness is there</span></h2>
   <p>The randomness is there on purpose. Always taking the most likely word sounds like the safe option, but it tends to produce flat, repetitive text that gets stuck in loops (<a class="cite" href="#ref-holtzman2020">Holtzman et al. 2020</a>). A little chance makes the writing more natural, and it helps when you want variety, say for brainstorming or names. So chat apps leave it on.</p>
@@ -197,6 +197,7 @@ reset();
   <ol class="refs">
     <li id="ref-he2025">He, H. and Thinking Machines Lab (2025). Defeating Nondeterminism in LLM Inference. Thinking Machines Lab: Connectionism. <a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener noreferrer">thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference</a></li>
     <li id="ref-holtzman2020">Holtzman, Buys, Du, Forbes, Choi (2020). The Curious Case of Neural Text Degeneration. ICLR 2020. <a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener noreferrer">arXiv:1904.09751</a></li>
+    <li id="ref-tml2026">Thinking Machines Lab (2026). Zero Train-Inference Mismatch on Tinker. <a href="https://thinkingmachines.ai/news/zero-train-inference-mismatch/" target="_blank" rel="noopener noreferrer">thinkingmachines.ai/news/zero-train-inference-mismatch</a></li>
     <li id="ref-wang2023">Wang, Wei, Schuurmans, Le, Chi, Narang, Chowdhery, Zhou (2023). Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023. <a href="https://arxiv.org/abs/2203.11171" target="_blank" rel="noopener noreferrer">arXiv:2203.11171</a></li>
   </ol>
 </div>
