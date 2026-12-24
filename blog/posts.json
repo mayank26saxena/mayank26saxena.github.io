@@ -40,7 +40,7 @@
     "description": "A small transformer blocks vertical threats in Connect Four with one attention head, a few directions and seven column alarms. The same parts appear in three training runs, and an AI agent describing neurons blind picked out 14 of the 20 key neurons, and 2 of 20 decoys. With a live demo and a neuron atlas.",
     "date": "2026-11-24",
     "result": {
-      "title": "Neurons the agent flagged as block detectors",
+      "title": "Neurons an AI agent flagged as block detectors",
       "sub": "Each described blind, 20 neurons per group",
       "bars": [
         {

@@ -181,7 +181,7 @@
     <div>
       <p class="date">24 November 2026</p>
       <h3><a href="/blog/connect-four-blocking-neurons/">How a Small Transformer Blocks a Vertical Threat in Connect Four</a></h3>
-      <p class="desc">A small transformer learns to block threats in Connect Four. We traced how, from one attention head to seven column alarms, then asked an AI agent to describe its neurons blind. It picked out 14 of the 20 key neurons as block detectors, and 2 of 20 decoys. With a live demo and a neuron atlas.</p>
+      <p class="desc">We traced how a small transformer spots three stones stacked in a column and blocks the fourth.</p>
       <a class="read" href="/blog/connect-four-blocking-neurons/">Read the post</a>
     </div>
   </article>
@@ -276,7 +276,7 @@
       if (!posts.length) return;
       var f = posts[0], url = '/blog/' + encodeURIComponent(f.slug) + '/', res = f.result;
       var html = '<div><p class="date">' + full(f.date) + '</p><h3><a href="' + url + '">' + esc(f.title) + '</a></h3>' +
-        '<p class="desc">' + esc(f.description) + '</p><a class="read" href="' + url + '">Read the post</a></div>';
+        '<p class="desc">' + esc(f.summary || f.description) + '</p><a class="read" href="' + url + '">Read the post</a></div>';
       if (res && res.bars) {
         var label = res.title + '. ' + res.bars.map(function (b) { return b.label + ': ' + b.value + ' of ' + b.max; }).join('. ') + '.';
         html += '<div class="result bars" role="img" aria-label="' + esc(label) + '"><p class="result-title">' + esc(res.title) + '</p>' +
@@ -291,7 +291,7 @@
       if (!posts.length) return;
       list.innerHTML = posts.map(function (p) {
         return '<li><span class="when">' + fmt(p.date) + '</span><div><p class="t"><a href="/blog/' + encodeURIComponent(p.slug) + '/">' +
-          esc(p.title) + '</a></p><p class="by">' + esc(p.description) + '</p></div></li>';
+          esc(p.title) + '</a></p><p class="by">' + esc(p.summary || p.description) + '</p></div></li>';
       }).join('');
       list.hidden = false;
     }).catch(function () {});
