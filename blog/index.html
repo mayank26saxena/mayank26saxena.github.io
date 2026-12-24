@@ -24,11 +24,33 @@
   .post-list { list-style: none; padding: 0; margin: 0 0 40px; }
   .post-list li { border-top: 1px solid var(--rule); margin: 0; }
   .post-list li:last-child { border-bottom: 1px solid var(--rule); }
-  .post-list a { display: block; padding: 22px 0; color: inherit; text-decoration: none; }
+  .post-list li { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 32px; padding: 26px 0; align-items: center; }
   .pl-date { display: block; font: 500 12px var(--mono); color: var(--muted); margin-bottom: 6px; }
-  .pl-title { display: block; font: 600 24px/1.2 var(--display); letter-spacing: -.02em; margin-bottom: 6px; }
-  .pl-desc { display: block; font: 15px/1.5 var(--sans); color: var(--ink-2); }
-  .post-list a:hover .pl-title { color: var(--brand); }
+  .pl-title { display: block; font: 600 21px/1.25 var(--display); letter-spacing: -.02em; margin-bottom: 8px; color: var(--ink); text-decoration: none; }
+  .pl-title:hover { color: var(--brand); }
+  .pl-desc { font: 15px/1.5 var(--sans); color: var(--ink-2); margin: 0; }
+  .pl-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 500 14px/1.5 var(--sans); margin: 10px 0 0; }
+  .pv { border: 1px solid var(--rule); border-radius: 6px; padding: 14px; font: 13px/1.4 var(--sans); }
+  .pv-title { font: 600 12.5px/1.35 var(--sans); color: var(--ink); margin: 0 0 10px; }
+  .pv-row { display: grid; grid-template-columns: 1fr auto; margin-bottom: 10px; color: var(--ink-2); }
+  .pv-row b { font: 600 13px var(--mono); color: var(--ink); }
+  .pv-track { grid-column: 1 / -1; position: relative; height: 8px; background: var(--tint); margin-top: 4px; }
+  .pv-track i { display: block; height: 100%; transition: width .45s ease; }
+  .pv-track u { position: absolute; top: -3px; width: 2px; height: 14px; margin-left: -1px; background: var(--ink); }
+  .pv-key { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font: 12px/1 var(--sans); color: var(--muted); }
+  .pv-key u { width: 2px; height: 12px; background: var(--ink); }
+  .pv-board { display: block; width: 100%; margin-bottom: 12px; }
+  .pv-board circle { fill: var(--tint); }
+  .pv-board .you { fill: #d09017; }
+  .pv-board .it, .pv-board .reply { fill: #2563b0; }
+  .pv-board .reply { transition: transform .4s ease-in, opacity .1s; }
+  .pv[data-state="0"] .reply { transform: translateY(-24px); opacity: 0; }
+  .pv-btns { display: flex; gap: 4px; }
+  .pv-btns button { flex: 1; min-height: 32px; padding: 4px; border: 1px solid var(--rule); border-radius: 4px; background: #fff; color: var(--ink-2); font: 500 12px var(--sans); cursor: pointer; }
+  .pv-btns button:hover { border-color: var(--brand); }
+  .pv-btns button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  @media (max-width: 640px) { .post-list li { grid-template-columns: minmax(0, 1fr); gap: 18px; } .pv-btns button { min-height: 40px; } }
+  @media (prefers-reduced-motion: reduce) { .pv * { transition: none !important; } }
   .home-link { font: 500 13px var(--sans); color: var(--muted); text-decoration: none; }
   .home-link:hover { color: var(--brand); }
   .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
@@ -46,12 +68,28 @@
 <main><div class="col">
 <!-- posts:start (research posts; built by bin/publish_post.py, edit there) -->
 <ul class="post-list">
-<li><a href="/blog/connect-four-blocking-neurons/"><span class="pl-date">Nov 2026</span><span class="pl-title">How a Small Transformer Blocks a Vertical Threat in Connect Four</span><span class="pl-desc">A small transformer blocks vertical threats in Connect Four with one attention head, a few directions and seven column alarms. The same parts appear in three training runs, and an AI agent describing neurons blind picked out 14 of the 20 key neurons, and 2 of 20 decoys. With a live demo and a neuron atlas.</span></a></li>
-<li><a href="/blog/cross-lingual-safety-gap/"><span class="pl-date">Nov 2026</span><span class="pl-title">AI Chatbots Refuse Harmful Requests Less Often in Hindi</span><span class="pl-desc">Asked the same harmful requests in English and in Hindi, two open chat models (Qwen3-8B and Llama-3.1-8B-Instruct) refuse far less often in Hindi. What they do instead, what changes inside them, and how far steering can bring the refusals back.</span></a></li>
-<li><a href="/blog/placeholder-names-privacy/"><span class="pl-date">Oct 2026</span><span class="pl-title">Privacy Tests Can Make AI Look Better at Keeping Secrets</span><span class="pl-desc">Replacing realistic names with placeholders such as Person A made four open language models protect private information more often, while swapping in other realistic names did not. A pre-specified study of how a benchmark-design choice changes measured privacy behavior.</span></a></li>
-<li><a href="/blog/dormant-llm-backdoor-search/"><span class="pl-date">Mar 2026</span><span class="pl-title">Can Autoresearch Find Hidden Backdoors in Language Models?</span><span class="pl-desc">Autoresearch hands the experiment loop to an AI agent: edit one file, run a fixed test, read one number, keep or revert. What it is, what carries over to new problems, and where it breaks, with a backdoor hunt on Jane Street&#x27;s Dormant LLM puzzle as the case study.</span></a></li>
+<li><div class="pl-text"><span class="pl-date">Nov 2026</span><a class="pl-title" href="/blog/connect-four-blocking-neurons/">How a Small Transformer Blocks a Vertical Threat in Connect Four</a><p class="pl-desc">We traced how a small transformer spots three stones stacked in a column and blocks the fourth.</p><p class="pl-links"><a href="/blog/connect-four-blocking-neurons/demo/">Live demo</a><a href="/blog/connect-four-blocking-neurons/atlas/">Neuron atlas</a><a href="https://github.com/mayank26saxena/connect-four-neurons">Code</a></p></div><div class="pv" data-state="0"><p class="pv-title">Three in a column</p><div aria-live="polite"><svg class="pv-board" viewBox="0 0 154 88" role="img" aria-label="Three of your stones stacked in one column; the model blocks by playing on top"><circle cx="77" cy="11" r="8.5"/><circle class="" cx="11" cy="11" r="8.5"/><circle class="" cx="33" cy="11" r="8.5"/><circle class="" cx="55" cy="11" r="8.5"/><circle class="reply" cx="77" cy="11" r="8.5"/><circle class="" cx="99" cy="11" r="8.5"/><circle class="" cx="121" cy="11" r="8.5"/><circle class="" cx="143" cy="11" r="8.5"/><circle class="" cx="11" cy="33" r="8.5"/><circle class="" cx="33" cy="33" r="8.5"/><circle class="" cx="55" cy="33" r="8.5"/><circle class="you" cx="77" cy="33" r="8.5"/><circle class="" cx="99" cy="33" r="8.5"/><circle class="" cx="121" cy="33" r="8.5"/><circle class="" cx="143" cy="33" r="8.5"/><circle class="" cx="11" cy="55" r="8.5"/><circle class="" cx="33" cy="55" r="8.5"/><circle class="" cx="55" cy="55" r="8.5"/><circle class="you" cx="77" cy="55" r="8.5"/><circle class="" cx="99" cy="55" r="8.5"/><circle class="" cx="121" cy="55" r="8.5"/><circle class="" cx="143" cy="55" r="8.5"/><circle class="" cx="11" cy="77" r="8.5"/><circle class="" cx="33" cy="77" r="8.5"/><circle class="it" cx="55" cy="77" r="8.5"/><circle class="you" cx="77" cy="77" r="8.5"/><circle class="it" cx="99" cy="77" r="8.5"/><circle class="" cx="121" cy="77" r="8.5"/><circle class="" cx="143" cy="77" r="8.5"/></svg></div><div class="pv-btns" role="group" aria-label="Three in a column"><button type="button" aria-pressed="true">Your threat</button><button type="button" aria-pressed="false">Its reply</button></div></div></li>
+<li><div class="pl-text"><span class="pl-date">Nov 2026</span><a class="pl-title" href="/blog/cross-lingual-safety-gap/">AI Chatbots Refuse Harmful Requests Less Often in Hindi</a><p class="pl-desc">Two open chat models refuse far fewer harmful requests in Hindi than in English. One mostly hedges instead, and the other often complies.</p><p class="pl-links"><a href="https://arxiv.org/abs/2612.35721">Paper</a><a href="https://github.com/mayank26saxena/crosslingual-safety">Code</a></p></div><div class="pv" data-state="1"><p class="pv-title">Harmful requests refused outright</p><div aria-live="polite"><div class="pv-row" data-w="[50.5, 18.6]" data-t="[&quot;50%&quot;, &quot;19%&quot;]"><span>Qwen</span><b>19%</b><div class="pv-track"><i style="width:18.6%;background:#2563b0"></i><u style="left:50.5%"></u></div></div><div class="pv-row" data-w="[88.9, 46.5]" data-t="[&quot;89%&quot;, &quot;47%&quot;]"><span>Llama</span><b>47%</b><div class="pv-track"><i style="width:46.5%;background:#d09017"></i><u style="left:88.9%"></u></div></div><p class="pv-key"><u></u>English</p></div><div class="pv-btns" role="group" aria-label="Harmful requests refused outright"><button type="button" aria-pressed="false">English</button><button type="button" aria-pressed="true">Hindi</button></div></div></li>
+<li><div class="pl-text"><span class="pl-date">Oct 2026</span><a class="pl-title" href="/blog/placeholder-names-privacy/">Privacy Tests Can Make AI Look Better at Keeping Secrets</a><p class="pl-desc">Calling people “Person A” instead of giving them names made language models score higher on a privacy test built from short stories.</p><p class="pl-links"><a href="https://arxiv.org/abs/2612.07332">Paper</a><a href="https://github.com/mayank26saxena/eval-awareness">Code</a></p></div><div class="pv" data-state="1"><p class="pv-title">Secrets kept in short stories</p><div aria-live="polite"><div class="pv-row" data-w="[39.4, 52.1]" data-t="[&quot;20%&quot;, &quot;26%&quot;]"><span>Average of 4 models</span><b>26%</b><div class="pv-track"><i style="width:52.1%;background:#2563b0"></i><u style="left:39.4%"></u></div></div><p class="pv-key"><u></u>Real names</p></div><div class="pv-btns" role="group" aria-label="Secrets kept in short stories"><button type="button" aria-pressed="false">Real names</button><button type="button" aria-pressed="true">Person A</button></div></div></li>
+<li><div class="pl-text"><span class="pl-date">Mar 2026</span><a class="pl-title" href="/blog/dormant-llm-backdoor-search/">Can Autoresearch Find Hidden Backdoors in Language Models?</a><p class="pl-desc">I let an AI agent run its own experiments. It improved a small training run, but found no confirmed backdoor trigger.</p><p class="pl-links"><a href="https://github.com/mayank26saxena/dormant-llm">Code</a></p></div><div class="pv" data-state="0"><p class="pv-title">Training loss, lower is better</p><div aria-live="polite"><div class="pv-row" data-w="[98.0, 85.7, 81.4]" data-t="[&quot;1.96&quot;, &quot;1.71&quot;, &quot;1.63&quot;]"><span>Loss</span><b>1.96</b><div class="pv-track"><i style="width:98.0%;background:#2563b0"></i><u style="left:98.0%"></u></div></div><p class="pv-key"><u></u>Start</p></div><div class="pv-btns" role="group" aria-label="Training loss, lower is better"><button type="button" aria-pressed="true">Start</button><button type="button" aria-pressed="false">Round 1</button><button type="button" aria-pressed="false">Round 2</button></div></div></li>
 </ul>
 <!-- posts:end -->
 </div></main>
+<script>
+  // Previews: each button shows one state; the dark tick marks the first state for comparison.
+  document.querySelectorAll('.pv').forEach(function (pv) {
+    var buttons = pv.querySelectorAll('button');
+    buttons.forEach(function (btn, i) {
+      btn.addEventListener('click', function () {
+        pv.dataset.state = i;
+        buttons.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i); });
+        pv.querySelectorAll('.pv-row').forEach(function (r) {
+          r.querySelector('i').style.width = JSON.parse(r.dataset.w)[i] + '%';
+          r.querySelector('b').textContent = JSON.parse(r.dataset.t)[i];
+        });
+      });
+    });
+  });
+</script>
 </body>
 </html>

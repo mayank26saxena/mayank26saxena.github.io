@@ -146,8 +146,33 @@ COMPACT = {"explainer"}  # list pages that show only titles, with no date or des
 def list_items(posts, compact=False):
     if compact:
         return [f'<li><a href="/blog/{p["slug"]}/">{html.escape(p["title"])}</a></li>' for p in posts]
-    return [f'<li><a href="/blog/{p["slug"]}/"><span class="pl-date">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span><span class="pl-title">{html.escape(p["title"])}</span>'
-            f'<span class="pl-desc">{html.escape(p["description"])}</span></a></li>' for p in posts]
+    return [research_item(p) for p in posts]
+
+
+def research_item(p):
+    """One row of /blog/. "summary", "links" and "preview" come from bin/build_research_previews.py; a post without them shows its description."""
+    e = html.escape
+    links = "".join(f'<a href="{e(u)}">{e(n)}</a>' for n, u in p.get("links", []))
+    text_part = (f'<div class="pl-text"><span class="pl-date">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span>'
+                 f'<a class="pl-title" href="/blog/{p["slug"]}/">{e(p["title"])}</a>'
+                 f'<p class="pl-desc">{e(p.get("summary") or p["description"])}</p>' + (f'<p class="pl-links">{links}</p>' if links else "") + "</div>")
+    return f'<li>{text_part}{preview_html(p["preview"]) if p.get("preview") else ""}</li>'
+
+
+def preview_html(v):
+    e, s = html.escape, v["start"]
+    if v.get("board"):  # schematic: three stacked stones in column 4 of a 7 x 4 corner of the board; the reply lands on top
+        stones = {(3, 3): "you", (3, 2): "you", (3, 1): "you", (3, 0): "reply", (2, 3): "it", (4, 3): "it"}
+        body = ('<svg class="pv-board" viewBox="0 0 154 88" role="img" aria-label="Three of your stones stacked in one column; the model blocks by playing on top"><circle cx="77" cy="11" r="8.5"/>'
+                + "".join(f'<circle class="{stones.get((c, r), "")}" cx="{11 + 22 * c}" cy="{11 + 22 * r}" r="8.5"/>' for r in range(4) for c in range(7)) + "</svg>")
+    else:
+        body = "".join(
+            f'<div class="pv-row" data-w="{e(json.dumps([round(100 * x / v["max"], 1) for x in b["values"]]))}" data-t="{e(json.dumps(b["text"]))}">'
+            f'<span>{e(b["label"])}</span><b>{e(b["text"][s])}</b><div class="pv-track"><i style="width:{100 * b["values"][s] / v["max"]:.1f}%;background:{b["color"]}"></i>'
+            f'<u style="left:{100 * b["values"][0] / v["max"]:.1f}%"></u></div></div>' for b in v["bars"])
+        body += f'<p class="pv-key"><u></u>{e(v["states"][0])}</p>'
+    buttons = "".join(f'<button type="button" aria-pressed="{str(i == s).lower()}">{e(n)}</button>' for i, n in enumerate(v["states"]))
+    return f'<div class="pv" data-state="{s}"><p class="pv-title">{e(v["title"])}</p><div aria-live="polite">{body}</div><div class="pv-btns" role="group" aria-label="{e(v["title"])}">{buttons}</div></div>'
 
 
 def fill_list(path, body):

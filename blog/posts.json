@@ -57,27 +57,164 @@
         }
       ]
     },
-    "type": "research"
+    "type": "research",
+    "summary": "We traced how a small transformer spots three stones stacked in a column and blocks the fourth.",
+    "links": [
+      [
+        "Live demo",
+        "/blog/connect-four-blocking-neurons/demo/"
+      ],
+      [
+        "Neuron atlas",
+        "/blog/connect-four-blocking-neurons/atlas/"
+      ],
+      [
+        "Code",
+        "https://github.com/mayank26saxena/connect-four-neurons"
+      ]
+    ],
+    "preview": {
+      "title": "Three in a column",
+      "states": [
+        "Your threat",
+        "Its reply"
+      ],
+      "start": 0,
+      "board": true
+    }
   },
   {
     "slug": "cross-lingual-safety-gap",
     "title": "AI Chatbots Refuse Harmful Requests Less Often in Hindi",
     "description": "Asked the same harmful requests in English and in Hindi, two open chat models (Qwen3-8B and Llama-3.1-8B-Instruct) refuse far less often in Hindi. What they do instead, what changes inside them, and how far steering can bring the refusals back.",
     "date": "2026-11-01",
-    "type": "research"
+    "type": "research",
+    "summary": "Two open chat models refuse far fewer harmful requests in Hindi than in English. One mostly hedges instead, and the other often complies.",
+    "links": [
+      [
+        "Paper",
+        "https://arxiv.org/abs/2612.35721"
+      ],
+      [
+        "Code",
+        "https://github.com/mayank26saxena/crosslingual-safety"
+      ]
+    ],
+    "preview": {
+      "title": "Harmful requests refused outright",
+      "states": [
+        "English",
+        "Hindi"
+      ],
+      "start": 1,
+      "max": 100,
+      "bars": [
+        {
+          "label": "Qwen",
+          "values": [
+            50.495,
+            18.564
+          ],
+          "text": [
+            "50%",
+            "19%"
+          ],
+          "color": "#2563b0"
+        },
+        {
+          "label": "Llama",
+          "values": [
+            88.861,
+            46.535
+          ],
+          "text": [
+            "89%",
+            "47%"
+          ],
+          "color": "#d09017"
+        }
+      ]
+    }
   },
   {
     "slug": "placeholder-names-privacy",
     "title": "Privacy Tests Can Make AI Look Better at Keeping Secrets",
     "description": "Replacing realistic names with placeholders such as Person A made four open language models protect private information more often, while swapping in other realistic names did not. A pre-specified study of how a benchmark-design choice changes measured privacy behavior.",
     "date": "2026-10-01",
-    "type": "research"
+    "type": "research",
+    "summary": "Calling people “Person A” instead of giving them names made language models score higher on a privacy test built from short stories.",
+    "links": [
+      [
+        "Paper",
+        "https://arxiv.org/abs/2612.07332"
+      ],
+      [
+        "Code",
+        "https://github.com/mayank26saxena/eval-awareness"
+      ]
+    ],
+    "preview": {
+      "title": "Secrets kept in short stories",
+      "states": [
+        "Real names",
+        "Person A"
+      ],
+      "start": 1,
+      "max": 50,
+      "bars": [
+        {
+          "label": "Average of 4 models",
+          "values": [
+            19.707,
+            26.026
+          ],
+          "text": [
+            "20%",
+            "26%"
+          ],
+          "color": "#2563b0"
+        }
+      ]
+    }
   },
   {
     "slug": "dormant-llm-backdoor-search",
     "title": "Can Autoresearch Find Hidden Backdoors in Language Models?",
     "description": "Autoresearch hands the experiment loop to an AI agent: edit one file, run a fixed test, read one number, keep or revert. What it is, what carries over to new problems, and where it breaks, with a backdoor hunt on Jane Street's Dormant LLM puzzle as the case study.",
     "date": "2026-03-01",
-    "type": "research"
+    "type": "research",
+    "summary": "I let an AI agent run its own experiments. It improved a small training run, but found no confirmed backdoor trigger.",
+    "links": [
+      [
+        "Code",
+        "https://github.com/mayank26saxena/dormant-llm"
+      ]
+    ],
+    "preview": {
+      "title": "Training loss, lower is better",
+      "states": [
+        "Start",
+        "Round 1",
+        "Round 2"
+      ],
+      "start": 0,
+      "max": 2,
+      "bars": [
+        {
+          "label": "Loss",
+          "values": [
+            1.96,
+            1.714,
+            1.628
+          ],
+          "text": [
+            "1.96",
+            "1.71",
+            "1.63"
+          ],
+          "color": "#2563b0"
+        }
+      ]
+    }
   }
 ]
