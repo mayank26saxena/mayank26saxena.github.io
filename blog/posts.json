@@ -16,7 +16,7 @@
   {
     "slug": "benchmarks-vs-evals",
     "title": "The Difference Between Benchmarks and Evals",
-    "description": "A benchmark tells you which AI model is better in general; an eval tells you whether your product works for your users. What each one is, a Hindi safety result that shows the gap, and six steps to build your own eval.",
+    "description": "What benchmarks and evals each measure, when to use which, and six steps to build an eval for your own product.",
     "date": "2026-12-05",
     "type": "explainer"
   },
