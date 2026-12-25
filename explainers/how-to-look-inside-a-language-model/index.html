@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Basic Tools of Interpretability</title>
+<meta name="author" content="Mayank Saxena">
+<meta name="description" content="A visual guide to the basic tools of interpretability: the residual stream, attention, neurons and features, superposition, and the experiments that test a story about what a model is doing. With real numbers from GPT-2 Small.">
+<link rel="canonical" href="https://mayank26saxena.github.io/explainers/how-to-look-inside-a-language-model/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Basic Tools of Interpretability">
+<meta property="og:description" content="A visual guide to the basic tools of interpretability: the residual stream, attention, neurons and features, superposition, and the experiments that test a story about what a model is doing. With real numbers from GPT-2 Small.">
+<meta property="og:url" content="https://mayank26saxena.github.io/explainers/how-to-look-inside-a-language-model/">
+<meta property="og:image" content="https://mayank26saxena.github.io/explainers/how-to-look-inside-a-language-model/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Mayank Saxena">
+<meta property="article:published_time" content="2026-12-05">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Basic Tools of Interpretability">
+<meta name="twitter:description" content="A visual guide to the basic tools of interpretability: the residual stream, attention, neurons and features, superposition, and the experiments that test a story about what a model is doing. With real numbers from GPT-2 Small.">
+<meta name="twitter:image" content="https://mayank26saxena.github.io/explainers/how-to-look-inside-a-language-model/share.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/assets/tokens.css?v=0f4674ea">
+<style>
+  ol.ladder { list-style: none; counter-reset: l 0; padding: 0px; margin: 4px 0px 24px; }
+  ol.ladder li { counter-increment: l 1; position: relative; padding: 9px 12px 9px 48px; margin: 0px 0px 6px; background: var(--card); border-top-color: ; border-top-style: ; border-top-width: ; border-right-color: ; border-right-style: ; border-right-width: ; border-bottom-color: ; border-bottom-style: ; border-bottom-width: ; border-left-color: ; border-left-style: ; border-image-source: ; border-image-slice: ; border-image-width: ; border-image-outset: ; border-image-repeat: ; border-left-width: 4px; border-radius: 3px; font: 15px/1.5 var(--sans); }
+  ol.ladder li::before { content: counter(l); position: absolute; left: 14px; top: 9px; font: 600 15px var(--display); color: var(--muted); }
+  ol.ladder li:nth-child(1) { border-left-color: rgb(217, 220, 220); }
+  ol.ladder li:nth-child(2) { border-left-color: rgb(185, 203, 229); }
+  ol.ladder li:nth-child(3) { border-left-color: rgb(142, 170, 213); }
+  ol.ladder li:nth-child(4) { border-left-color: rgb(92, 134, 194); }
+  ol.ladder li:nth-child(5) { border-left-color: var(--c-explicit); }
+  ol.refs a { white-space: normal; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) {
+  * { animation: auto ease 0s 1 normal none running none !important; transition: none !important; }
+  }
+main > .col:first-child > h2:first-child { margin-top: 36px; }
+</style>
+<style>
+  .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .crumbs a:hover { color: var(--brand); text-decoration: underline; }
+  header.top { padding-top: 44px; }
+</style>
+</head>
+<body>
+<div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/explainers/">Explainers</a></div>
+<header class="top"><div class="col">
+  <p class="kicker">How models work · explainer</p>
+  <h1>The Basic Tools of <span class="hi">Interpretability</span></h1>
+  <p class="standfirst">A language model is billions of numbers that nobody wrote by hand. Interpretability is the work of figuring out what those numbers do. This visual guide covers the basic tools, from where information is kept inside the model to the experiments that check whether an explanation is right.</p>
+  <div class="meta"><span><b>Mayank Saxena</b></span><span>Explainer, with a small GPT-2 experiment</span></div>
+</div></header>
+
+<main>
+<div class="col">
+
+  <h2 id="s01"><span class="no">01</span><span class="nl">What interpretability is trying to do</span></h2>
+  <p>Nobody writes a language model’s logic. You set up a structure, show it trillions of words, and let an optimiser adjust billions of numbers (the <em>weights</em>) until it predicts the next word well. The result works, but it’s like a compiled program, a long list of numbers with no comments and no variable names.</p>
+  <p>Interpretability tries to recover something like the source code. This post covers mechanistic interpretability, the branch that aims for a step-by-step account of how the model turns an input into an output (<a class="cite" href="#ref-elhage2021">Elhage et al. 2021</a>). Three terms come up throughout.</p>
+  <p><b>Features</b> are what the model represents, such as “this is about France” or “the next word should be a name”. <b>Circuits</b> are how features get computed from other features, by specific parts of the model working together. <b>Interventions</b> are how you check a claim about either one. You edit the model’s internals and see whether its behaviour changes the way the claim predicts.</p>
+  <p>The measured examples below come from a real model, GPT-2 Small (124 million weights, 12 layers).</p>
+
+  <h2 id="s02"><span class="no">02</span><span class="nl">The residual stream</span></h2>
+  <p>A transformer first turns each token (a word or a piece of a word) into a vector, a list of numbers. In GPT-2 Small that list has 768 numbers. Each token position keeps its own vector all the way through the model, and this vector is called the <b>residual stream</b>.</p>
+  <p>Layers never overwrite the stream. Each one reads the current vector, computes something, and <em>adds</em> its result back. After the last layer, the model turns the final vector into a score for every possible next token. That final vector is literally a sum of the starting embedding and every layer’s contribution, so you can ask how much each part added toward a particular answer.</p>
+  <p>Two kinds of layer take turns. <b>Attention</b> moves information between positions, and it’s the only place where one token’s stream can draw on another’s. <b>MLPs</b> (multi-layer perceptrons, blocks of neurons) process information within a single position.</p>
+</div>
+<div class="col">
+  <h2 id="s03"><span class="no">03</span><span class="nl">Attention</span></h2>
+  <p>An attention head lets each position pull information from earlier positions, and it works a bit like a small search engine. Every token produces three vectors: a <b>query</b> (what I’m looking for), a <b>key</b> (what I advertise about myself) and a <b>value</b> (what I hand over if chosen). The head compares one token’s query with the keys of that token and every earlier one. Good matches get a high score, and the token receives a mix of the values, weighted by those scores.</p>
+  <p>The weights that produce queries, keys and values (written W<sub>Q</sub>, W<sub>K</sub> and W<sub>V</sub>), and the weight that writes the result back (W<sub>O</sub>), are learned in training and shared by every token; each head has its own set. The queries, keys and values themselves are computed fresh for each token from its stream.</p>
+  <p>So a head does two jobs (<a class="cite" href="#ref-elhage2021">Elhage et al. 2021</a>). The <b>QK circuit</b> (queries and keys) decides <em>where to look</em>. The <b>OV circuit</b> (values and output) decides <em>what gets moved</em> and where in the destination stream it is written. Both sit inside the same head and can be studied separately.</p>
+  <p>The scores pass through a <em>softmax</em>, which turns them into percentages that always add up to 100%. That means a head can’t attend to nothing. Even when no token matches, the attention has to go somewhere. In Figure 1 you set the query yourself.</p>
+</div>
+<!-- visual:query --><style>
+.ix .btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 13px/1.35 var(--sans); color: var(--ink-2); } .ix .btns > span { margin-right: 4px; }
+.ix button { font: 550 13px/1.2 var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--axis); border-radius: 4px; padding: 8px 12px; min-width: 38px; cursor: pointer; }
+.ix button:hover { border-color: var(--brand); } .ix button[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff; } .ix button:focus-visible, .ix input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ix input[type=range] { accent-color: var(--brand); width: 170px; height: 24px; margin: 0; } .ix .ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-top: 14px; } .ix .ctl label { display: flex; align-items: center; gap: 10px; font: 13px/1.35 var(--sans); color: var(--ink-2); } .ix .ctl b { font: 500 12px var(--mono); }
+.ix .say { font: 14px/1.5 var(--sans); color: var(--ink-2); margin: 12px 0 0; min-height: 42px; } .ix .say b { color: var(--ink); }
+.ix .qk { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; margin-top: 16px; } .ix .qk svg { width: 100%; display: block; } .ix .qk svg text { font: 600 13px var(--sans); fill: var(--ink-2); }
+@media (max-width: 640px) { .ix .btns > span { flex-basis: 100%; } .ix .qk { grid-template-columns: 1fr; gap: 14px; } .ix .qk > svg { max-width: 190px; margin: 0 auto; } .ix button { padding: 10px 12px; } .ix .ctl label { width: 100%; } .ix input[type=range] { flex: 1; width: auto; min-width: 0; } }
+.vb { display: grid; font: 13px/1.35 var(--sans); align-items: center; column-gap: 16px; } .vb .h { font-weight: 650; padding-bottom: 6px; align-self: end; } .vb .h small { display: block; font: 400 12px/1.35 var(--sans); color: var(--muted); }
+.vb .l { color: var(--ink-2); padding: 4px 0; } .vb .l small { display: block; font-size: 11.5px; color: var(--muted); } .vb .l.on { color: var(--ink); font-weight: 650; }
+.vb .c { display: flex; align-items: center; gap: 7px; min-width: 0; } .vb .c i { display: block; height: 13px; flex: none; min-width: 1px; border-radius: 1px; background: #aeb6bd; } .vb .c.on i { background: var(--accent); }
+.vb .c span { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; } .vb .c.on span { color: var(--ink); }
+@media (max-width: 640px) { .vb { font-size: 12px; column-gap: 9px; } .vb .h { font-size: 12px; } .vb .h small { font-size: 10.5px; } .vb .c { gap: 4px; } .vb .c span { font-size: 10.5px; } }
+.vb.qb { grid-template-columns: 44px 44px 1fr; } .vb .sc { font: 500 12px var(--mono); color: var(--muted); } .ix .ax { stroke: var(--rule); fill: none; } .ix .qk circle { fill: #8a9194; } .ix .q { stroke: var(--accent); stroke-width: 3; } .ix .hd { fill: var(--accent); } .ix .two { justify-content: flex-start; } .ix .two label { min-width: 260px; } .ix .two label b { min-width: 34px; } .ix .two label span { flex: none; width: 88px; }
+</style>
+<figure class="fig wide" id="fig1">
+  <p class="fig-title" style="margin-bottom:16px">Point the query at “cat” and the attention follows</p>
+  <div class="ix" id="ix-query"><div class="btns" role="group" aria-label="Point the query"><button type="button" data-i="0" aria-pressed="false">At nothing</button><button type="button" data-i="1" aria-pressed="false">Weakly at “cat”</button><button type="button" data-i="2" aria-pressed="true">Strongly at “cat”</button><button type="button" data-i="3" aria-pressed="false">At both</button></div>
+  <div class="qk"><svg viewBox="0 0 200 200" role="img" aria-label="The query of sat as an arrow, and each word's key as a dot"><path class="ax" d="M0 100H200M100 0V200"></path>
+    <circle cx="100" cy="41.17647058823529" r="4.5"></circle><text x="91" y="46.17647058823529" text-anchor="end">The</text><circle cx="158.8235294117647" cy="100" r="4.5"></circle><text x="158.8235294117647" y="120" text-anchor="middle">cat</text><circle cx="100" cy="100" r="4.5"></circle><text x="92" y="117" text-anchor="end">sat</text>
+    <line class="q" x1="100.0" y1="100.0" x2="179.2" y2="100.0"></line><path class="hd" d="M0 0L-11 -5.5L-11 5.5z" transform="translate(188.2 100.0) rotate(0.0)"></path></svg>
+  <div><div class="vb qb"><div class="h">Word</div><div class="h">Score</div><div class="h">Attention from “sat”</div><div class="l">The</div><div class="sc">0.0</div><div class="c"><i style="width: calc(1.4% - 0.56px);"></i><span>1%</span></div><div class="l on">cat</div><div class="sc">4.2</div><div class="c on"><i style="width: calc(97.21% - 38.884px);"></i><span>97%</span></div><div class="l">sat</div><div class="sc">0.0</div><div class="c"><i style="width: calc(1.4% - 0.56px);"></i><span>1%</span></div></div>
+  <div class="ctl two"><label><span>Query, across</span><input type="range" min="-3" max="3" step="0.5" style=""><b>3.0</b></label><label><span>Query, up</span><input type="range" min="-3" max="3" step="0.5" style=""><b>0.0</b></label></div></div></div></div>
+  <figcaption><b>Figure 1:</b> A toy head deciding where “sat” looks. Dots are the words’ keys, the arrow is the query of “sat”. A blank query matches nothing, so attention spreads evenly, 33% each. Pointing weakly at “cat” gives it 67%; pointing strongly gives 97%. Made-up two-number keys; GPT-2 Small’s heads use 64.<details class="setup"><summary></summary><div class="body"><p>Score = query · key ÷ √2, then a softmax over the three words. Keys: The [0, 2], cat [2, 0], sat [0, 0].</p><div class="tbl-wrap"><table class="data"><thead><tr><th>Query</th><th>Numbers</th><th>The</th><th>cat</th><th>sat</th></tr></thead><tbody><tr><td>Blank</td><td>[0, 0]</td><td>33.3%</td><td>33.3%</td><td>33.3%</td></tr><tr><td>Weakly at “cat”</td><td>[1, 0]</td><td>16.4%</td><td>67.3%</td><td>16.4%</td></tr><tr><td>Strongly at “cat”</td><td>[3, 0]</td><td>1.4%</td><td>97.2%</td><td>1.4%</td></tr><tr><td>At both</td><td>[3, 3]</td><td>49.6%</td><td>49.6%</td><td>0.7%</td></tr></tbody></table></div></div></details></figcaption>
+</figure>
+<script>
+(function () {
+const el = document.getElementById("ix-query"), D = null;
+// Toy attention head: the reader sets the query of "sat"; score = query . key / sqrt(2), then softmax.
+const keys = [["The", [0, 2]], ["cat", [2, 0]], ["sat", [0, 0]]], M = 3.4, S = 200, px = (v) => S / 2 + v / M * S / 2, py = (v) => S / 2 - v / M * S / 2;
+const pre = [["At nothing", [0, 0]], ["Weakly at “cat”", [1, 0]], ["Strongly at “cat”", [3, 0]], ["At both", [3, 3]]];
+el.innerHTML = `<div class="btns" role="group" aria-label="Point the query">${pre.map((p, i) => `<button type="button" data-i="${i}">${p[0]}</button>`).join("")}</div>
+  <div class="qk"><svg viewBox="0 0 ${S} ${S}" role="img" aria-label="The query of sat as an arrow, and each word's key as a dot"><path class="ax" d="M0 ${S / 2}H${S}M${S / 2} 0V${S}"/>
+    ${keys.map(([t, k]) => `<circle cx="${px(k[0])}" cy="${py(k[1])}" r="4.5"/><text x="${px(k[0]) + (t === "sat" ? -8 : t === "The" ? -9 : 0)}" y="${py(k[1]) + (t === "cat" ? 20 : t === "sat" ? 17 : 5)}" text-anchor="${t === "cat" ? "middle" : "end"}">${t}</text>`).join("")}
+    <line class="q"/><path class="hd" d="M0 0L-11 -5.5L-11 5.5z"/></svg>
+  <div><div class="vb qb"><div class="h">Word</div><div class="h">Score</div><div class="h">Attention from “sat”</div>${keys.map(([t]) => `<div class="l">${t}</div><div class="sc"></div><div class="c"><i></i><span></span></div>`).join("")}</div>
+  <div class="ctl two">${["Query, across", "Query, up"].map((t) => `<label><span>${t}</span><input type="range" min="-3" max="3" step="0.5"><b></b></label>`).join("")}</div></div></div>`;
+const R = [...el.querySelectorAll("input")], sc = [...el.querySelectorAll(".sc")], cs = [...el.querySelectorAll(".qb .c")], ls = [...el.querySelectorAll(".qb .l")], bs = [...el.querySelectorAll("button")];
+const num = (v) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+const draw = () => {
+  const q = R.map((r) => +r.value), s = keys.map(([, k]) => (q[0] * k[0] + q[1] * k[1]) / Math.SQRT2), e = s.map(Math.exp), z = e.reduce((a, b) => a + b), p = e.map((x) => x / z), top = Math.max(...p);
+  R.forEach((r) => { r.parentNode.querySelector("b").textContent = num(+r.value); });
+  p.forEach((v, i) => { const on = v > top - 1e-9 && v > .34; sc[i].textContent = num(s[i]); cs[i].querySelector("i").style.width = `calc((100% - 40px) * ${v.toFixed(4)})`; cs[i].querySelector("span").textContent = v > 0 && v < .005 ? "<1%" : Math.round(v * 100) + "%"; cs[i].classList.toggle("on", on); ls[i].classList.toggle("on", on); });
+  const L = Math.hypot(...q), ln = el.querySelector(".q"), hd = el.querySelector(".hd");
+  ln.style.display = hd.style.display = L ? "" : "none";
+  if (L) { const x = px(q[0]), y = py(q[1]), a = Math.atan2(y - S / 2, x - S / 2); for (const [k, v] of [["x1", S / 2], ["y1", S / 2], ["x2", x - 9 * Math.cos(a)], ["y2", y - 9 * Math.sin(a)]]) ln.setAttribute(k, v.toFixed(1)); hd.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 180 / Math.PI).toFixed(1)})`); }
+  bs.forEach((b, i) => b.setAttribute("aria-pressed", pre[i][1][0] === q[0] && pre[i][1][1] === q[1]));
+};
+R.forEach((r) => { r.oninput = draw; });
+bs.forEach((b, i) => { b.onclick = () => { R.forEach((r, k) => { r.value = pre[i][1][k]; }); draw(); }; });
+R[0].value = 3; R[1].value = 0; draw();
+})();
+</script><!-- /visual -->
+<div class="col">
+  <h2 id="s04"><span class="no">04</span><span class="nl">MLPs and features</span></h2>
+  <p>An MLP layer is a large set of neurons (3,072 per layer in GPT-2 Small) that each work in three steps. A neuron <b>reads</b> the stream by measuring how well it matches a particular direction, the neuron’s preferred pattern. It adds a <b>bias</b>, a fixed number that is usually negative, which sets how strong a match has to be. Then it passes the result through a <b>gate</b>, called GELU (<a class="cite" href="#ref-hendrycks2016">Hendrycks &amp; Gimpel 2016</a>), which keeps positive values and squashes negative ones to about zero. Finally it <b>writes</b> its own direction back into the stream, scaled by how strongly it fired.</p>
+  <p>The number before the gate, match plus bias, is called the <em>pre-activation</em>. It effectively decides whether the neuron fires, and the gate only softens the edge. The bias also lets neurons do logic. Suppose a neuron reads two features equally. With no bias, either feature alone makes it fire, which is an OR. If the bias is large enough that one feature alone stays below zero, it fires only when both are present, which is an AND.</p>
+  <p>Much of modern interpretability rests on the idea that a <b>feature</b> is a direction in the space of activations. The <em>linear representation hypothesis</em> says that many concepts are stored this way, so that “how much this is about France” is how far the stream points along one direction (<a class="cite" href="#ref-park2024">Park et al. 2024</a>). Neurons read and write directions, and the stream is a sum of many of them.</p>
+</div>
+<div class="col">
+  <p>It’s tempting to imagine that “the Eiffel Tower is in Paris” lives in one neuron. It doesn’t. MLP layers can be read as large key–value memories, with each neuron reading a pattern and writing an association (<a class="cite" href="#ref-geva2021">Geva et al. 2021</a>), and middle-layer MLPs play a large part in recalling facts about a subject (<a class="cite" href="#ref-meng2022">Meng et al. 2022</a>). But the recall is spread across many neurons and layers.</p>
+
+  <h2 id="s05"><span class="no">05</span><span class="nl">Superposition</span></h2>
+  <p>If every neuron stood for one clean concept, you could list the neurons, label them and be finished. In practice many neurons are <b>polysemantic</b>, which means the same neuron fires for unrelated things, say academic citations, Korean text and HTTP requests (<a class="cite" href="#ref-bricken2023">Bricken et al. 2023</a>).</p>
+  <p>The leading explanation is <b>superposition</b> (<a class="cite" href="#ref-elhage2022">Elhage et al. 2022</a>). A model may need far more features than it has dimensions. It can still pack them in by giving each feature a direction that is almost perpendicular to the others. The price is interference, because when two features are active at once, each leaks into the other’s reading. That price stays small if features are rarely active together, and most are, since any one sentence is about very few things. In toy models, sparser features and fewer dimensions lead to more superposition. The idea has good support in small models and is still a hypothesis for large ones. Figure 2 packs five features into two dimensions. Switch them on and off to see when it breaks.</p>
+</div>
+<!-- visual:packing --><style>
+.vb.pk { grid-template-columns: 54px 1fr 78px; } .vb .c.bad i { background: #c9503a; } .vb .c.bad span { color: var(--ink); } .vb .v { color: var(--muted); font-size: 12.5px; } .vb .v.bad { color: #9b3a27; font-weight: 600; } .vb .v.ok { color: var(--ink); } .ix .qk .ring { fill: none; stroke: var(--rule); } .ix .d { stroke: var(--axis); stroke-width: 2; } .ix .d.on { stroke: var(--accent); stroke-width: 4; }
+</style>
+<figure class="fig wide" id="fig2">
+  <p class="fig-title" style="margin-bottom:16px">Switch on A and C, and the model reads B instead</p>
+  <div class="ix" id="ix-packing"><div class="btns" role="group" aria-label="Features to switch on"><span>Switch on</span><button type="button" aria-pressed="true">A</button><button type="button" aria-pressed="false">B</button><button type="button" aria-pressed="true">C</button><button type="button" aria-pressed="false">D</button><button type="button" aria-pressed="false">E</button></div>
+  <div class="qk"><svg viewBox="0 0 210 210" role="img" aria-label="Five directions spread around a circle; those switched on are solid"><circle class="ring" cx="105" cy="105" r="78"></circle>
+    <line class="d on" x1="105" y1="105" x2="105.0" y2="27.0"></line><text x="105.0" y="17.0" text-anchor="middle">A</text><line class="d" x1="105" y1="105" x2="179.2" y2="80.9"></line><text x="193.4" y="81.3" text-anchor="middle">B</text><line class="d on" x1="105" y1="105" x2="150.8" y2="168.1"></line><text x="159.7" y="185.2" text-anchor="middle">C</text><line class="d" x1="105" y1="105" x2="59.2" y2="168.1"></line><text x="50.3" y="185.2" text-anchor="middle">D</text><line class="d" x1="105" y1="105" x2="30.8" y2="80.9"></line><text x="16.6" y="81.3" text-anchor="middle">E</text></svg>
+  <div class="vb pk"><div class="h">Feature</div><div class="h">What the model reads</div><div class="h">Verdict</div><div class="l on">A</div><div class="c on"><i style="width: calc(0% - 0px);"></i><span>0</span></div><div class="v bad">lost</div><div class="l">B</div><div class="c bad"><i style="width: calc(16.77% - 6.3726px);"></i><span>0.22</span></div><div class="v bad">false alarm</div><div class="l on">C</div><div class="c on"><i style="width: calc(0% - 0px);"></i><span>0</span></div><div class="v bad">lost</div><div class="l">D</div><div class="c"><i style="width: calc(0% - 0px);"></i><span>0</span></div><div class="v">off</div><div class="l">E</div><div class="c"><i style="width: calc(0% - 0px);"></i><span>0</span></div><div class="v">off</div></div></div><p class="say" aria-live="polite">A and C are on but not read. B is read but not on.</p></div>
+  <figcaption><b>Figure 2:</b> Five features packed into two dimensions, so their directions overlap. On its own, A reads 0.60 and everything else 0. With A and C both on, they cancel each other out and B, which lies between them, reads 0.22. Packing works while features rarely appear together. Toy numbers.<details class="setup"><summary></summary><div class="body"><p>The model’s state is the sum of the directions that are on. Each reading is that state’s overlap with the feature’s direction, minus 0.4, with negatives cut to zero. Neighbours overlap by +0.31, the others by −0.81.</p><div class="tbl-wrap"><table class="data"><thead><tr><th>Switched on</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><td>A</td><td>0.60</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>A and B</td><td>0.91</td><td>0.91</td><td>0</td><td>0</td><td>0</td></tr><tr><td>A and C</td><td>0</td><td>0.22</td><td>0</td><td>0</td><td>0</td></tr><tr><td>All five</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></details></figcaption>
+</figure>
+<script>
+(function () {
+const el = document.getElementById("ix-packing"), D = null;
+// Five feature directions in a plane; the vector is the sum of the ones switched on; each reading = max(0, dot - 0.4).
+const N = "ABCDE".split(""), dir = N.map((_, i) => { const a = Math.PI / 2 - i * 2 * Math.PI / 5; return [Math.cos(a), Math.sin(a)]; }), S = 210, c = S / 2, R = 78;
+let on = [true, false, true, false, false];
+el.innerHTML = `<div class="btns" role="group" aria-label="Features to switch on"><span>Switch on</span>${N.map((n) => `<button type="button">${n}</button>`).join("")}</div>
+  <div class="qk"><svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Five directions spread around a circle; those switched on are solid"><circle class="ring" cx="${c}" cy="${c}" r="${R}"/>
+    ${dir.map((d, i) => `<line class="d" x1="${c}" y1="${c}" x2="${(c + d[0] * R).toFixed(1)}" y2="${(c - d[1] * R).toFixed(1)}"/><text x="${(c + d[0] * (R + 15)).toFixed(1)}" y="${(c - d[1] * (R + 15) + 5).toFixed(1)}" text-anchor="middle">${N[i]}</text>`).join("")}</svg>
+  <div class="vb pk"><div class="h">Feature</div><div class="h">What the model reads</div><div class="h">Verdict</div>${N.map((n) => `<div class="l">${n}</div><div class="c"><i></i><span></span></div><div class="v"></div>`).join("")}</div></div><p class="say" aria-live="polite"></p>`;
+const bs = [...el.querySelectorAll("button")], ds = [...el.querySelectorAll(".d")], cs = [...el.querySelectorAll(".pk .c")], vs = [...el.querySelectorAll(".pk .v")], ls = [...el.querySelectorAll(".pk .l")];
+const draw = () => {
+  const x = [0, 1].map((k) => dir.reduce((a, d, i) => a + (on[i] ? d[k] : 0), 0)), r = dir.map((d) => Math.max(0, d[0] * x[0] + d[1] * x[1] - .4)).map((v) => v < .005 ? 0 : v);
+  let lost = [], ghost = [];
+  r.forEach((v, i) => {
+    const bad = !on[i] && v > 0, gone = on[i] && v === 0; if (bad) ghost.push(N[i]); if (gone) lost.push(N[i]);
+    bs[i].setAttribute("aria-pressed", on[i]); ds[i].classList.toggle("on", on[i]); ls[i].classList.toggle("on", on[i]);
+    cs[i].className = "c" + (bad ? " bad" : on[i] ? " on" : ""); cs[i].querySelector("i").style.width = `calc((100% - 38px) * ${(v / 1.3).toFixed(4)})`; cs[i].querySelector("span").textContent = v ? v.toFixed(2) : "0";
+    vs[i].textContent = bad ? "false alarm" : gone ? "lost" : on[i] ? "right" : "off"; vs[i].className = "v" + (bad || gone ? " bad" : on[i] ? " ok" : "");
+  });
+  const k = on.filter(Boolean).length, list = (a) => a.join(" and ").replace(/ and (?=.* and )/g, ", ");
+  el.querySelector(".say").textContent = !k ? "Nothing is on, and nothing is read." : !lost.length && !ghost.length ? (k === 1 ? `${N[on.indexOf(true)]} is on, and only ${N[on.indexOf(true)]} is read. One feature at a time works.` : "These neighbours still read back correctly.")
+    : [lost.length ? `${list(lost)} ${lost.length > 1 ? "are" : "is"} on but not read.` : "", ghost.length ? `${list(ghost)} ${ghost.length > 1 ? "are" : "is"} read but not on.` : ""].filter(Boolean).join(" ");
+};
+bs.forEach((b, i) => { b.onclick = () => { on[i] = !on[i]; draw(); }; });
+draw();
+})();
+</script><!-- /visual -->
+<div class="col">
+  <p>So researchers look for directions, and the main tool for finding them is the <b>sparse autoencoder</b>. This is a second, much wider network trained to rewrite each activation as a combination of a few directions out of thousands, which often turn out to be more readable than individual neurons (<a class="cite" href="#ref-bricken2023">Bricken et al. 2023</a>). Sparse autoencoders have real limits. They don’t reconstruct the activations perfectly, so part of what the model computes is left out, and the features they find depend on choices such as the dictionary size. As tools for detecting concepts, they occasionally beat simple linear probes on individual datasets but don’t consistently help (<a class="cite" href="#ref-kantamneni2025">Kantamneni et al. 2025</a>).</p>
+
+  <h2 id="s06"><span class="no">06</span><span class="nl">Tools for watching the model</span></h2>
+  <p>The first group of tools looks at what the model does on an input, without changing anything.</p>
+  <p><b>Attention patterns</b> show where each head looked. <b>The logit lens</b> takes the residual stream partway through the model and decodes it as if it were the final layer, which shows the prediction forming layer by layer (<a class="cite" href="#ref-nostalgebraist2020">nostalgebraist 2020</a>). <b>Direct logit attribution</b> uses the fact that the final stream is a sum. It splits the score for a candidate answer into the part each head or neuron wrote directly (<a class="cite" href="#ref-elhage2021">Elhage et al. 2021</a>). <b>Probes</b> are small classifiers trained to read a concept, such as “is this sentence true”, off the activations.</p>
+  <p>I ran direct logit attribution on a real model. Given “The Eiffel Tower is in the city of”, GPT-2 Small puts “Paris” first at 7.0%, narrowly ahead of “London” at 5.8%. At the last token, 91 of the 3,072 neurons in layer 6 fire above 0.5.</p>
+</div>
+<!-- visual:neurons --><style>
+.vb.nn { grid-template-columns: 96px 1fr 1fr; } .vb .dv b { flex: 1; display: block; } .vb .dv i.neg, .vb .dv.on i.neg { background: #c9503a; } .vb .dv span { width: 44px; } @media (max-width: 640px) { .vb.nn { grid-template-columns: 78px 1fr 1fr; } }
+</style>
+<figure class="fig wide" id="fig3">
+  <p class="fig-title" style="margin-bottom:16px">Firing hard and helping the answer are different things</p>
+  <div class="vb nn"><div class="h"></div><div class="h">How hard it fires</div><div class="h">Its push on “Paris”<small>logit points; red pushes away</small></div><div class="l ">Neuron 483</div><div class="c "><i style="width:calc((100% - 42px) * 1.0000)"></i><span>3.22</span></div><div class="c dv "><b><i class="" style="width:100.0%"></i></b><span>+0.17</span></div><div class="l on">Neuron 1988</div><div class="c on"><i style="width:calc((100% - 42px) * 0.7050)"></i><span>2.27</span></div><div class="c dv on"><b><i class="neg" style="width:5.9%"></i></b><span>−0.01</span></div><div class="l ">Neuron 1249</div><div class="c "><i style="width:calc((100% - 42px) * 0.6304)"></i><span>2.03</span></div><div class="c dv "><b><i class="" style="width:17.6%"></i></b><span>+0.03</span></div><div class="l ">Neuron 838</div><div class="c "><i style="width:calc((100% - 42px) * 0.5870)"></i><span>1.89</span></div><div class="c dv "><b><i class="" style="width:41.2%"></i></b><span>+0.07</span></div><div class="l ">Neuron 2300</div><div class="c "><i style="width:calc((100% - 42px) * 0.5590)"></i><span>1.80</span></div><div class="c dv "><b><i class="neg" style="width:41.2%"></i></b><span>−0.07</span></div><div class="l ">Neuron 1811</div><div class="c "><i style="width:calc((100% - 42px) * 0.5248)"></i><span>1.69</span></div><div class="c dv "><b><i class="" style="width:35.3%"></i></b><span>+0.06</span></div><div class="l ">Neuron 2094</div><div class="c "><i style="width:calc((100% - 42px) * 0.4876)"></i><span>1.57</span></div><div class="c dv "><b><i class="" style="width:41.2%"></i></b><span>+0.07</span></div><div class="l on">Neuron 1379</div><div class="c on"><i style="width:calc((100% - 42px) * 0.4845)"></i><span>1.56</span></div><div class="c dv on"><b><i class="" style="width:70.6%"></i></b><span>+0.12</span></div></div>
+  <figcaption><b>Figure 3:</b> The eight layer 6 neurons that fire hardest at the end of “The Eiffel Tower is in the city of”, in GPT-2 Small. Neuron 1988 fires second hardest and does almost nothing for “Paris”. Neuron 1379 fires half as hard as neuron 483 and is the second-biggest helper. Direct effects only, from one prompt.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Neuron</th><th>Activation</th><th>Push on “Paris”</th></tr></thead><tbody><tr><td>483</td><td>3.22</td><td>0.17</td></tr><tr><td>1988</td><td>2.27</td><td>-0.01</td></tr><tr><td>1249</td><td>2.03</td><td>0.03</td></tr><tr><td>838</td><td>1.89</td><td>0.07</td></tr><tr><td>2300</td><td>1.8</td><td>-0.07</td></tr><tr><td>1811</td><td>1.69</td><td>0.06</td></tr><tr><td>2094</td><td>1.57</td><td>0.07</td></tr><tr><td>1379</td><td>1.56</td><td>0.12</td></tr></tbody></table></div></div></details></figcaption>
+</figure>
+<!-- /visual -->
+<div class="col">
+  <p>None of these tools can tell you about causes. A neuron can fire strongly on Paris questions because it tracks something nearby, such as “European landmark”, without affecting the answer. Direct attribution also <b>misses indirect effects</b>. A neuron that writes nothing useful directly may change what a later layer does, and that path doesn’t show up here. Taken together, all 3,072 neurons in layer 6 add only about half a logit point to “Paris” directly. Whatever else they do happens through later layers.</p>
+
+  <h2 id="s07"><span class="no">07</span><span class="nl">Tools for testing causes</span></h2>
+  <p>To find out whether a part matters, you have to change it.</p>
+  <p><b>Ablation</b> removes a component and measures the damage. How you remove it matters (<a class="cite" href="#ref-heimersheim2024">Heimersheim &amp; Nanda 2024</a>). <em>Zero ablation</em> sets its output to zero, but zero may be a value the model never sees in normal use, so the damage can reflect confusion rather than a lost function. <em>Mean ablation</em> replaces the output with its average over many inputs, and <em>resample ablation</em> replaces it with its value on a different input. Both keep the model in familiar territory.</p>
+  <p><b>Activation patching</b> is more precise. You prepare two prompts that differ in one relevant way, a clean one and a corrupted one, and run both. Then you copy one activation from the clean run into the corrupted run. If the clean answer comes back, that activation carries the information that matters.</p>
+  <p>The standard example is indirect object identification, or IOI (<a class="cite" href="#ref-wang2022">Wang et al. 2022</a>): “When Mary and John went to the store, John gave a drink to” should end with “Mary”. The measure is the logit difference, which is the score for “Mary” minus the score for “John”. In the corrupted prompt the second name is “Mary” instead, so the right answer flips to “John”.</p>
+</div>
+<!-- visual:patching --><style>
+.vb.pa { grid-template-columns: 44px 1fr 1fr; } .vb.pa .l { font: 500 12px var(--mono); padding: 3px 0; } .vb.pa .c i { height: 11px; }
+</style>
+<figure class="fig wide" id="fig4">
+  <p class="fig-title" style="margin-bottom:16px">The answer’s information moves from the second name to the last word</p>
+  <div class="vb pa"><div class="h">Layer</div><div class="h">Patch the second name</div><div class="h">Patch the last word</div><div class="l">0</div><div class="c on"><i style="width:calc((100% - 42px) * 0.9804)"></i><span>100%</span></div><div class="c "><i style="width:calc((100% - 42px) * 0.0000)"></i><span>0%</span></div><div class="l">1</div><div class="c on"><i style="width:calc((100% - 42px) * 0.9804)"></i><span>100%</span></div><div class="c "><i style="width:calc((100% - 42px) * 0.0000)"></i><span>0%</span></div><div class="l">2</div><div class="c on"><i style="width:calc((100% - 42px) * 0.9804)"></i><span>100%</span></div><div class="c "><i style="width:calc((100% - 42px) * 0.0000)"></i><span>0%</span></div><div class="l">3</div><div class="c on"><i style="width:calc((100% - 42px) * 0.9706)"></i><span>99%</span></div><div class="c "><i style="width:calc((100% - 42px) * 0.0000)"></i><span>0%</span></div><div class="l">4</div><div class="c on"><i style="width:calc((100% - 42px) * 0.9608)"></i><span>98%</span></div><div class="c "><i style="width:calc((100% - 42px) * 0.0000)"></i><span>0%</span></div><div class="l">5</div><div class="c on"><i style="width:calc((100% - 42px) * 0.9118)"></i><span>93%</span></div><div class="c "><i style="width:calc((100% - 42px) * -0.0000)"></i><span>0%</span></div><div class="l">6</div><div class="c on"><i style="width:calc((100% - 42px) * 0.9118)"></i><span>93%</span></div><div class="c "><i style="width:calc((100% - 42px) * -0.0000)"></i><span>0%</span></div><div class="l">7</div><div class="c on"><i style="width:calc((100% - 42px) * 0.8529)"></i><span>87%</span></div><div class="c "><i style="width:calc((100% - 42px) * 0.0392)"></i><span>4%</span></div><div class="l">8</div><div class="c on"><i style="width:calc((100% - 42px) * 0.6176)"></i><span>63%</span></div><div class="c "><i style="width:calc((100% - 42px) * 0.3235)"></i><span>33%</span></div><div class="l">9</div><div class="c "><i style="width:calc((100% - 42px) * 0.0882)"></i><span>9%</span></div><div class="c on"><i style="width:calc((100% - 42px) * 0.9510)"></i><span>97%</span></div><div class="l">10</div><div class="c "><i style="width:calc((100% - 42px) * 0.0294)"></i><span>3%</span></div><div class="c on"><i style="width:calc((100% - 42px) * 1.0000)"></i><span>102%</span></div><div class="l">11</div><div class="c "><i style="width:calc((100% - 42px) * 0.0196)"></i><span>2%</span></div><div class="c on"><i style="width:calc((100% - 42px) * 0.9804)"></i><span>100%</span></div></div>
+  <figcaption><b>Figure 4:</b> How much of the right answer comes back when one activation is copied from the clean run into the corrupted one, just before each layer. The deciding information sits at the second name, then moves to the last word between layers 7 and 9, where the prediction is made. This matches the circuit Wang et al. found. GPT-2 Small, one prompt pair; values can pass 100%.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Layer</th><th>Second name</th><th>Last word</th></tr></thead><tbody><tr><td>0</td><td>100.0%</td><td>0.0%</td></tr><tr><td>1</td><td>100.0%</td><td>0.0%</td></tr><tr><td>2</td><td>100.0%</td><td>0.0%</td></tr><tr><td>3</td><td>99.0%</td><td>0.0%</td></tr><tr><td>4</td><td>98.0%</td><td>0.0%</td></tr><tr><td>5</td><td>93.0%</td><td>-0.0%</td></tr><tr><td>6</td><td>93.0%</td><td>-0.0%</td></tr><tr><td>7</td><td>87.0%</td><td>4.0%</td></tr><tr><td>8</td><td>63.0%</td><td>33.0%</td></tr><tr><td>9</td><td>9.0%</td><td>97.0%</td></tr><tr><td>10</td><td>3.0%</td><td>102.0%</td></tr><tr><td>11</td><td>2.0%</td><td>100.0%</td></tr></tbody></table></div></div></details></figcaption>
+</figure>
+<!-- /visual -->
+<div class="col">
+  <p>Interventions can mislead you too, because of <b>self-repair</b>. In the IOI circuit, when the main heads that copy the name are removed, <em>backup heads</em> that normally contribute little start doing the job instead (<a class="cite" href="#ref-wang2022">Wang et al. 2022</a>). Similar compensation shows up in larger models (<a class="cite" href="#ref-mcgrath2023">McGrath et al. 2023</a>). So “remove it and see what breaks” can understate how important a component is in the unmodified model.</p>
+
+  <h2 id="s08"><span class="no">08</span><span class="nl">Induction heads</span></h2>
+  <p>The best-understood circuit in language models is the <b>induction head</b> (<a class="cite" href="#ref-elhage2021">Elhage et al. 2021</a>; <a class="cite" href="#ref-olsson2022">Olsson et al. 2022</a>). It completes a simple pattern. If the text so far contains [A][B] and the current token is [A] again, predict [B]. After “Mr. Dursley” appears once, “Mr. D” should continue with “ursley”.</p>
+  <p>One head can’t do this alone. At the second “D”, the head needs to find the earlier spot that came right <em>after</em> a “D”. But the stream at “urs” starts out with no record of what came before it. So the work takes two steps in two layers. First, a <b>previous-token head</b> at “urs” attends one position back and writes “my previous token was D” into the stream at “urs”. Then, a few layers later, the <b>induction head</b> at the second “D” uses its query to search for “previous token was D”, finds “urs”, and copies it forward as the prediction.</p>
+</div>
+<!-- visual:induction --><style>
+.vi { max-width: 540px; margin: 0 auto; } .vi .tk { font: 500 16px var(--sans); fill: var(--muted); } .vi .tk.b { fill: var(--ink); font-weight: 650; } .vi .tk.pr { fill: #1c4f8f; font-weight: 650; }
+.vi .st { font: 400 12.5px var(--sans); fill: var(--ink-2); } .vi .n { font-weight: 650; fill: #1c4f8f; } .vi .n.g { fill: var(--ink-2); } .vi .ln { fill: none; stroke: #2563b0; stroke-width: 2; } .vi .ln.g { stroke: #71777d; }
+</style>
+<figure class="fig wide" id="fig5">
+  <p class="fig-title" style="margin-bottom:16px">One head leaves a note, a later head searches for it</p>
+  <div class="vi"><svg viewBox="0 0 440 186" role="img" aria-label="Two-step circuit: a previous-token head writes a note at urs; at the second D the induction head searches for that note, finds urs and predicts it."><defs><marker id="ig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#71777d"/></marker><marker id="ib" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2563b0"/></marker></defs><text x="30" y="118" text-anchor="middle" class="tk">Mr.</text><text x="84" y="118" text-anchor="middle" class="tk b">D</text><text x="138" y="118" text-anchor="middle" class="tk b">urs</text><text x="192" y="118" text-anchor="middle" class="tk">ley</text><text x="246" y="118" text-anchor="middle" class="tk">…</text><text x="300" y="118" text-anchor="middle" class="tk">Mr.</text><text x="354" y="118" text-anchor="middle" class="tk b">D</text><text x="408" y="118" text-anchor="middle" class="tk pr">urs</text><line x1="390" x2="426" y1="127" y2="127" stroke="#2563b0" stroke-width="2"/><path d="M138 130C138 158 84 158 84 132" class="ln g" marker-end="url(#ig)"/><path d="M354 98C354 26 138 26 138 96" class="ln" marker-end="url(#ib)"/><path d="M367 113H387" class="ln" marker-end="url(#ib)"/><text x="246.0" y="26" text-anchor="middle" class="st"><tspan class="n">Step 2</tspan> search for “came after D”, find urs</text><text x="50" y="176" class="st"><tspan class="n g">Step 1</tspan> look one back, note “came after D”</text><text x="438" y="150" text-anchor="end" class="st">predict it</text></svg></div>
+  <figcaption><b>Figure 5:</b> Step 1 happens in an early layer, step 2 in a later one. Step 2 can only find “urs” by searching for the note step 1 left there. In GPT-2 Small, removing the step 1 head (L4H11) cuts the step 2 head’s (L5H5) attention to the right spot from 91% to 65%. Schematic; the two numbers are measured.</figcaption>
+</figure>
+<!-- /visual -->
+<div class="col">
+  <p>You can test for this by taking 50 random tokens and repeating them. Nothing in the first copy is predictable, but an induction head can predict nearly every token in the second. In GPT-2 Small, the average loss (a measure of surprise, lower is better) falls from 11.99 on the first copy to 0.41 on the second. In the attention pattern, induction heads show up as a diagonal stripe, because each token in the second copy looks at the token just after its earlier match. Eleven heads in GPT-2 Small put more than 40% of their attention on that stripe.</p>
+  <p>An induction head is an ordinary attention head that learns this job during training. Olsson et al. found that it appears in a sudden phase change early in training, at the same time as the model gets much better at using earlier context.</p>
+
+  <h2 id="s09"><span class="no">09</span><span class="nl">How strong the evidence is</span></h2>
+  <p>Each tool gives a different strength of evidence, from weakest to strongest:</p>
+  <ol class="ladder">
+    <li><b>It is active.</b> The neuron or head fires on the inputs you care about.</li>
+    <li><b>It contributes directly.</b> Its output pushes the answer the right way.</li>
+    <li><b>Removing it hurts.</b> Ablating it, ideally with a mean or resample, makes the behaviour worse.</li>
+    <li><b>Patching it restores.</b> Copying it from a clean run into a corrupted one brings the behaviour back.</li>
+    <li><b>It holds up.</b> The effect appears on new prompts you did not tune on, and is larger than for randomly chosen components.</li>
+  </ol>
+</div>
+<!-- visual:ladder --><style>
+.ld { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; font: 13px/1.35 var(--sans); }
+.ld > div { padding: 11px 10px 11px 0; border-top: 1px solid var(--rule); } .ld .h { border-top: 0; padding-top: 0; font-weight: 650; } .ld .h small { display: block; font: 400 12px var(--sans); color: var(--muted); }
+.ld .r { font-weight: 550; } .ld .r span { font: 500 12px var(--mono); color: var(--muted); margin-right: 8px; }
+.ld .c { display: flex; gap: 8px; color: var(--muted); } .ld .c i { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--axis); margin-top: 3px; }
+.ld .c.y { color: var(--ink); } .ld .c.y i { background: var(--accent); border-color: var(--accent); }
+@media (max-width: 640px) { .ld { grid-template-columns: 1.05fr 1fr 1fr 1fr; font-size: 11.5px; } .ld > div { padding-right: 6px; } .ld .c { display: block; } .ld .c i { display: block; margin: 0 0 4px; } .ld .r span { display: block; } .ld .h small { font-size: 11px; } }
+</style>
+<figure class="fig wide" id="fig6">
+  <p class="fig-title" style="margin-bottom:16px">No result in this post reaches the top of the ladder</p>
+  <div class="ld"><div class="h"></div><div class="h">Neuron 483<small>Figure 3</small></div><div class="h">The second name<small>Figure 4</small></div><div class="h">Head L4H11<small>Figure 5</small></div><div class="r"><span>5</span>It holds up</div><div class="c "><i></i><span>not tested</span></div><div class="c "><i></i><span>one prompt only</span></div><div class="c "><i></i><span>20 sequences, no random heads to compare</span></div><div class="r"><span>4</span>Patching it restores</div><div class="c "><i></i><span>not tested</span></div><div class="c y"><i></i><span>100% of the answer back</span></div><div class="c "><i></i><span>not tested</span></div><div class="r"><span>3</span>Removing it hurts</div><div class="c "><i></i><span>not tested</span></div><div class="c "><i></i><span>not tested</span></div><div class="c y"><i></i><span>loss 0.41 → 0.64</span></div><div class="r"><span>2</span>It contributes directly</div><div class="c y"><i></i><span>pushes “Paris” by +0.17</span></div><div class="c "><i></i><span>not tested</span></div><div class="c "><i></i><span>not tested</span></div><div class="r"><span>1</span>It is active</div><div class="c y"><i></i><span>fires at 3.22</span></div><div class="c "><i></i><span>not tested</span></div><div class="c y"><i></i><span>99% of attention on the previous token</span></div></div>
+  <figcaption><b>Figure 6:</b> Filled dots mark evidence this post actually has. The neuron has only watching evidence, the patch and the ablation are tests of cause, and nothing has yet been shown to hold up on new prompts against random components.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Rung</th><th>Neuron 483</th><th>The second name</th><th>Head L4H11</th></tr></thead><tbody><tr><td>5. It holds up</td><td>not tested</td><td>one prompt only</td><td>20 sequences, no random heads to compare</td></tr><tr><td>4. Patching it restores</td><td>not tested</td><td>100% of the answer back</td><td>not tested</td></tr><tr><td>3. Removing it hurts</td><td>not tested</td><td>not tested</td><td>loss 0.41 → 0.64</td></tr><tr><td>2. It contributes directly</td><td>pushes “Paris” by +0.17</td><td>not tested</td><td>not tested</td></tr><tr><td>1. It is active</td><td>fires at 3.22</td><td>not tested</td><td>99% of attention on the previous token</td></tr></tbody></table></div></div></details></figcaption>
+</figure>
+<!-- /visual -->
+<div class="col">
+  <p>Be careful with claims that rest only on the first two. <b>Labels from top examples are guesses</b>, since a neuron whose ten strongest examples mention France might really track something broader. A neuron can also fire hard without helping the answer, as Figure 3 shows, and self-repair can hide how much a part matters. My own examples have a limit too. <b>Figures 3 and 4 each come from a single prompt</b>, so they don’t support a general claim.</p>
+
+  <h2 id="s10"><span class="no">10</span><span class="nl">Where this leaves us</span></h2>
+  <p>Researchers use these tools together. The residual stream shows what each layer added, watching tools point to the parts that are busy, and interventions check which of those parts matter. For induction heads in small models, the whole chain has been worked out. For most behaviours in large models it hasn’t, so any answer to “what is the model doing?” is still partial.</p>
+  <p>To try these tools yourself, the <a href="https://transformerlensorg.github.io/TransformerLens/generated/demos/Main_Demo.html" target="_blank" rel="noopener noreferrer">TransformerLens main demo</a> walks through them in code, and Neel Nanda’s <a href="https://www.neelnanda.io/mechanistic-interpretability/quickstart-old" target="_blank" rel="noopener noreferrer">Mechanistic Interpretability Quickstart Guide</a> suggests where to start.</p>
+
+  <details class="appx" id="appendix-a"><summary>Appendix A: how the GPT-2 Small numbers were computed</summary><div class="appx-body">
+    <p>All real numbers come from one script, <code>exp/interp_gpt2.py</code>, run on a laptop CPU with TransformerLens 3.9 and its default weight processing. <b>Figure 3:</b> the prompt is fed without a beginning-of-text token (with one prepended, “London” edges ahead of “Paris”, 8.1% to 6.9%). A neuron’s direct push is its activation times its output weights, projected onto the unembedding column for “Paris” and divided by the final LayerNorm scale. Because the unembedding is centred, a push is relative to the average token. <b>Figure 4:</b> the residual stream entering each layer is patched at one position, and the restored share is (patched − corrupted) ÷ (clean − corrupted) on the logit difference; the clean and corrupted differences are +3.36 and −2.48. <b>Section 08:</b> 20 sequences of 50 random tokens, each repeated once. The strongest previous-token head is L4H11 and the strongest induction head L5H5. Replacing L4H11’s output with its mean cut L5H5’s induction score from 0.91 to 0.65 and raised the loss on the second copy from 0.41 to 0.64. Exact values are in the “method and data” notes under the figures.</p>
+  </div></details>
+
+  <h2 id="references">References</h2>
+  <ol class="refs">
+    <li id="ref-bricken2023">Bricken, Templeton, Batson, Chen, Jermyn, et al. (2023). Towards Monosemanticity: Decomposing Language Models With Dictionary Learning. Transformer Circuits Thread. <a href="https://transformer-circuits.pub/2023/monosemantic-features/index.html" target="_blank" rel="noopener noreferrer">transformer-circuits.pub/2023/monosemantic-features</a></li>
+    <li id="ref-elhage2021">Elhage, Nanda, Olsson, et al. (2021). A Mathematical Framework for Transformer Circuits. Transformer Circuits Thread. <a href="https://transformer-circuits.pub/2021/framework/index.html" target="_blank" rel="noopener noreferrer">transformer-circuits.pub/2021/framework</a></li>
+    <li id="ref-elhage2022">Elhage, Hume, Olsson, et al. (2022). Toy Models of Superposition. Transformer Circuits Thread. <a href="https://arxiv.org/abs/2209.10652" target="_blank" rel="noopener noreferrer">arXiv:2209.10652</a></li>
+    <li id="ref-geva2021">Geva, Schuster, Berant, Levy (2021). Transformer Feed-Forward Layers Are Key-Value Memories. EMNLP 2021. <a href="https://arxiv.org/abs/2012.14913" target="_blank" rel="noopener noreferrer">arXiv:2012.14913</a></li>
+    <li id="ref-heimersheim2024">Heimersheim &amp; Nanda (2024). How to use and interpret activation patching. <a href="https://arxiv.org/abs/2404.15255" target="_blank" rel="noopener noreferrer">arXiv:2404.15255</a></li>
+    <li id="ref-hendrycks2016">Hendrycks &amp; Gimpel (2016). Gaussian Error Linear Units (GELUs). <a href="https://arxiv.org/abs/1606.08415" target="_blank" rel="noopener noreferrer">arXiv:1606.08415</a></li>
+    <li id="ref-kantamneni2025">Kantamneni, Engels, Rajamanoharan, Tegmark, Nanda (2025). Are Sparse Autoencoders Useful? A Case Study in Sparse Probing. <a href="https://arxiv.org/abs/2502.16681" target="_blank" rel="noopener noreferrer">arXiv:2502.16681</a></li>
+    <li id="ref-mcgrath2023">McGrath, Rahtz, Kramár, Mikulik, Legg (2023). The Hydra Effect: Emergent Self-repair in Language Model Computations. <a href="https://arxiv.org/abs/2307.15771" target="_blank" rel="noopener noreferrer">arXiv:2307.15771</a></li>
+    <li id="ref-meng2022">Meng, Bau, Andonian, Belinkov (2022). Locating and Editing Factual Associations in GPT. NeurIPS 2022. <a href="https://arxiv.org/abs/2202.05262" target="_blank" rel="noopener noreferrer">arXiv:2202.05262</a></li>
+    <li id="ref-nostalgebraist2020">nostalgebraist (2020). interpreting GPT: the logit lens. LessWrong. <a href="https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens" target="_blank" rel="noopener noreferrer">lesswrong.com/posts/AcKRB8wDpdaN6v6ru</a></li>
+    <li id="ref-olsson2022">Olsson, Elhage, Nanda, et al. (2022). In-context Learning and Induction Heads. Transformer Circuits Thread. <a href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html" target="_blank" rel="noopener noreferrer">transformer-circuits.pub/2022/in-context-learning-and-induction-heads</a></li>
+    <li id="ref-park2024">Park, Choe, Veitch (2024). The Linear Representation Hypothesis and the Geometry of Large Language Models. ICML 2024. <a href="https://arxiv.org/abs/2311.03658" target="_blank" rel="noopener noreferrer">arXiv:2311.03658</a></li>
+    <li id="ref-wang2022">Wang, Variengien, Conmy, Shlegeris, Steinhardt (2022). Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small. <a href="https://arxiv.org/abs/2211.00593" target="_blank" rel="noopener noreferrer">arXiv:2211.00593</a></li>
+  </ol>
+</div>
+</main>
+
+<footer><div class="col">Figures 1 and 2 use made-up numbers. Figure 5 is schematic, with two measured numbers in its caption. All other numbers come from one run of GPT-2 Small (Appendix A).</div></footer>
+
+<script src="post.js?v=7e4cec8b"></script>
+<script>
+  Post.chrome();
+</script>
+</body>
+</html>

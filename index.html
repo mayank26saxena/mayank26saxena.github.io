@@ -147,7 +147,7 @@
 
 <header class="bar">
   <nav aria-label="Site">
-    <a href="/blog/">Research</a>
+    <a href="/research/">Research</a>
     <a href="/explainers/">Explainers</a>
     <a href="#papers">Publications</a>
     <a href="/assets/documents/MayankSaxena-Resume.pdf">Resume</a>
@@ -180,15 +180,15 @@
   <article class="feature" id="feature">
     <div>
       <p class="date">24 November 2026</p>
-      <h3><a href="/blog/connect-four-blocking-neurons/">How a Small Transformer Blocks a Vertical Threat in Connect Four</a></h3>
+      <h3><a href="/research/connect-four-blocking-neurons/">How a Small Transformer Blocks a Vertical Threat in Connect Four</a></h3>
       <p class="desc">We traced how a small transformer spots three stones stacked in a column and blocks the fourth.</p>
-      <a class="read" href="/blog/connect-four-blocking-neurons/">Read the post</a>
+      <a class="read" href="/research/connect-four-blocking-neurons/">Read the post</a>
     </div>
   </article>
 
   <!-- All posts except the newest, filled from blog/posts.json. -->
   <ul class="list" id="post-list" hidden></ul>
-  <p class="more"><a href="/blog/">All posts</a></p>
+  <p class="more"><a href="/research/">All posts</a></p>
 </section>
 
 <section id="papers" aria-labelledby="papers-h">
@@ -261,7 +261,7 @@
 
 </div>
 <script>
-  // The newest research post in blog/posts.json is featured; the next two are listed below it. Older posts are on /blog/.
+  // The newest research post in blog/posts.json is featured; the next two are listed below it. Older posts are on /research/.
   // New posts only need an entry in blog/posts.json (add a "result" with bars to show a chart on the card).
   (function () {
     var list = document.getElementById('post-list');
@@ -274,7 +274,7 @@
       posts = posts.filter(function (p) { return (p.type || 'research') === 'research'; })
         .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
       if (!posts.length) return;
-      var f = posts[0], url = '/blog/' + encodeURIComponent(f.slug) + '/', res = f.result;
+      var f = posts[0], url = '/research/' + encodeURIComponent(f.slug) + '/', res = f.result;
       var html = '<div><p class="date">' + full(f.date) + '</p><h3><a href="' + url + '">' + esc(f.title) + '</a></h3>' +
         '<p class="desc">' + esc(f.summary || f.description) + '</p><a class="read" href="' + url + '">Read the post</a></div>';
       if (res && res.bars) {
@@ -290,7 +290,7 @@
       posts = posts.slice(1, 3);
       if (!posts.length) return;
       list.innerHTML = posts.map(function (p) {
-        return '<li><span class="when">' + fmt(p.date) + '</span><div><p class="t"><a href="/blog/' + encodeURIComponent(p.slug) + '/">' +
+        return '<li><span class="when">' + fmt(p.date) + '</span><div><p class="t"><a href="/research/' + encodeURIComponent(p.slug) + '/">' +
           esc(p.title) + '</a></p><p class="by">' + esc(p.summary || p.description) + '</p></div></li>';
       }).join('');
       list.hidden = false;

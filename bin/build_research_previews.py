@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the summaries, links and previews on /blog/ (stored in blog/posts.json).
+"""Refresh the summaries, links and previews on /research/ (stored in blog/posts.json).
 
 Every number is read from the post's own data/figures.js. Run after a post's data changes:
     python3 bin/build_research_previews.py
@@ -13,7 +13,7 @@ GH = "https://github.com/mayank26saxena/"
 
 
 def figures(slug):
-    t = (BLOG / slug / "data/figures.js").read_text(encoding="utf-8")
+    t = (SITE / "research" / slug / "data/figures.js").read_text(encoding="utf-8")
     return json.JSONDecoder().raw_decode(t[t.index("{"):])[0]
 
 
@@ -36,7 +36,7 @@ BLUE, OCHRE = "#2563b0", "#d09017"
 ROWS = {
     "connect-four-blocking-neurons": {
         "summary": "We traced how a small transformer spots three stones stacked in a column and blocks the fourth.",
-        "links": [["Live demo", "/blog/connect-four-blocking-neurons/demo/"], ["Neuron atlas", "/blog/connect-four-blocking-neurons/atlas/"], ["Code", GH + "connect-four-neurons"]],
+        "links": [["Live demo", "/research/connect-four-blocking-neurons/demo/"], ["Neuron atlas", "/research/connect-four-blocking-neurons/atlas/"], ["Code", GH + "connect-four-neurons"]],
         "preview": {"title": "Three in a column", "states": ["Your threat", "Its reply"], "start": 0, "board": True},
     },
     "cross-lingual-safety-gap": {
@@ -65,7 +65,7 @@ if __name__ == "__main__":
     for p in posts:
         p.update(ROWS.get(p["slug"], {}))
     path.write_text(json.dumps(posts, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    page = SITE / "blog/index.html"
+    page = SITE / "research/index.html"
     page.write_bytes(fill_list(page, '<ul class="post-list">\n' + "\n".join(list_items(of_type(posts, "research"))) + "\n</ul>"))
     for p in posts:
         for b in p.get("preview", {}).get("bars", []):

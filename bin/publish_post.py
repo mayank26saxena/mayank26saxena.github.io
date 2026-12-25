@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["matplotlib"]
 # ///
-"""Publish any blog post into this site under /blog/<slug>/. One script for every post.
+"""Publish any blog post into this site under /research/<slug>/ or /explainers/<slug>/. One script for every post.
 
   uv run bin/publish_post.py SOURCE_DIR --slug SLUG --date YYYY-MM-DD    # first publish
   uv run bin/publish_post.py SOURCE_DIR --slug SLUG                      # republish (keeps the listed date)
@@ -13,19 +13,20 @@ The page is the single source of truth for its title (<h1>), list description (<
 
 What it does (it never commits or pushes):
   - copies every local file the page references (src/href), with content-hash ?v= cache busting, and removes files in
-    blog/SLUG/ that the page no longer loads; .json files are never copied unless referenced; linked local .html pages are
+    the post's folder that the page no longer loads; .json files are never copied unless referenced; linked local .html pages are
     copied with their own references, and SOURCE_DIR/publish-files.txt may list files the pages fetch at run time;
   - points the shared style files (tokens.css, charts.js; referenced as assets/... or ../assets/...) at blog/assets/,
     and stops if the project's copy differs from the site's (pass --update-shared to replace the site copy, which
     changes every post);
   - adds the site chrome when the page lacks it: breadcrumbs, favicons, canonical and link-preview tags;
   - writes the date in the page's meta line as month and year only ("October 2026");
-  - draws blog/SLUG/share.png (1200x630) from the kicker, title, description and the page's split colours;
-  - updates blog/posts.json, the post list on /blog/ (research) or /explainers/ (newest first, "Oct 2026"), and the
+  - draws the post's share.png (1200x630) from the kicker, title, description and the page's split colours;
+  - updates blog/posts.json, the post list on /research/ (research) or /explainers/ (newest first, "Oct 2026"), and the
     title of any homepage link to the post.
 
-Every post has a type, which decides its list page and breadcrumb: research posts are listed on /blog/ and the homepage;
-explainers only on /explainers/ (linked from the homepage nav). Post addresses stay /blog/SLUG/ for every type. The type
+Every post has a type, which decides its address, list page and breadcrumb: research posts are listed on /research/ and the homepage;
+explainers only on /explainers/ (linked from the homepage nav). Posts live at /research/SLUG/ or /explainers/SLUG/;
+blog/ holds only the shared style files, posts.json and forwarding pages for the old /blog/ addresses. The type
 is read from the kicker's last part, after the "·", unless --type is given:
   "... · explainer"                                           -> explainer
   anything else ("research note", "pre-specified study", ...) -> research
@@ -58,8 +59,8 @@ CRUMBS_CSS = """<style>
   .crumbs a:hover { color: var(--brand); text-decoration: underline; }
   header.top { padding-top: 44px; }
 </style>"""
-TYPES = {  # type -> (list page folder, breadcrumb name)
-    "research": ("blog", "Research"),
+TYPES = {  # type -> (folder of the list page and its posts, breadcrumb name)
+    "research": ("research", "Research"),
     "explainer": ("explainers", "Explainers"),
 }
 LIST_BLOCK = r"(<!-- posts:start[^>]*-->\n).*?(\n<!-- posts:end -->)"
@@ -140,21 +141,25 @@ def of_type(posts, k):
     return [p for p in posts if p.get("type", "research") == k]
 
 
+def address(p):
+    return f'/{TYPES[p.get("type", "research")][0]}/{p["slug"]}/'
+
+
 COMPACT = {"explainer"}  # list pages that show only titles, with no date or description
 
 
 def list_items(posts, compact=False):
     if compact:
-        return [f'<li><a href="/blog/{p["slug"]}/">{html.escape(p["title"])}</a></li>' for p in posts]
+        return [f'<li><a href="{address(p)}">{html.escape(p["title"])}</a></li>' for p in posts]
     return [research_item(p) for p in posts]
 
 
 def research_item(p):
-    """One row of /blog/. "summary", "links" and "preview" come from bin/build_research_previews.py; a post without them shows its description."""
+    """One row of /research/. "summary", "links" and "preview" come from bin/build_research_previews.py; a post without them shows its description."""
     e = html.escape
     links = "".join(f'<a href="{e(u)}">{e(n)}</a>' for n, u in p.get("links", []))
     text_part = (f'<div class="pl-text"><span class="pl-date">{date.fromisoformat(p["date"]).strftime("%b %Y")}</span>'
-                 f'<a class="pl-title" href="/blog/{p["slug"]}/">{e(p["title"])}</a>'
+                 f'<a class="pl-title" href="{address(p)}">{e(p["title"])}</a>'
                  f'<p class="pl-desc">{e(p.get("summary") or p["description"])}</p>' + (f'<p class="pl-links">{links}</p>' if links else "") + "</div>")
     return f'<li>{text_part}{preview_html(p["preview"]) if p.get("preview") else ""}</li>'
 
@@ -186,7 +191,7 @@ def fill_list(path, body):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("source", help="the post's folder in its project repo (contains index.html)")
-    ap.add_argument("--slug", required=True, help="URL name under /blog/, e.g. placeholder-names-privacy")
+    ap.add_argument("--slug", required=True, help="URL name under /research/ or /explainers/, e.g. placeholder-names-privacy")
     ap.add_argument("--date", help="date the post is listed under (YYYY-MM-DD; shown as month and year). Required the first time")
     ap.add_argument("--published", help="publication date for link previews (default: keep the current one, else --date)")
     ap.add_argument("--update-shared", action="store_true", help="replace blog/assets/ style files with the project's copies")
@@ -200,7 +205,6 @@ def main():
         sys.exit(f"{page_src} not found")
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", a.slug):
         sys.exit("slug: lowercase words joined by hyphens")
-    post = BLOG / a.slug
     posts = json.loads((BLOG / "posts.json").read_text()) if (BLOG / "posts.json").exists() else []
     entry = next((p for p in posts if p["slug"] == a.slug), None)
     listed = a.date or (entry and entry["date"])
@@ -213,6 +217,9 @@ def main():
     title = text(re.search(r"<h1>(.*?)</h1>", t, re.S).group(1))
     desc = html.unescape(re.search(r'<meta name="description" content="(.*?)">', t, re.S).group(1)).strip()
     kicker = text(re.search(r'<p class="kicker">(.*?)</p>', t, re.S).group(1))
+    ptype = a.type or post_type(kicker)
+    folder, name = TYPES[ptype]
+    post = SITE / folder / a.slug
     t = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title, quote=False)}</title>", t, count=1, flags=re.S)
 
     # local references: shared style files go to blog/assets/, everything else is copied next to the page. Linked local
@@ -223,7 +230,6 @@ def main():
 
     def localize(page_text, page_rel):
         base = (src / page_rel).parent
-        depth = len(Path(page_rel).parts) - 1
 
         def ref(m):
             attr, raw = m.group(1), m.group(2)
@@ -240,7 +246,7 @@ def main():
                                  f"project and re-check the page, or pass --update-shared to replace the site's copy.")
                     out[site_f] = proj_f.read_bytes()
                 b = out.get(site_f) or site_f.read_bytes()
-                return f'{attr}="{"../" * (depth + 1)}assets/{name}?v={h8(b)}"'
+                return f'{attr}="/blog/assets/{name}?v={h8(b)}"'
             if path.endswith("/"):
                 path += "index.html"
             f = (base / path).resolve()
@@ -277,15 +283,13 @@ def main():
     old_page = (post / "index.html").read_text(encoding="utf-8") if (post / "index.html").exists() else ""
     cur = re.search(r'article:published_time" content="([\d-]+)"', old_page)
     iso = a.published or (cur.group(1) if cur else listed)
-    url = f"{BASE}/blog/{a.slug}/"
+    url = f"{BASE}/{folder}/{a.slug}/"
     t = re.sub(r'(<meta name="description" content=".*?">)', lambda m: m.group(1) + "\n" + "\n".join(head_tags(url, title, desc, iso)), t, count=1, flags=re.S)
-    ptype = a.type or post_type(kicker)
-    folder, name = TYPES[ptype]
     crumb = CRUMB.format(folder=folder, name=name)
     if 'class="col crumbs"' not in t:
         t = t.replace("</head>", CRUMBS_CSS + "\n</head>", 1)
         t = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + crumb, t, count=1)
-    elif ptype != "research":  # an explainer's breadcrumb points to /explainers/ (research crumbs are left as the source has them)
+    else:  # point the breadcrumb at the list page for this type, whatever the source has
         t = re.sub(r'<div class="col crumbs">.*?</div>', lambda m: crumb, t, count=1, flags=re.S)
     month = f"{MONTHS[listed_d.month - 1]} {listed_d.year}"
     t = re.sub(r'(<div class="meta">.*?)(?:\d{1,2} )?(?:' + "|".join(MONTHS) + r") \d{4}", lambda m: m.group(1) + month, t, count=1, flags=re.S)
@@ -317,10 +321,10 @@ def main():
     posts = ([] if entry else [new]) + [new if p["slug"] == a.slug else p for p in posts]
     posts = sorted(posts, key=lambda p: p["date"], reverse=True)
     out[BLOG / "posts.json"] = (json.dumps(posts, indent=2, ensure_ascii=False) + "\n").encode()
-    for k, (folder, _) in TYPES.items():
-        out[SITE / folder / "index.html"] = fill_list(SITE / folder / "index.html", '<ul class="post-list">\n' + "\n".join(list_items(of_type(posts, k), compact=k in COMPACT)) + "\n</ul>")
+    for k, (d, _) in TYPES.items():
+        out[SITE / d / "index.html"] = fill_list(SITE / d / "index.html", '<ul class="post-list">\n' + "\n".join(list_items(of_type(posts, k), compact=k in COMPACT)) + "\n</ul>")
     home = (SITE / "index.html").read_text(encoding="utf-8")
-    home = re.sub(rf'(<h[1-4][^>]*><a href="/blog/{a.slug}/">)[^<]*(</a>)', lambda m: m.group(1) + html.escape(title, quote=False) + m.group(2), home)
+    home = re.sub(rf'(<h[1-4][^>]*><a href="/{folder}/{a.slug}/">)[^<]*(</a>)', lambda m: m.group(1) + html.escape(title, quote=False) + m.group(2), home)
     out[SITE / "index.html"] = home.encode()
 
     changed = [p for p, b in out.items() if (b is None and p.exists()) or (b is not None and (not p.exists() or p.read_bytes() != b))]
@@ -334,7 +338,7 @@ def main():
         else:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(out[p])
-    print(f"{'updated' if changed else 'no changes for'} /blog/{a.slug}/ · listed {listed_d.strftime('%b %Y')} · review with git diff, then commit and push")
+    print(f"{'updated' if changed else 'no changes for'} /{folder}/{a.slug}/ · listed {listed_d.strftime('%b %Y')} · review with git diff, then commit and push")
 
 
 if __name__ == "__main__":

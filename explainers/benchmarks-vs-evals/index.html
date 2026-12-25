@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Difference Between Benchmarks and Evals</title>
+<meta name="author" content="Mayank Saxena">
+<meta name="description" content="What benchmarks and evals each measure, when to use which, and six steps to build an eval for your own product.">
+<link rel="canonical" href="https://mayank26saxena.github.io/explainers/benchmarks-vs-evals/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Difference Between Benchmarks and Evals">
+<meta property="og:description" content="What benchmarks and evals each measure, when to use which, and six steps to build an eval for your own product.">
+<meta property="og:url" content="https://mayank26saxena.github.io/explainers/benchmarks-vs-evals/">
+<meta property="og:image" content="https://mayank26saxena.github.io/explainers/benchmarks-vs-evals/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Mayank Saxena">
+<meta property="article:published_time" content="2026-12-05">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Difference Between Benchmarks and Evals">
+<meta name="twitter:description" content="What benchmarks and evals each measure, when to use which, and six steps to build an eval for your own product.">
+<meta name="twitter:image" content="https://mayank26saxena.github.io/explainers/benchmarks-vs-evals/share.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/assets/tokens.css?v=0f4674ea">
+<style>
+  .be-flow li:not(:last-child)::after { content: ""; position: absolute; left: 50%; bottom: -18px; width: 2px; height: 14px; background: rgb(179, 185, 184); }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 26px 0 34px; }
+  ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 20px 0; margin: 0; border-top: 1px solid var(--rule); }
+  ol.steps > li:last-child { border-bottom: 1px solid var(--rule); }
+  ol.steps > li::before { content: counter(s); grid-row: 1 / span 3; font: 600 20px/1.3 var(--mono); color: var(--brand); }
+  ol.steps h3 { font: 650 18px/1.4 var(--sans); letter-spacing: -.01em; margin: 0 0 6px; }
+  ol.steps p { grid-column: 2; font: 16px/1.6 var(--sans); margin: 0; }
+  @media (max-width: 640px) { ol.steps > li { grid-template-columns: 30px minmax(0, 1fr); } }
+  .aside { font: 15px/1.6 var(--sans); color: var(--ink-2); background: var(--card); border-left: 3px solid var(--c-soft); padding: 12px 16px; margin: 4px 0px 22px; }
+  @media (max-width: 640px) {
+  .tbl-wrap { overflow-x: auto; }
+  }
+  ol.refs a { white-space: normal; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) {
+  * { animation: auto ease 0s 1 normal none running none !important; transition: none !important; }
+  }
+</style>
+<style>
+  .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .crumbs a:hover { color: var(--brand); text-decoration: underline; }
+  header.top { padding-top: 44px; }
+</style>
+</head>
+<body>
+<div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/explainers/">Explainers</a></div>
+<header class="top"><div class="col">
+  <p class="kicker">Evaluating models · explainer</p>
+  <h1>The Difference Between <span class="hi">Benchmarks and Evals</span></h1>
+  <p class="standfirst">What each one measures, when to use which, and how to build an eval for your own product.</p>
+  <div class="meta"><span><b>Mayank Saxena</b></span><span>Essay, based on a talk</span></div>
+</div></header>
+
+<main>
+<div class="col">
+  <p class="aside">This is a write-up of a talk I gave to a team that works with real-world data.</p>
+
+
+  <p>Suppose you’re building an assistant that answers farmers’ questions in Swahili, over a phone. You need a model, so you pick one near the top of a public leaderboard. The leaderboard shows how it did on a shared set of questions, and your farmers may ask for something quite different.</p>
+  <p><b>A benchmark tells you which model is better in general. An eval tells you whether your product works for your users.</b> The two words are often used as synonyms, but you need both kinds of test.</p>
+
+  <h2 id="s01"><span class="no">01</span><span class="nl">What a benchmark is</span></h2>
+  <p>A <b>benchmark</b> is a shared exam for AI models. It has a <b>fixed test set</b> (the same questions for every model), an <b>answer key</b> (the correct answer to each question) and <b>one metric</b>, a single way of scoring. The metric is most often accuracy, the share of questions answered correctly.</p>
+  <p>Before benchmarks, there was no fair way to compare models. Each lab showed its own best demos, picked by hand to make its model look good. Two labs could each claim the better model, and nobody could check. With a shared exam everyone answers the same questions and is scored the same way, so the numbers can be put side by side.</p>
+  <p>Well-known examples include MMLU, multiple-choice questions across many school and professional subjects (<a class="cite" href="#ref-hendrycks2021">Hendrycks et al. 2021</a>); GPQA Diamond, hard graduate-level science questions (<a class="cite" href="#ref-rein2023">Rein et al. 2023</a>); and SWE-bench Verified, fixing real bugs in open-source code (<a class="cite" href="#ref-jimenez2024">Jimenez et al. 2024</a>).</p>
+  <p>Benchmarks are useful for tracking progress and shortlisting models. But a score also reflects decisions made by the people who wrote the exam: which questions to ask, what counts as a correct answer and how to mark it. If they had decided differently, the same model could have scored higher or lower.</p>
+
+  <h2 id="s02"><span class="no">02</span><span class="nl">A close look at AgroBench</span></h2>
+  <p>If you were choosing a model for the farming assistant, AgroBench is the kind of test you’d look at. It’s a benchmark for agriculture (<a class="cite" href="#ref-shinoda2025">Shinoda et al. 2025</a>). Its seven tasks cover identifying crop diseases, pests and weeds; advising on crop management and disease management; using farm machinery; and traditional farming practice. The questions come with images, and every question has five answer choices. The overall score is accuracy averaged across the seven tasks.</p>
+  <p>With five choices, guessing at random scores about 19% in the paper’s own random-choice row. GPT-4o scored about 73% overall and Gemini 1.5 Pro about 72%, both far above chance.</p>
+  <p>The benchmark also includes a human comparison. Twenty-eight agriculture students each answered 20 questions, and each question was answered by two students, giving 560 responses across 280 questions. They could use a book or a translator to look up word meanings, but not search the web. Their average accuracy was about 37%.</p>
+</div>
+<!-- visual:agro --><style>
+.vb { display: grid; font: 13px/1.35 var(--sans); align-items: center; column-gap: 16px; } .vb .h { font-weight: 650; padding-bottom: 6px; align-self: end; } .vb .h small { display: block; font: 400 12px/1.35 var(--sans); color: var(--muted); }
+.vb .l { color: var(--ink-2); padding: 4px 0; } .vb .l small { display: block; font-size: 11.5px; color: var(--muted); } .vb .l.on { color: var(--ink); font-weight: 650; }
+.vb .c { display: flex; align-items: center; gap: 7px; min-width: 0; } .vb .c i { display: block; height: 13px; flex: none; min-width: 1px; border-radius: 1px; background: #aeb6bd; } .vb .c.on i { background: var(--accent); }
+.vb .c span { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; } .vb .c.on span { color: var(--ink); }
+@media (max-width: 640px) { .vb { font-size: 12px; column-gap: 9px; } .vb .h { font-size: 12px; } .vb .h small { font-size: 10.5px; } .vb .c { gap: 4px; } .vb .c span { font-size: 10.5px; } }
+.vb.ag { grid-template-columns: 190px 1fr; } .vb.ag .c i { height: 18px; } @media (max-width: 640px) { .vb.ag { grid-template-columns: 128px 1fr; } }
+</style>
+<figure class="fig wide" id="fig1">
+  <p class="fig-title" style="margin-bottom:16px">On AgroBench, the best models score about twice as well as agriculture students</p>
+  <div class="vb ag"><div class="l">GPT-4o</div><div class="c on"><i style="width:calc((100% - 46px) * 0.7345)"></i><span>73%</span></div><div class="l">Gemini 1.5 Pro</div><div class="c on"><i style="width:calc((100% - 46px) * 0.7224)"></i><span>72%</span></div><div class="l">Agriculture students<small>280-question subset, no web search</small></div><div class="c "><i style="width:calc((100% - 46px) * 0.3679)"></i><span>37%</span></div><div class="l">Random guessing</div><div class="c "><i style="width:calc((100% - 46px) * 0.1903)"></i><span>19%</span></div></div>
+  <figcaption><b>Figure 1:</b> Overall accuracy across the seven tasks, with five answer choices per question, from the AgroBench paper (Table 2). The student score is a rough reference point, not a head-to-head match.<details class="setup"><summary></summary><div class="body"><div class="tbl-wrap"><table class="data"><thead><tr><th>Who</th><th>Accuracy</th></tr></thead><tbody><tr><td>GPT-4o</td><td>73.45%</td></tr><tr><td>Gemini 1.5 Pro</td><td>72.24%</td></tr><tr><td>Agriculture students</td><td>36.79%</td></tr><tr><td>Random guessing</td><td>19.03%</td></tr></tbody></table></div></div></details></figcaption>
+</figure>
+<!-- /visual -->
+<div class="col">
+  <p>So the best models score roughly twice as well as agriculture students. That’s a real result, and it means these models have absorbed a lot of agricultural knowledge in the form this exam tests.</p>
+  <p>The exam has limits, though. Some of the images are lab photos, used where licensed photos from real fields were scarce. A leaf on a clean bench looks nothing like a leaf in a farmer’s phone photo, half in shadow, next to three other plants. The questions were written by an author with a PhD in agriculture and reviewed by others with agriculture degrees. That’s a normal way to build a dataset, but it does mean a small team decided what counts as a correct answer for everyone who uses the benchmark.</p>
+  <p>The format is artificial too. A real farmer won’t send five options, one of which is right. They’ll send a blurry photo and a question in their own words.</p>
+  <p>None of this makes AgroBench a bad benchmark. <b>A score is only as good as the questions and the answer key</b>, and these were chosen by someone else for a general purpose, without your users in mind.</p>
+
+  <h2 id="s03"><span class="no">03</span><span class="nl">What an eval is</span></h2>
+  <p>An <b>eval</b> (short for evaluation) is a test for your own product. It covers the whole system you’ve built, on the work your users bring to it. It has four parts:</p>
+  <ol class="steps">
+    <li><h3>A set of questions</h3><p>Inputs that look like what your users send.</p></li>
+    <li><h3>The AI’s answers</h3><p>Produced by your full product, not the bare model. That includes your instructions to the model (the <em>prompt</em>), any documents it looks things up in, and any filters around it.</p></li>
+    <li><h3>A grader</h3><p>A person, a rule or another AI model that decides whether each answer is acceptable. When the grader is another model, it is called an <em>AI judge</em>.</p></li>
+    <li><h3>A score</h3><p>The results added up into numbers you can track over time.</p></li>
+  </ol>
+  <p>For the farming assistant, the questions would be short, informal messages in Swahili, sometimes with a photo. The grader could be an agronomist who speaks Swahili, and the score would track how often the advice is correct and how often it’s unsafe, such as a wrong pesticide dose. No public benchmark covers that combination of users, crops and language.</p>
+</div>
+<div class="col">
+  <h2 id="s04"><span class="no">04</span><span class="nl">Side by side</span></h2>
+  <div class="tbl-wrap"><table class="plain">
+    <thead><tr><th></th><th>Benchmark</th><th>Eval</th></tr></thead>
+    <tbody>
+      <tr><td>What it tests</td><td>The model</td><td>Your whole product</td></tr>
+      <tr><td>Who it is for</td><td>Everyone</td><td>Your users</td></tr>
+      <tr><td>Who writes it</td><td>Researchers</td><td>You, with local experts</td></tr>
+      <tr><td>The question it answers</td><td>Which model is better?</td><td>Does it work for my users?</td></tr>
+    </tbody>
+  </table></div>
+  <p>The two also have different jobs. Researchers write a benchmark to compare models fairly. You write an eval, with people who know your users, to decide whether you can ship.</p>
+  <p>A model can do well on one test and poorly on another that looks similar. In my own research, two open chat models refused far fewer harmful requests in Hindi than when the same requests were in English (<a class="cite" href="#ref-saxena2026">Saxena 2026</a>). A test written only in English would have missed that.</p>
+
+  <h2 id="s05"><span class="no">05</span><span class="nl">How to build your own eval</span></h2>
+  <p>You don’t need a research lab for this. You need a clear idea of your users, and access to people who know the domain and the language.</p>
+  <ol class="steps">
+    <li><h3>Pick the tasks</h3><p>List what your product has to do, in plain terms. Give each task its own section and its own score, even if no benchmark covers it.</p></li>
+    <li><h3>Write the inputs</h3><p>Collect questions that look like what your users send, including their phrasing, typos and photos. Real messages, with personal details removed, are the best source. If you write your own, have native speakers and domain experts write or review them.</p></li>
+    <li><h3>Write the expected outputs</h3><p>Describe a good answer to each input. It can be an exact answer, or a list of what the reply must and must not contain. Have your experts agree on it before anyone sees a model’s replies.</p></li>
+    <li><h3>Check the quality</h3><p>Ask a second person to review a sample. Remove questions that are ambiguous or that your experts disagree on. A small, clean set is more useful than a large, noisy one.</p></li>
+    <li><h3>Keep it private and versioned</h3><p>Keep the questions off the internet, so they don’t end up in a model’s training data. Number each version of the eval and record which version produced each score.</p></li>
+    <li><h3>Pick metrics and run it</h3><p>Choose a few numbers that match your tasks. Run the eval every time you change the model, the prompt or the documents. For safety, track refusals of harmful requests (higher is better) and of harmless ones (lower is better), because a model that refuses everything would look perfect on the first number alone.</p></li>
+  </ol>
+
+  <h2 id="s06"><span class="no">06</span><span class="nl">Which one to use</span></h2>
+  <p>Use benchmarks to shortlist. They’re a fair, cheap way to see which models are strong in general. Then decide with an eval built from your users’ real requests, in their language, and graded by people who know the domain.</p>
+  <p>For the farming assistant, you could use AgroBench to pick two or three models, then test each one inside your product on real questions in Swahili, graded by an agronomist who speaks the language.</p>
+  <p>In my experience, the hard part of building that test is the people. You need native speakers who can write natural inputs and read the replies, and domain experts who can say what a correct answer is. If you want better evals, start by finding them.</p>
+  <!-- DECK LINK: add a closing line linking the talk slides here before publishing -->
+
+  <h2 id="references">References</h2>
+  <ol class="refs">
+    <li id="ref-hendrycks2021">Hendrycks, Burns, Basart, Zou, Mazeika, Song, Steinhardt (2021). Measuring Massive Multitask Language Understanding. ICLR 2021. <a href="https://arxiv.org/abs/2009.03300" target="_blank" rel="noopener noreferrer">arXiv:2009.03300</a></li>
+    <li id="ref-jimenez2024">Jimenez, Yang, Wettig, Yao, Pei, Press, Narasimhan (2024). SWE-bench: Can Language Models Resolve Real-World GitHub Issues? ICLR 2024. <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">arXiv:2310.06770</a>. SWE-bench Verified is a human-checked subset of it.</li>
+    <li id="ref-rein2023">Rein, Hou, Stickland, Petty, Pang, Dirani, Michael, Bowman (2023). GPQA: A Graduate-Level Google-Proof Q&amp;A Benchmark. <a href="https://arxiv.org/abs/2311.12022" target="_blank" rel="noopener noreferrer">arXiv:2311.12022</a></li>
+    <li id="ref-shinoda2025">Shinoda, Inoue, Kataoka, Onishi, Ushiku (2025). AgroBench: Vision-Language Model Benchmark in Agriculture. <a href="https://arxiv.org/abs/2507.20519" target="_blank" rel="noopener noreferrer">arXiv:2507.20519</a></li>
+    <li id="ref-saxena2026">Saxena (2026). AI Chatbots Refuse Harmful Requests Less Often in Hindi. <a href="/research/cross-lingual-safety-gap/">mayank26saxena.github.io/research/cross-lingual-safety-gap</a></li>
+  </ol>
+</div>
+</main>
+
+<footer><div class="col">An essay based on a talk. AgroBench numbers are from its paper.</div></footer>
+
+<script src="post.js?v=4b3b8010"></script>
+<script>Post.chrome();</script>
+</body>
+</html>
