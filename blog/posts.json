@@ -2,7 +2,7 @@
   {
     "slug": "how-attention-works",
     "title": "How Attention Works",
-    "description": "Attention is how a language model lets one word use the words before it. A visual guide to queries, keys, values and heads, and to what a model loses without them, with real measurements from Qwen3-4B.",
+    "description": "How a language model lets one word use the words before it, shown on a real sentence read by Qwen3-4B.",
     "date": "2026-12-25",
     "type": "explainer"
   },
