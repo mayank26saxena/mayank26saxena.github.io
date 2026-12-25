@@ -1,5 +1,12 @@
 [
   {
+    "slug": "how-attention-works",
+    "title": "How Attention Works",
+    "description": "Attention is how a language model lets one word use the words before it. A visual guide to queries, keys, values and heads, and to what a model loses without them, with real measurements from Qwen3-4B.",
+    "date": "2026-12-25",
+    "type": "explainer"
+  },
+  {
     "slug": "why-ai-answers-differ",
     "title": "Why Language Models Are Non-Deterministic",
     "description": "Why a chatbot can answer the same question differently each time.",
