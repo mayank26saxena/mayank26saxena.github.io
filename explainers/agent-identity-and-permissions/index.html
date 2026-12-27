@@ -213,6 +213,7 @@ if (!still) new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) retur
 <!-- /visual -->
 <div class="col">
   <p>The outer <code>act</code> is whoever is calling now, and the nested one is the agent that came before. RFC 8693 says nested actors are informational and can’t be used in access decisions. So if a particular agent should get less access than others, the authorization server has to apply that limit when it issues token B. The API can’t do it from the nested claim.</p>
+  <p>Transaction tokens, another IETF draft (<a class="cite" href="#ref-txn">Tulshibagwale et al. 2026</a>), carry the user and request context between services inside one trust domain. <a class="cite" href="#ref-raut">Raut 2026</a> proposes adding an <code>agentic_ctx</code> claim that records which agent started the chain, which one acted most recently and how many agent hops there have been. Unlike nested <code>act</code>, services can use it in access decisions.</p>
   <p>On every request, the receiving service verifies the signature, issuer, audience and expiry (<a class="cite" href="https://www.rfc-editor.org/rfc/rfc9068#section-4" target="_blank" rel="noopener noreferrer">RFC 9068, section 4</a>). Then it checks that the scope covers the action.</p>
 
   <h2 id="s05"><span class="no">05</span><span class="nl">Managing permissions well</span></h2>
@@ -240,7 +241,9 @@ if (!still) new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) retur
     <li id="ref-rfc9700"><a href="https://www.rfc-editor.org/rfc/rfc9700" target="_blank" rel="noopener noreferrer">RFC 9700</a>. Best Current Practice for OAuth 2.0 Security. Lodderstedt, Bradley, Labunets, Fett, 2025.</li>
     <li id="ref-aims">Kasselman, Lombardo, Rosomakho, et al. (2026). AI Identity Management System (AIMS). IETF Internet-Draft, work in progress. <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/" target="_blank" rel="noopener noreferrer">draft-ietf-wimse-aims-01</a></li>
     <li id="ref-mcp">Model Context Protocol (2026). Authorization, version 2026-07-28. <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener noreferrer">modelcontextprotocol.io</a></li>
+    <li id="ref-raut">Raut (2026). Transaction Tokens For Agents. IETF Internet-Draft, work in progress. <a href="https://datatracker.ietf.org/doc/draft-araut-oauth-transaction-tokens-for-agents/" target="_blank" rel="noopener noreferrer">draft-araut-oauth-transaction-tokens-for-agents-03</a></li>
     <li id="ref-south">South, Nagabhushanaradhya, Dissanayaka, et al. (2025). Identity Management for Agentic AI. OpenID Foundation. <a href="https://arxiv.org/abs/2510.25819" target="_blank" rel="noopener noreferrer">arXiv:2510.25819</a></li>
+    <li id="ref-txn">Tulshibagwale, Fletcher, Kasselman (2026). Transaction Tokens. IETF Internet-Draft, work in progress. <a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-transaction-tokens/" target="_blank" rel="noopener noreferrer">draft-ietf-oauth-transaction-tokens-11</a></li>
   </ol>
 </div>
 </main>
