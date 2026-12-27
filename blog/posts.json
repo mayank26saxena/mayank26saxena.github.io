@@ -1,5 +1,12 @@
 [
   {
+    "slug": "agent-identity-and-permissions",
+    "title": "Agent Identity and Permissions",
+    "description": "A basic introduction to how AI agents get an identity of their own, and how that decides what they are allowed to do.",
+    "date": "2026-12-27",
+    "type": "explainer"
+  },
+  {
     "slug": "how-attention-works",
     "title": "How Attention Works",
     "description": "How a language model lets one word use the words before it, shown on a real sentence read by Qwen3-4B.",

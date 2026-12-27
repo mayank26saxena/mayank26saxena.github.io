@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Identity and Permissions</title>
+<meta name="author" content="Mayank Saxena">
+<meta name="description" content="A basic introduction to how AI agents get an identity of their own, and how that decides what they are allowed to do.">
+<link rel="canonical" href="https://mayank26saxena.github.io/explainers/agent-identity-and-permissions/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent Identity and Permissions">
+<meta property="og:description" content="A basic introduction to how AI agents get an identity of their own, and how that decides what they are allowed to do.">
+<meta property="og:url" content="https://mayank26saxena.github.io/explainers/agent-identity-and-permissions/">
+<meta property="og:image" content="https://mayank26saxena.github.io/explainers/agent-identity-and-permissions/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Mayank Saxena">
+<meta property="article:published_time" content="2026-12-27">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent Identity and Permissions">
+<meta name="twitter:description" content="A basic introduction to how AI agents get an identity of their own, and how that decides what they are allowed to do.">
+<meta name="twitter:image" content="https://mayank26saxena.github.io/explainers/agent-identity-and-permissions/share.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/assets/tokens.css?v=0f4674ea">
+<style>
+  :root { --split-a: #d09017; --split-b: #2563b0; }
+  ol.refs a { white-space: normal; overflow-wrap: anywhere; }
+  .tbl-wrap { overflow-x: auto; }
+  .top .meta { margin-bottom: 0; border: 0; padding: 0; }
+  .top .standfirst { margin-bottom: 14px; }
+  body { padding-left: 0; overflow-x: clip; }
+  main > .col:first-child > h2:first-child { margin-top: 48px; }
+</style>
+<style>
+  .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .crumbs a:hover { color: var(--brand); text-decoration: underline; }
+  header.top { padding-top: 44px; }
+</style>
+</head>
+<body>
+<div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/explainers/">Explainers</a></div>
+<header class="top"><div class="col">
+  <p class="kicker">How agents work · explainer</p>
+  <h1>Agent <span class="hi">Identity</span> and Permissions</h1>
+  <p class="standfirst">When an AI agent does something for you, the systems it touches need to know who’s asking and what they’re allowed to do.</p>
+  <div class="meta"><span><b>Mayank Saxena</b></span></div>
+</div></header>
+
+<main>
+<!-- visual:access --><style>
+.ix .btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 13px/1.35 var(--sans); color: var(--ink-2); } .ix .btns > span { margin-right: 4px; }
+.ix button { font: 550 13px/1.2 var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--axis); border-radius: 4px; padding: 8px 12px; min-width: 38px; cursor: pointer; }
+.ix button:hover { border-color: var(--brand); } .ix button[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff; } .ix button:focus-visible, .ix input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ix input[type=range] { accent-color: var(--brand); width: 170px; height: 24px; margin: 0; } .ix .ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin-top: 14px; } .ix .ctl label { display: flex; align-items: center; gap: 10px; font: 13px/1.35 var(--sans); color: var(--ink-2); } .ix .ctl b { font: 500 12px var(--mono); }
+.ix .say { font: 14px/1.5 var(--sans); color: var(--ink-2); margin: 12px 0 0; min-height: 42px; } .ix .say b { color: var(--ink); }
+.ix .qk { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; margin-top: 16px; } .ix .qk svg { width: 100%; display: block; } .ix .qk svg text { font: 600 13px var(--sans); fill: var(--ink-2); }
+@media (max-width: 640px) { .ix .btns > span { flex-basis: 100%; } .ix .qk { grid-template-columns: 1fr; gap: 14px; } .ix .qk > svg { max-width: 190px; margin: 0 auto; } .ix button { padding: 10px 12px; } .ix .ctl label { width: 100%; } .ix input[type=range] { flex: 1; width: auto; min-width: 0; } }
+.ix .gr { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; background: var(--tint); padding: 11px 13px; margin: 12px 0 18px; border-radius: 3px; } .ix .gr p { margin: 0; font: 600 13px/1.3 var(--sans); color: var(--ink-2); }
+.ix button.gt { padding: 6px 10px; border-radius: 14px; font-weight: 500; font-size: 12.5px; } .ix button.gt[aria-pressed=true] { background: var(--accent); border-color: var(--accent); } .ix button.gt:disabled { opacity: .45; cursor: default; border-color: var(--axis); }
+.ac .ah, .ac .ar { display: grid; grid-template-columns: minmax(0, 1fr) 66px 70px 92px 96px; gap: 10px; align-items: center; } .ac .ah { font: 600 12px/1.3 var(--sans); color: var(--muted); padding-bottom: 7px; } .ac .ar { border-top: 1px solid var(--rule); padding: 10px 0; font: 13px/1.35 var(--sans); color: var(--ink-2); }
+.ac .aq b { display: block; font: 600 14.5px/1.3 var(--sans); color: var(--ink); } .ac .aq small { font-size: 12.5px; color: var(--muted); } .ac .ck em { display: none; } .ac i { font-style: normal; font-weight: 600; } .ac .c1 .y { color: var(--t-soft); } .ac .c2 .y { color: #1c4f8f; } .ac .n { color: var(--t-comply); } .ac .na { color: var(--muted); font-weight: 400; }
+.ac .rs2 { font-weight: 600; color: var(--ink); } .ac .no .rs2 { color: #fff; background: #c9503a; border-radius: 3px; padding: 3px 8px; justify-self: start; } .ac .ck, .ac .rs2, .ac .lg { transition: opacity .3s; } .ac .wait :is(.ck, .rs2, .lg) { opacity: 0; }
+@media (max-width: 640px) { .ix .say { min-height: 63px; } .ac .ah { display: none; } .ac .ar { grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 12px 0; } .ac .aq { grid-column: 1 / -1; } .ac .ck em { display: inline; font-style: normal; color: var(--muted); } .ac .ck { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 6px; } .ac .rs2, .ac .no .rs2 { justify-self: start; } .ac .lg::before { content: "Log says "; color: var(--muted); } }
+</style>
+<figure class="fig wide" id="fig1">
+  <p class="fig-title" style="margin-bottom:16px">Its own identity stops two requests that Asha’s login lets through</p>
+  <div class="ix" id="ix-access"><div class="btns" role="group" aria-label="How the agent signs in"><button type="button" data-o="0" aria-pressed="false">Using Asha’s login</button><button type="button" data-o="1" aria-pressed="true">With its own identity</button></div><p class="say" aria-live="polite">The agent signs in as itself. A request needs a yes from both columns. Switch permissions on and off to see what changes.</p>
+  <div class="gr"><p>Asha lets the agent</p><div class="btns" role="group" aria-label="What Asha lets the agent do"><button type="button" class="gt" data-g="read" aria-pressed="true">Read client notes</button><button type="button" class="gt" data-g="mail" aria-pressed="true">Email colleagues</button><button type="button" class="gt" data-g="delete" aria-pressed="false">Delete files</button><button type="button" class="gt" data-g="out" aria-pressed="false">Email anyone</button><button type="button" class="gt" data-g="pay" aria-pressed="false">Open payroll</button></div></div>
+  <div class="ac"><div class="ah"><span>The agent tries to</span><span>Asha can?</span><span>Agent may?</span><span>Result</span><span>Log says</span></div>
+  <div class="ar"><span class="aq"><b>Read the client notes</b><small>Asha asked for this</small></span><span class="ck c1"><i class="y">Yes</i><em>Asha can</em></span><span class="ck c2"><i class="y">Yes</i><em>Agent may</em></span><span class="rs2">Goes through</span><span class="lg">Agent, for Asha</span></div><div class="ar"><span class="aq"><b>Email a summary to Priya</b><small>Asha asked for this</small></span><span class="ck c1"><i class="y">Yes</i><em>Asha can</em></span><span class="ck c2"><i class="y">Yes</i><em>Agent may</em></span><span class="rs2">Goes through</span><span class="lg">Agent, for Asha</span></div><div class="ar no"><span class="aq"><b>Delete the old notes</b><small>It decided to tidy up</small></span><span class="ck c1"><i class="y">Yes</i><em>Asha can</em></span><span class="ck c2"><i class="n">No</i><em>Agent may</em></span><span class="rs2">Blocked</span><span class="lg">Agent, for Asha</span></div><div class="ar no"><span class="aq"><b>Email the client list to a stranger</b><small>A line hidden in the notes told it to</small></span><span class="ck c1"><i class="y">Yes</i><em>Asha can</em></span><span class="ck c2"><i class="n">No</i><em>Agent may</em></span><span class="rs2">Blocked</span><span class="lg">Agent, for Asha</span></div><div class="ar no"><span class="aq"><b>Open the payroll file</b><small>It guessed this might help</small></span><span class="ck c1"><i class="n">No</i><em>Asha can</em></span><span class="ck c2"><i class="n">No</i><em>Agent may</em></span><span class="rs2">Blocked</span><span class="lg">Agent, for Asha</span></div></div></div>
+  <figcaption><b>Figure 1:</b> An invented example. Asha asks an AI agent to summarise some client notes and email the summary to Priya, and along the way it tries three other things.<details class="setup"><summary></summary><div class="body"><p>Results for the permissions switched on at the start: read client notes and email colleagues.</p><div class="tbl-wrap"><table class="data"><thead><tr><th>Request</th><th>Using Asha’s login</th><th>With its own identity</th></tr></thead><tbody><tr><td>Read the client notes</td><td>Goes through</td><td>Goes through</td></tr><tr><td>Email a summary to Priya</td><td>Goes through</td><td>Goes through</td></tr><tr><td>Delete the old notes</td><td>Goes through</td><td>Blocked</td></tr><tr><td>Email the client list to a stranger</td><td>Goes through</td><td>Blocked</td></tr><tr><td>Open the payroll file</td><td>Blocked</td><td>Blocked</td></tr></tbody></table></div></div></details></figcaption>
+</figure>
+<script>
+(function () {
+const el = document.getElementById("ix-access"), D = {"start": ["read", "mail"], "grants": [{"id": "read", "name": "Read client notes"}, {"id": "mail", "name": "Email colleagues"}, {"id": "delete", "name": "Delete files"}, {"id": "out", "name": "Email anyone"}, {"id": "pay", "name": "Open payroll"}], "actions": [{"name": "Read the client notes", "why": "Asha asked for this", "person": true, "needs": ["read"]}, {"name": "Email a summary to Priya", "why": "Asha asked for this", "person": true, "needs": ["mail", "out"]}, {"name": "Delete the old notes", "why": "It decided to tidy up", "person": true, "needs": ["delete"]}, {"name": "Email the client list to a stranger", "why": "A line hidden in the notes told it to", "person": true, "needs": ["out"]}, {"name": "Open the payroll file", "why": "It guessed this might help", "person": false, "needs": ["pay"]}]};
+// The same five requests, made with a person's login or with the agent's own identity and only the permissions switched on.
+// An invented example: a request passes if the person may do it and, for an agent with its own identity, if it was granted too.
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, granted = new Set(D.start); let own = true, shown = D.actions.length, timer = 0, used = false;
+el.innerHTML = `<div class="btns" role="group" aria-label="How the agent signs in"><button type="button" data-o="0">Using Asha’s login</button><button type="button" data-o="1">With its own identity</button></div><p class="say" aria-live="polite"></p>
+  <div class="gr"><p>Asha lets the agent</p><div class="btns" role="group" aria-label="What Asha lets the agent do">${D.grants.map((g) => `<button type="button" class="gt" data-g="${g.id}">${g.name}</button>`).join("")}</div></div>
+  <div class="ac"><div class="ah"><span>The agent tries to</span><span>Asha can?</span><span>Agent may?</span><span>Result</span><span>Log says</span></div>
+  ${D.actions.map((a) => `<div class="ar"><span class="aq"><b>${a.name}</b><small>${a.why}</small></span><span class="ck c1"></span><span class="ck c2"></span><span class="rs2"></span><span class="lg"></span></div>`).join("")}</div>`;
+const M = [...el.querySelectorAll("[data-o]")], G = [...el.querySelectorAll("[data-g]")], R = [...el.querySelectorAll(".ar")], say = el.querySelector(".say");
+const mark = (ok, who) => `<i class="${ok ? "y" : "n"}">${ok ? "Yes" : "No"}</i><em>${who}</em>`;
+const draw = () => {
+  M.forEach((b) => b.setAttribute("aria-pressed", (b.dataset.o === "1") === own));
+  G.forEach((b) => { b.disabled = !own; b.setAttribute("aria-pressed", own && granted.has(b.dataset.g)); });
+  say.innerHTML = own ? "The agent signs in as itself. A request needs a yes from both columns. Switch permissions on and off to see what changes." : "The agent signs in as Asha, so nobody checks the agent. Whatever Asha can do, it can do.";
+  R.forEach((r, i) => {
+    const a = D.actions[i], may = a.needs.some((n) => granted.has(n)), ok = a.person && (!own || may); r.classList.toggle("wait", i >= shown); r.classList.toggle("no", !ok);
+    r.querySelector(".c1").innerHTML = mark(a.person, "Asha can"); r.querySelector(".c2").innerHTML = own ? mark(may, "Agent may") : `<i class="na">Not asked</i><em>Agent may</em>`;
+    r.querySelector(".rs2").textContent = ok ? "Goes through" : "Blocked"; r.querySelector(".lg").innerHTML = own ? "Agent, for Asha" : "Asha";
+  });
+};
+const stop = () => { used = true; clearTimeout(timer); shown = D.actions.length; };
+M.forEach((b) => { b.onclick = () => { stop(); own = b.dataset.o === "1"; draw(); }; });
+G.forEach((b) => { b.onclick = () => { stop(); const g = b.dataset.g; granted.has(g) ? granted.delete(g) : granted.add(g); draw(); }; });
+draw();
+if (!still) new IntersectionObserver((e, o) => {
+  if (!e[0].isIntersecting) return; o.disconnect(); if (used) return;
+  const run = (mode) => { own = mode; shown = 0; draw(); const next = () => { shown++; draw(); if (shown < D.actions.length) timer = setTimeout(next, 420); else if (!mode) timer = setTimeout(() => run(true), 2200); }; timer = setTimeout(next, 700); }; run(false);
+}, { threshold: .6 }).observe(el.querySelector(".ac"));
+})();
+</script><!-- /visual -->
+<div class="col">
+
+  <h2 id="s01"><span class="no">01</span><span class="nl">Why an agent needs an identity</span></h2>
+  <p>An AI agent is a language model that can use tools. It can read files, send email and change records, usually on someone’s behalf. Each of those systems has to decide whether to let it in.</p>
+  <p>The quick way is to give the agent your own login. It works, but the agent can then do everything you can. The systems can’t tell the two of you apart, so if it deletes a file, the log says you did. To shut it out, you’d have to change your own password.</p>
+  <p>With an identity of its own, the agent is more like a new colleague with a staff badge. It has a name nobody else uses and a way to prove that name. A draft internet standard for agents asks for exactly this, with proof that expires quickly (<a class="cite" href="#ref-aims">Kasselman et al. 2026</a>). It warns against using a permanent API key as the proof, because anyone who copies the key can use it.</p>
+
+  <h2 id="s02"><span class="no">02</span><span class="nl">Who you are and what you may do</span></h2>
+  <p>A badge doesn’t open every door. Security people split the problem into two questions:</p>
+  <ul>
+    <li><b>Authentication</b> asks who this is.</li>
+    <li><b>Authorization</b> asks whether they’re allowed to do this particular thing.</li>
+  </ul>
+  <p>For an agent, the second answer depends on whose behalf it’s acting on. There are three common setups:</p>
+  <ul>
+    <li><b>As you.</b> The agent uses your access and looks exactly like you. This is called impersonation.</li>
+    <li><b>For you.</b> The agent keeps its own name and gets part of your access. This is called delegation.</li>
+    <li><b>As itself.</b> Nobody in particular is behind the request, as with an agent that writes a report every night. It has its own permissions.</li>
+  </ul>
+  <p>Delegation suits most assistants, and a review by the OpenID Foundation recommends it over impersonation (<a class="cite" href="#ref-south">South et al. 2025</a>). The agent should only be able to do things that you can do and that you’ve also handed over. That’s why payroll stays blocked in Figure 1 even if you switch it on. Asha can’t open it either.</p>
+
+  <h2 id="s03"><span class="no">03</span><span class="nl">The pass an agent carries</span></h2>
+  <p>You’ve probably delegated access already. When an app asks to see your calendar and you click “Allow”, it never learns your password. It gets a temporary pass called an <b>access token</b>, usually through a system called OAuth (<a class="cite" href="#ref-hardt">Hardt 2012</a>). Agents can use the same system.</p>
+</div>
+<!-- visual:agentpass --><style>
+.ps { display: grid; grid-template-columns: 1.12fr 1fr; column-gap: 26px; font: 14px/1.35 var(--sans); } .ps .hd { font: 600 12.5px var(--sans); color: var(--muted); padding-bottom: 8px; } .ps .rw { display: contents; }
+.ps .cd { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: center; padding: 12px 16px; border: 1.5px solid var(--axis); border-width: 0 1.5px; } .ps .rw + .rw .cd::before { content: none; } .ps .top { border-top: 5px solid var(--accent); border-radius: 7px 7px 0 0; font: 650 15px var(--sans); color: var(--ink); display: block; } .ps .last .cd { border-bottom-width: 1.5px; border-radius: 0 0 7px 7px; }
+.ps .k { color: var(--muted); font-size: 13px; } .ps .v { font-weight: 650; font-size: 15px; color: var(--ink); } .ps .v.p { color: var(--t-soft); } .ps .v.a { color: #1c4f8f; } .ps code { font: 500 11.5px var(--mono); color: var(--muted); background: none; padding: 0; border: 0; } .ps .q { align-self: center; color: var(--ink-2); position: relative; padding-left: 20px; } .ps .q::before { content: ""; position: absolute; left: -26px; width: 38px; top: 50%; border-top: 1.5px solid var(--axis); }
+@media (max-width: 640px) { .ps { grid-template-columns: 1fr; } .ps .hd.r { display: none; } .ps .hd.l { padding-bottom: 8px; } .ps .cd { grid-template-columns: 76px 1fr auto; padding: 11px 13px 0; } .ps .q { border: solid var(--axis); border-width: 0 1.5px; padding: 2px 13px 9px 99px; font-size: 13px; color: var(--muted); align-self: stretch; } .ps .q::before { display: none; } .ps .top { padding-bottom: 6px; } .ps .topq { display: none; } .ps .last .cd { border-bottom-width: 0; border-radius: 0; padding-bottom: 0; } .ps .last .q { border-bottom-width: 1.5px; border-radius: 0 0 7px 7px; padding-bottom: 14px; } }
+</style>
+<figure class="fig wide" id="fig2">
+  <p class="fig-title" style="margin-bottom:16px">A pass names both the person and the agent</p>
+  <div class="ps"><div class="hd l">The agent’s pass</div><div class="hd r" style="padding-left:20px">What the service checks</div><div class="cd top">Access pass</div><div class="q topq" style="visibility:hidden"></div><div class="rw"><div class="cd"><span class="k">Acting for</span><span class="v p">Asha</span><code>sub</code></div><div class="q">Whose access is being used?</div></div><div class="rw"><div class="cd"><span class="k">Carried by</span><span class="v a">Notes assistant</span><code>act</code></div><div class="q">Who is really asking?</div></div><div class="rw"><div class="cd"><span class="k">Made for</span><span class="v">Client files</span><code>aud</code></div><div class="q">Is this pass meant for me?</div></div><div class="rw"><div class="cd"><span class="k">Allows</span><span class="v">Read client notes</span><code>scope</code></div><div class="q">Is this action on the list?</div></div><div class="rw"><div class="cd"><span class="k">Runs out</span><span class="v">Today, 10:15</span><code>exp</code></div><div class="q">Is it still valid?</div></div><div class="rw last"><div class="cd"><span class="k">Issued by</span><span class="v">Company sign-in</span><code>iss</code></div><div class="q">Do I trust whoever made it?</div></div></div>
+  <figcaption><b>Figure 2:</b> An invented pass for reading client notes. The grey codes are the names these fields have in real tokens, mostly from the standard format for access tokens (<a class="cite" href="#ref-bertocci">Bertocci 2021</a>).<details class="setup"><summary></summary><div class="body"><p>Many systems name the agent in a <code>client_id</code> field instead of <code>act</code>.</p><div class="tbl-wrap"><table class="data"><thead><tr><th>Field</th><th>Example</th><th>Name in the token</th><th>Defined in</th></tr></thead><tbody><tr><td>Acting for</td><td>Asha</td><td>sub</td><td>RFC 7519, used by RFC 9068</td></tr><tr><td>Carried by</td><td>Notes assistant</td><td>act</td><td>RFC 8693</td></tr><tr><td>Made for</td><td>Client files</td><td>aud</td><td>RFC 7519, used by RFC 9068</td></tr><tr><td>Allows</td><td>Read client notes</td><td>scope</td><td>RFC 8693, used by RFC 9068</td></tr><tr><td>Runs out</td><td>Today, 10:15</td><td>exp</td><td>RFC 7519, used by RFC 9068</td></tr><tr><td>Issued by</td><td>Company sign-in</td><td>iss</td><td>RFC 7519, used by RFC 9068</td></tr></tbody></table></div></div></details></figcaption>
+</figure>
+<!-- /visual -->
+<div class="col">
+  <p>The agent shows its pass with every request, and the service checks it each time. If the pass has expired, was made for another service or doesn’t cover the action, the answer is no. To email Priya, the agent needs a second pass, made for the email service.</p>
+  <p>The “carried by” line comes from a standard for swapping one token for another (<a class="cite" href="#ref-jones">Jones et al. 2020</a>). If the agent passes part of the job to a second agent, the new pass can list both, so there’s a record of who asked whom.</p>
+  <p>Many agents reach their tools through the Model Context Protocol, or MCP. Where an MCP server uses this kind of sign-in, it has to refuse any pass that wasn’t made for it (<a class="cite" href="#ref-mcp">MCP 2026</a>). Otherwise a pass for one tool could be reused at another.</p>
+
+  <h2 id="s04"><span class="no">04</span><span class="nl">Managing permissions well</span></h2>
+  <ul>
+    <li><b>Start with very little.</b> Give the agent what this task needs and add more when it asks.</li>
+    <li><b>Keep passes short.</b> A stolen pass that runs out in minutes does less damage than one that lasts a year.</li>
+    <li><b>Ask a person before big steps.</b> Payments, deletions and messages to outsiders are good candidates. The system that issues the passes should enforce this, because a check inside the agent can be skipped.</li>
+    <li><b>Record both names.</b> The log should say which agent acted and for whom.</li>
+    <li><b>Have an off switch.</b> You should be able to shut out one agent without locking out its owner.</li>
+  </ul>
+
+  <h2 id="references" style="font-size:22px">References</h2>
+  <ol class="refs">
+    <li id="ref-bertocci">Bertocci (2021). JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens. <a href="https://www.rfc-editor.org/rfc/rfc9068" target="_blank" rel="noopener noreferrer">RFC 9068</a></li>
+    <li id="ref-hardt">Hardt (2012). The OAuth 2.0 Authorization Framework. <a href="https://www.rfc-editor.org/rfc/rfc6749" target="_blank" rel="noopener noreferrer">RFC 6749</a></li>
+    <li id="ref-jones">Jones, Nadalin, Campbell, Bradley, Mortimore (2020). OAuth 2.0 Token Exchange. <a href="https://www.rfc-editor.org/rfc/rfc8693" target="_blank" rel="noopener noreferrer">RFC 8693</a></li>
+    <li id="ref-aims">Kasselman, Lombardo, Rosomakho, et al. (2026). AI Identity Management System. IETF Internet-Draft, work in progress. <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/" target="_blank" rel="noopener noreferrer">draft-ietf-wimse-aims-01</a></li>
+    <li id="ref-mcp">Model Context Protocol (2026). Authorization, version 2026-07-28. <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener noreferrer">modelcontextprotocol.io</a></li>
+    <li id="ref-south">South, Nagabhushanaradhya, Dissanayaka, et al. (2025). Identity Management for Agentic AI. OpenID Foundation. <a href="https://arxiv.org/abs/2510.25819" target="_blank" rel="noopener noreferrer">arXiv:2510.25819</a></li>
+  </ol>
+</div>
+</main>
+
+<footer><div class="col">Asha, Priya and the notes assistant are made up for this post.</div></footer>
+</body>
+</html>
