@@ -1,5 +1,12 @@
 [
   {
+    "slug": "how-residual-connections-work",
+    "title": "How Residual Connections Work",
+    "description": "Why each layer of a language model adds to what came before, and what happens when that link is cut, shown on Qwen3-4B.",
+    "date": "2026-12-28",
+    "type": "explainer"
+  },
+  {
     "slug": "agent-identity-and-permissions",
     "title": "Agent Identity and Permissions",
     "description": "A basic introduction to how AI agents get an identity of their own, and how that decides what they are allowed to do.",
