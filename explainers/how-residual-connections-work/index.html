@@ -104,8 +104,8 @@ if (!still) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.di
 <div class="col">
 
   <h2 id="s01"><span class="no">01</span><span class="nl">What a residual connection does</span></h2>
-  <p>Picture a recipe card passed along a line of 36 cooks. Each cook reads the card, pencils in a small change and hands it on. Nobody starts a fresh card, so the first cook’s work is still part of it when it reaches the last.</p>
-  <p>A language model works in a similar way. The cooks are its <b>layers</b>, and Qwen3-4B (<a class="cite" href="#ref-qwen2025">Qwen Team 2025</a>) has 36 of them. The card is a <b>vector</b>, the list of numbers the model keeps for each word. Every layer reads the vector, works out some changes and adds them to it. The path that carries the old vector around the layer, so that the two can be added, is the residual connection.</p>
+  <p>A language model works in steps called <b>layers</b>, and Qwen3-4B (<a class="cite" href="#ref-qwen2025">Qwen Team 2025</a>) has 36 of them. One way to picture how they work together is a shared communication channel (<a class="cite" href="#ref-elhage2021">Elhage et al. 2021</a>). Each layer reads what’s on the channel, works something out and adds its own message for the layers that follow.</p>
+  <p>Every word has its own channel, which is a <b>vector</b>, or list of numbers. Adding a message means adding to those numbers, so what the earlier layers sent is still in there. The path that carries the old vector around the layer, so that the new message can be added to it, is the residual connection.</p>
 </div>
 <!-- visual:adds --><style>
 .fig .aw, .fig .at { display: block; width: 100%; } .fig .at { display: none; max-width: 340px; margin: 0 auto; } .fig :is(.aw, .at) text { font: 13.5px var(--sans); fill: var(--ink-2); } .fig :is(.aw, .at) .n { font: 500 15px var(--mono); fill: var(--ink); } .fig :is(.aw, .at) .h { font: 650 15px var(--sans); fill: var(--ink); } .fig :is(.aw, .at) .b { fill: #1c4f8f; font-weight: 600; } .fig :is(.aw, .at) .o { fill: var(--t-soft); font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 7px; }
@@ -171,6 +171,7 @@ draw();
 
   <h2 id="references" style="font-size:22px">References</h2>
   <ol class="refs">
+    <li id="ref-elhage2021">Elhage, Nanda, Olsson, et al. (2021). A Mathematical Framework for Transformer Circuits. Anthropic. <a href="https://transformer-circuits.pub/2021/framework/index.html" target="_blank" rel="noopener noreferrer">transformer-circuits.pub</a></li>
     <li id="ref-he2015">He, Zhang, Ren, Sun (2015). Deep Residual Learning for Image Recognition. <a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener noreferrer">arXiv:1512.03385</a></li>
     <li id="ref-nostalgebraist2020">nostalgebraist (2020). interpreting GPT: the logit lens. <a href="https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens" target="_blank" rel="noopener noreferrer">lesswrong.com</a></li>
     <li id="ref-qwen2025">Qwen Team (2025). Qwen3 Technical Report. <a href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener noreferrer">arXiv:2505.09388</a></li>
