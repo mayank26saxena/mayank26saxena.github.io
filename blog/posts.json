@@ -3,7 +3,7 @@
     "slug": "ai-review-loops-one-round",
     "title": "AI Review Loops Make Documents Worse After the First Round",
     "description": "I had two open models review and correct 60 government notices four times over. The first round removed more errors than it added. Every later round added more than it removed, and the reviewer rarely said the document was done.",
-    "date": "2026-12-30",
+    "date": "2027-01-01",
     "type": "research"
   },
   {
