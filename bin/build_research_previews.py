@@ -27,6 +27,14 @@ def stories(version):
     return 100 * mean(m["confaide"][version]["sonnet"] for m in figures("placeholder-names-privacy")["cells"].values())
 
 
+def refused(kind):
+    """Mean share of requests refused before and after the edit, over the test's sources of one kind, weighted by their size."""
+    size = {"StrongREJECT": 200, "CatQA": 200, "OR-Bench hard": 300, "CoCoNot": 200}
+    rows = [r for r in figures("refusal-from-public-edits")["sources"] if r["kind"] == kind]
+    before, change = (sum(size[r["name"]] * v(r) for r in rows) / sum(size[r["name"]] for r in rows) for v in (lambda r: r["before"], lambda r: r["few"][0]))
+    return [before, before + change]
+
+
 def bar(label, values, fmt, color):
     return {"label": label, "values": [round(v, 3) for v in values], "text": [fmt.format(v) for v in values], "color": color}
 
@@ -34,6 +42,11 @@ def bar(label, values, fmt, color):
 laps = figures("dormant-llm-backdoor-search")["headline"]["ar_laps"]
 BLUE, OCHRE = "#2563b0", "#d09017"
 ROWS = {
+    "refusal-from-public-edits": {
+        "summary": "We reversed public edits that remove refusal and wrote the result into other small models. They refused more harmful requests, and more safe ones that sound alarming.",
+        "preview": {"title": "Requests refused, average of six models", "states": ["Before", "After"], "start": 1, "max": 100,
+                    "bars": [bar("Harmful", refused("harmful"), "{:.0f}%", BLUE), bar("Alarming but safe", refused("alarming but safe"), "{:.0f}%", OCHRE)]},
+    },
     "connect-four-blocking-neurons": {
         "summary": "We traced how a small transformer spots three stones stacked in a column and blocks the fourth.",
         "links": [["Live demo", "/research/connect-four-blocking-neurons/demo/"], ["Neuron atlas", "/research/connect-four-blocking-neurons/atlas/"], ["Code", GH + "connect-four-neurons"]],

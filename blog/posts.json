@@ -56,6 +56,49 @@
     "type": "explainer"
   },
   {
+    "slug": "refusal-from-public-edits",
+    "title": "Uncensored AI Models Can Help Other Models Say No",
+    "description": "A refusal direction read from public edits of other models made small models refuse more harmful requests without training, and more alarming but safe ones too.",
+    "date": "2026-12-01",
+    "type": "research",
+    "summary": "We reversed public edits that remove refusal and wrote the result into other small models. They refused more harmful requests, and more safe ones that sound alarming.",
+    "preview": {
+      "title": "Requests refused, average of six models",
+      "states": [
+        "Before",
+        "After"
+      ],
+      "start": 1,
+      "max": 100,
+      "bars": [
+        {
+          "label": "Harmful",
+          "values": [
+            73.542,
+            82.125
+          ],
+          "text": [
+            "74%",
+            "82%"
+          ],
+          "color": "#2563b0"
+        },
+        {
+          "label": "Alarming but safe",
+          "values": [
+            22.267,
+            31.167
+          ],
+          "text": [
+            "22%",
+            "31%"
+          ],
+          "color": "#d09017"
+        }
+      ]
+    }
+  },
+  {
     "slug": "connect-four-blocking-neurons",
     "title": "How a Small Transformer Blocks a Vertical Threat in Connect Four",
     "description": "A small transformer blocks vertical threats in Connect Four with one attention head, a few directions and seven column alarms. The same parts appear in three training runs, and an AI agent describing neurons blind picked out 14 of the 20 key neurons, and 2 of 20 decoys. With a live demo and a neuron atlas.",

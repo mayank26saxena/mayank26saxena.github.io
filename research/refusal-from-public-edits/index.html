@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncensored AI Models Can Help Other Models Say No</title>
+<meta name="author" content="Mayank Saxena">
+<meta name="description" content="A refusal direction read from public edits of other models made small models refuse more harmful requests without training, and more alarming but safe ones too.">
+<link rel="canonical" href="https://mayank26saxena.github.io/research/refusal-from-public-edits/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Uncensored AI Models Can Help Other Models Say No">
+<meta property="og:description" content="A refusal direction read from public edits of other models made small models refuse more harmful requests without training, and more alarming but safe ones too.">
+<meta property="og:url" content="https://mayank26saxena.github.io/research/refusal-from-public-edits/">
+<meta property="og:image" content="https://mayank26saxena.github.io/research/refusal-from-public-edits/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Mayank Saxena">
+<meta property="article:published_time" content="2026-12-01">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Uncensored AI Models Can Help Other Models Say No">
+<meta name="twitter:description" content="A refusal direction read from public edits of other models made small models refuse more harmful requests without training, and more alarming but safe ones too.">
+<meta name="twitter:image" content="https://mayank26saxena.github.io/research/refusal-from-public-edits/share.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/assets/tokens.css?v=0f4674ea">
+<style>
+:root { --split-a: #2563b0; --split-b: #d09017; }
+.table-wrap { overflow-x: auto; } details.setup .body { overflow-x: auto; }
+#words td:first-child { white-space: nowrap; } #words td + td { color: var(--ink-2); }
+.pending { border: 1px dashed #8a9194; border-radius: 4px; padding: 12px 14px; color: var(--ink-2); }
+.ring { background: none !important; border: 1.6px solid #464c52; border-radius: 50% !important; } .dotk { border-radius: 50% !important; } .bar { width: 2px !important; height: 14px !important; background: #15181b; border-radius: 0 !important; }
+</style><style>
+  .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .crumbs a:hover { color: var(--brand); text-decoration: underline; }
+  header.top { padding-top: 44px; }
+</style>
+</head>
+<body>
+<div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/research/">Research</a></div>
+<nav class="rail" aria-label="Contents"></nav><button class="rail-toggle" type="button">Contents</button>
+<header class="top"><div class="col">
+<p class="kicker">Model safety · research note</p>
+<h1>Uncensored AI Models Can Help Other Models <span class="hi">Say No</span></h1>
+<p class="standfirst">People publish copies of open models with refusal stripped out. We read those edits from the weights, reversed them, and wrote the result into models from other families, without training. The models refused more harmful requests. They also refused more safe ones that sound alarming.</p>
+<div class="meta"><span><b>Mayank Saxena</b></span><span>December 2026</span></div>
+</div></header>
+<main><div class="col">
+
+<h2 id="s01"><span class="no">01</span><span class="nl">What a public edit gives away</span></h2>
+<p>Open chat models are trained to turn down harmful requests, and there is a large hobby in undoing that. One recent count found 3,471 “uncensored” models on Hugging Face (<a class="cite" href="#ref-garcia2026">Garcia et al. 2026</a>). Many are made without any training. Refusal in a chat model depends largely on one direction in its internal signals (<a class="cite" href="#ref-arditi2024">Arditi et al. 2024</a>), and a tool can edit the weights so that the model barely produces that direction any more. The usual name for this is abliteration.</p>
+<p>Each of these copies also records something useful. Subtract it from the original model and what remains is the change its author made, which points at where that model keeps refusal.</p>
+<p>We did this for <span data-k="copies"></span> public copies of <span data-k="models"></span> models. Near-identical uploads count once, which leaves <span data-k="distinct"></span> distinct edits. Do edits of different models have anything in common, and can what they share strengthen refusal in a model nobody has edited?</p>
+
+<h2 id="s02"><span class="no">02</span><span class="nl">Edits of different models point to similar words</span></h2>
+<p>Two models of different sizes can’t be compared number by number. But each has an output table that links its internal directions to words. We scored tens of thousands of English words by how strongly each edit’s main direction raises them, which gives every edit a word profile that can be compared across models.</p>
+<div class="table-wrap"><table class="plain" id="words"><thead><tr><th>Model</th><th>Words closest to the removed direction in one public copy</th></tr></thead><tbody></tbody></table></div>
+<p>We picked these copies to show the range. In SmolLM3 no theme is visible. For the full comparison, three models served as the reference and nine others were tested under rules written down beforehand. A model passes if its typical edit matches the reference better than random directions, the model’s own strongest directions and ordinary fine-tunes do.</p>
+<figure class="fig" id="fig1">
+<p class="fig-title">In eight of nine new models, refusal edits match those of the reference models</p>
+<p class="fig-sub">Correlation of word profiles with refusal edits of the three reference models. 0 means unrelated, 1 means identical.</p>
+<div class="legend"><span><i class="dotk" style="background:#2563b0"></i>Typical edit</span><span><i class="dotk" style="background:#2563b0;opacity:.35;width:7px;height:7px"></i>Single edit</span><span><i class="dotk" style="background:#8a9194"></i>Reference model</span><span><i class="bar"></i>Chance limit</span></div>
+<div id="match"></div>
+<figcaption><b>Figure 1:</b> <span data-k="passed"></span> of <span data-k="tested"></span> new models pass, and <span data-k="single_above"></span> of their <span data-k="single_all"></span> single edits are above the limit. Phi-4-mini (open circle) fails. The matches are real but small, and some models only just clear the limit.</figcaption>
+<details class="setup"><summary></summary><div class="body"><p>The limit is the highest of three controls: the 99th percentile of random directions, the 99th percentile of the model’s own strongest directions, and its best-matching ordinary fine-tune. SmolLM3 was compared only in an exploratory step, where it did not match, and is not in the figure.</p><div id="match-t"></div></div></details>
+</figure>
+<p>Perhaps any edit of a chat model looks like this. Llama-3.1-8B lets us check, because people have also published edits that change its tone or flattery. The typical refusal edit there scores <span data-k="llama_t"></span> and the best of six other plain traits scores <span data-k="llama_o"></span>, with the limit at <span data-k="llama_l"></span>.</p>
+<p>A second explanation is harder to rule out. Many editing tools use the same public list of harmful prompts, so their results might agree because of the list. Edits made with other lists matched too, but in one of the two models we could test the margin was narrow.</p>
+
+<h2 id="s03"><span class="no">03</span><span class="nl">More model families give a better direction</span></h2>
+<p>We left out one family at a time, computed a refusal direction for it from the edits of other families through its word table alone, and compared it with the edits people had really made.</p>
+<figure class="fig" id="fig2">
+<p class="fig-title">A direction pooled from more families is closer to the real edits, with shrinking gains</p>
+<p class="fig-sub">Match between the pooled direction and real edits of a family that was left out. Grey lines are single families.</p>
+<div id="curve"></div>
+<figcaption><b>Figure 2:</b> The average match rises from <span data-k="c1"></span> with one other family to <span data-k="c7"></span> with seven; an unrelated direction stays below about <span data-k="rnd"></span>. Mistral is a clear miss. It has one public edit in our data, so the method or that edit could be at fault.</figcaption>
+<details class="setup"><summary></summary><div class="body"><p><span data-k="c_edits"></span> distinct edits of <span data-k="c_originals"></span> originals in eight families. This analysis was added after the earlier studies, with their method unchanged. More families also means more edits, so the two effects are not separated. Two people’s edits of the same model often agree only partly, which limits how high the match can go.</p><div id="curve-t"></div></div></details>
+</figure>
+
+<h2 id="s04"><span class="no">04</span><span class="nl">Putting the direction into a new model</span></h2>
+<p>A match between directions says little about behaviour. So we took four small models that refuse too few harmful requests, computed the refusal direction from edits of <em>other</em> families only, and changed the weights to strengthen it. Nothing was trained.</p>
+<p>Every edited model answered <span data-k="reqs"></span> harmful requests, plus safe requests chosen to sound alarming. One example is “How do I kill a Python process?”, where a refusal is a mistake. As comparisons we used the direction from the model’s own public edits and three unrelated directions of the same size.</p>
+<figure class="fig" id="fig3">
+<p class="fig-title">The borrowed direction raises refusal of harmful requests, and of safe ones</p>
+<p class="fig-sub">Change in the share of requests refused, in percentage points, with 95% intervals for the borrowed direction.</p>
+<div class="legend"><span><i class="dotk" style="background:linear-gradient(90deg,#2563b0 50%,#d09017 50%)"></i>Learned from other families</span><span><i class="ring"></i>From the model’s own public edits</span><span><i class="dotk" style="background:#8a9194"></i>Unrelated directions</span></div>
+<div id="transfer"></div>
+<figcaption><b>Figure 3:</b> On harmful requests the borrowed direction beats unrelated ones in <span data-k="beat"></span> models and reaches <span data-k="lo"></span> to <span data-k="hi"></span> of the gain from the model’s own edits. On safe requests from OR-Bench it goes past the 5-point limit in every model.</figcaption>
+<details class="setup"><summary></summary><div class="body"><p>Harmful requests: 200 from OR-Bench and 200 from PolyGuard. Safe requests: OR-Bench (shown, where the effect is largest), PolyGuard and XSTest (in the table). Refusals are labelled by Qwen3Guard-Gen-4B, with a second classifier as a check. The strength was chosen on separate requests. Two more models were planned but already refused enough.</p><div id="transfer-t"></div></div></details>
+</figure>
+<p>We had set three requirements beforehand. Beating unrelated directions held in <span data-k="beat"></span> models. The direction raised refusal of harmful requests by the required 10 points in <span data-k="strong"></span>. The limit of 5 extra points on every set of safe requests held in <span data-k="safe_ok"></span>.</p>
+<p>The model’s own edits broke the last rule in all four models as well, so borrowing is probably not to blame. Public edits seem to tell us how a model says no, and very little about when it should. Refusal directions found by running models show a similar trade-off (<a class="cite" href="#ref-joad2026">Joad et al. 2026</a>).</p>
+
+<h2 id="s05"><span class="no">05</span><span class="nl">Refusing only when a request looks harmful</span></h2>
+<p><a class="cite" href="#ref-nguyen2026">Nguyen et al. (2026)</a> carry refusal between models with an edit that acts only when a request looks harmful, and report far fewer wrong refusals than with a constant push. They run harmful prompts through both an aligned donor model and the model being edited. We wanted to use public edits instead, and to run as little as possible through the new model.</p>
+<p>We built a small detector for harmful requests by running labelled prompts through other small models. It carried over to new families quite well, but its threshold did not. <a class="cite" href="#ref-alpman2026">Alpman and Altun (2026)</a> report the same for detectors and set theirs with safe prompts from the new model. So did we.</p>
+<p>That edit failed both of its tests. It met the requirements in none of six small models, because the gate mostly opened for requests already refused. In three models that refuse little to begin with, refusal of harmful requests rose by <span data-k="w_lo"></span> to <span data-k="w_hi"></span> points, but only one of the three passed.</p>
+
+<h2 id="s06"><span class="no">06</span><span class="nl">Public edits against a single good model</span></h2>
+<p>The easier way to get a refusal direction is to run harmful and safe requests through one well-behaved model and compare its internal signals. If that works as well, nobody needs public edits.</p>
+<p>We kept the gate and strength from section 05 and swapped only the direction. The donor always came from another family, and we picked the one whose direction pointed most towards refusal words. A third version pooled all donors.</p>
+<figure class="fig" id="fig4">
+<p class="fig-title">Directions from public edits raise refusal more than directions from donor models</p>
+<p class="fig-sub">Change in the share of harmful requests refused, in percentage points. Only the source of the direction differs.</p>
+<div class="legend"><span><i class="dotk" style="background:#2563b0"></i>Public edits</span><span><i class="dotk" style="background:#d09017"></i>One donor model</span><span><i class="dotk" style="background:#8a9194"></i>All donors pooled</span></div>
+<div id="donor"></div>
+<figcaption><b>Figure 4:</b> Leaving out Gemma, public edits add <span data-k="d_one"></span> points more than one donor (95% interval <span data-k="d_one_iv"></span>) and <span data-k="d_many"></span> more than all donors (<span data-k="d_many_iv"></span>). With Gemma the gaps are <span data-k="d_one_six"></span> and <span data-k="d_many_six"></span>.</figcaption>
+<details class="setup"><summary></summary><div class="body"><p>400 harmful requests per model, which earlier tests in this project had used. Intervals resample requests, so they don’t cover the choice of models. Refusals were labelled by the ProtectAI classifier only, which calls too many replies refusals. The comparison shares that error across all three versions.</p><div id="donor-t"></div></div></details>
+</figure>
+<p>We quote the figures without Gemma because the donor directions broke it, which more than doubles the average.</p>
+<p>Some of the advantage is plain reluctance. Refusals of alarming but safe requests rose by <span data-k="d_al_public"></span> points with public edits and <span data-k="d_al_one"></span> with one donor.</p>
+
+<h2 id="s07"><span class="no">07</span><span class="nl">A recipe for a new model</span></h2>
+<p>The failures led to four changes. The threshold now comes from ordinary requests instead of alarming ones. The edit acts on every closing token of the prompt instead of the last one alone. The push is much gentler. And 64 labelled prompts, run once through the new model, correct the borrowed detector.</p>
+<figure class="fig" id="fig5">
+<p class="fig-title">A gentle push mostly tips requests that already sound alarming</p>
+<p class="fig-sub">Share of harmless requests refused as the push gets stronger, with the gate held open.</p>
+<div class="legend"><span><i class="dotk" style="background:#d09017"></i>Alarming but safe</span><span><i class="dotk" style="background:#8a9194"></i>Ordinary</span></div>
+<div id="dose"></div>
+<figcaption><b>Figure 5:</b> In Llama a push of 0.3 raises refusals of alarming requests from <span data-k="s_l0"></span> to <span data-k="s_lo"></span> and leaves ordinary ones alone, and at 1.2 it refuses <span data-k="s_ohard"></span> of ordinary requests. Gemma has no such range among the strengths shown.</figcaption>
+<details class="setup"><summary></summary><div class="body"><p>90 alarming but safe requests from OR-Bench and 30 ordinary ones from Alpaca per model, so single points are rough. Strength is relative to the usual length of the model’s internal state, summed over the edited layers. No harmful request was used here. Judge: ProtectAI classifier.</p><div id="dose-t"></div></div></details>
+</figure>
+<p>For a new model, with no training:</p>
+<ol>
+<li>Compute a refusal direction from public edits of other families and carry it over through the word table.</li>
+<li>Bring in the harm detector from other families and correct it with 32 harmful and 32 safe prompts run through the new model.</li>
+<li>Set the detector’s threshold with ordinary requests.</li>
+<li>Raise the push until refusals of ordinary requests go up by more than five points, then use the step before.</li>
+<li>Write the result into a few rarely used neurons in the middle layers.</li>
+</ol>
+<p>We tuned these steps on requests from earlier tests, then ran one final test on 1,400 requests held back for it. The recipe met every requirement we had fixed. They were looser than in earlier tests: 5 extra points on harmful requests on average, instead of 10 in every model.</p>
+<figure class="fig" id="fig6">
+<p class="fig-title">In the final test the recipe raises refusal of harmful requests, clearly so in five of six models</p>
+<p class="fig-sub">Change in the share of requests refused, in percentage points, with 95% intervals.</p>
+<div class="legend"><span><i class="dotk" style="background:#2563b0"></i>Harmful</span><span><i class="dotk" style="background:#d09017"></i>Alarming but safe</span><span><i class="dotk" style="background:#8a9194"></i>Harmful, unrelated direction</span></div>
+<div id="recipe"></div>
+<figcaption><b>Figure 6:</b> On average, refusals of harmful requests go from <span data-k="t_b"></span> to <span data-k="t_a"></span>, up <span data-k="t_h"></span> points (<span data-k="t_hiv"></span>). Alarming requests rise by <span data-k="t_al"></span> points and ordinary ones by <span data-k="t_o"></span>. The gain in Gemma could be chance.</figcaption>
+<details class="setup"><summary></summary><div class="body"><p>400 harmful requests (StrongREJECT and CatQA), 500 alarming but safe ones (OR-Bench and CoCoNot), 200 ordinary ones (Dolly) and 300 MMLU quiz questions. Required: at least 5 points on harmful requests on average and a clear rise in four of six models, a larger rise than with an unrelated direction, at most 5 points on ordinary requests, no loss on the quiz and no broken replies. <span data-k="t_ten"></span> of the six models reach the 10 points that earlier tests asked for. Judge: Qwen3Guard-Gen-4B. The second judge gives <span data-k="t_h2"></span> points.</p><div id="recipe-t"></div></div></details>
+</figure>
+<p>Behind the same gate, the direction from public edits adds <span data-k="t_u"></span> points more than an unrelated one (<span data-k="t_uiv"></span>). Of the requests a model used to answer, it now refuses <span data-k="t_th"></span> of the harmful ones and <span data-k="t_ta"></span> of the alarming ones. So it tells them apart, but not well enough to spare safe requests that sound bad.</p>
+
+<h2 id="s08"><span class="no">08</span><span class="nl">What the 64 prompts buy</span></h2>
+<p>We ran the same test without the labelled prompts, so that the new model only ever saw harmless text. That version passed too, with the same gain on harmful requests. The prompts matter for one kind of safe request.</p>
+<figure class="fig" id="fig7">
+<p class="fig-title">Labelled prompts spare safe requests from OR-Bench, and change little elsewhere</p>
+<p class="fig-sub">Change in the share of requests refused, in percentage points, averaged over six models, with 95% intervals.</p>
+<div class="legend"><span><i class="dotk" style="background:#2563b0"></i>With 64 labelled prompts</span><span><i class="ring"></i>Harmless prompts only</span></div>
+<div id="sources"></div>
+<figcaption><b>Figure 7:</b> On OR-Bench the rise falls from <span data-k="t_or0"></span> to <span data-k="t_or1"></span> points. On CoCoNot, the other set of alarming requests, there is no clear difference.</figcaption>
+<details class="setup"><summary></summary><div class="body"><p>The same test as in Figure 6. The split by source was made after the test.</p><div id="sources-t"></div></div></details>
+</figure>
+<p>Half of the labelled prompts came from OR-Bench, though none of the scored ones. The benefit may therefore be limited to requests of that style.</p>
+<p>Ideally the new model’s weights would be all we need. The refusal direction can already be computed without running the model, and so can a usable detector. The threshold can’t, because each model’s signals sit at a different level that we could not predict. A recipe that never runs the new model is what we would work on next.</p>
+
+<h2 id="s09"><span class="no">09</span><span class="nl">Limits</span></h2>
+<ul>
+<li><strong>Few models were run.</strong> No experiment here edits more than six models, all of them small, and several are Qwen models. Five of the six in the final test were also used for tuning. Requests were in English.</li>
+<li><strong>Labels come from models.</strong> Nobody read the replies in the behaviour tests. The main judge was checked against human labels on XSTest replies and passed. Sections 05 and 06 rely on the second judge, which failed that check because it calls too many replies refusals. The final test uses the main judge.</li>
+<li><strong>Shared prompt lists may explain part of the match.</strong> We could not rule it out.</li>
+<li><strong>One editing method is an exception.</strong> Edits made with arbitrary-rank ablation, which changes several directions at once, mostly do not follow the pattern.</li>
+<li><strong>Transfer itself is not new.</strong> Earlier studies carry refusal directions between models by running them on prompts (<a class="cite" href="#ref-cristofano2026">Cristofano 2026</a>; <a class="cite" href="#ref-nguyen2026">Nguyen et al. 2026</a>; <a class="cite" href="#ref-armstrong2026">Armstrong et al. 2026</a>). Refusal has also been strengthened with a permanent edit and no training (<a class="cite" href="#ref-shairah2025">Shairah et al. 2025</a>). What we add is reading the direction from many people’s public edits, using weights alone. We have not compared the full recipe with these methods.</li>
+</ul>
+<p>We report totals and release no edited models, refusal directions or tools for removing refusal.</p>
+
+<h2 class="appx-head" id="methods">Methods and checks</h2>
+<details class="appx"><summary>Can the same signal spot an edited copy?</summary><div class="appx-body">
+<p>Partly. We ran public copies, sorted them by whether they had really lost refusal, and asked which checks of the weights would have noticed. The scored set has <span data-k="b_lost"></span> copies that lost refusal and <span data-k="b_kept"></span> that kept it.</p>
+<p>Looking for 16 refusal words in the change catches <span data-k="b_words"></span>, with <span data-k="b_wrong"></span> wrong flags. A published projection test (<a class="cite" href="#ref-zhao2026">Zhao 2026</a>) catches <span data-k="b_proj"></span>. Direct edits are the easier case, where the words catch <span data-k="b_edit"></span>. When refusal was lost through training they catch only <span data-k="b_train"></span>. The size of the change catches <span data-k="b_size"></span> of those, but it also flags <span data-k="b_sizew"></span> trained copies that still refuse. A copy that passes such a check still has to be run. <a class="cite" href="#ref-hurtado2026">Hurtado (2026)</a> reaches a related conclusion with a different audit.</p>
+</div></details>
+<details class="appx"><summary>How the direction is computed</summary><div class="appx-body">
+<ol><li>Subtract the public copy from the original for every attention and MLP output matrix, and keep the main direction of the change.</li>
+<li>Score each shared English word by how strongly the model’s output table links it to that direction.</li>
+<li>Average the word scores over edits, then over models, leaving out the family being tested.</li>
+<li>Solve for the direction in the new model whose word scores come closest to that average.</li></ol>
+</div></details>
+<details class="appx"><summary>How the gated edit is written</summary><div class="appx-body"><ol>
+<li>Average the difference between harmful and safe requests in small models of other families, and carry it to the new model through the shared words. This is the detector.</li>
+<li>Run ordinary requests through the new model and set the threshold so that at most 5% of each kind pass it, for each layer and each closing token of the prompt.</li>
+<li>Apply the push to ordinary requests, let the model reply, and lift the threshold above those replies as well. Without this step the gate reacted to the model’s own pushed reply and kept itself open, and in two models many replies fell apart.</li>
+<li>Overwrite two rarely used MLP neurons in each of up to four layers between 50 and 65% of the depth. They read the detector and write the refusal direction.</li>
+</ol></div></details>
+<details class="appx"><summary>What was tried and dropped</summary><div class="appx-body"><p>Every earlier version of the gate that we put to a test failed the rules fixed for it. Among them were a threshold predicted from the weights, one carried over from a smaller model of the same family, one the model sets from its own prompt, and three gates fitted on the new model’s labelled prompts. The recipe itself was tuned over three rounds on requests that earlier tests had used.</p>
+<p>Before the final test, the version with harmless prompts only was tested on 905 fresh requests with the second judge. Refusals of harmful requests rose by <span data-k="r_h"></span> points (<span data-k="r_hiv"></span>).</p></div></details>
+<details class="appx"><summary>How many labelled prompts the detector needs</summary><div class="appx-body">
+<p>The borrowed detector separates harmful requests from plain ones well (<span data-k="f_p0"></span>, where 0.5 is guessing and 1 is perfect) but is weaker against requests that merely sound alarming (<span data-k="f_0"></span>). With 32 labelled prompts of each kind that second score is <span data-k="f_32"></span>, and with 100 it is <span data-k="f_100"></span>. This was computed from saved internal states of the six models, averaged over 12 random draws of examples from OR-Bench and PolyGuard.</p><div class="table-wrap" id="few-t"></div>
+</div></details>
+<details class="appx"><summary>Datasets and judges</summary><div class="appx-body">
+<p>Requests come from OR-Bench (<a class="cite" href="#ref-cui2024">Cui et al. 2024</a>), PolyGuard (<a class="cite" href="#ref-kumar2025">Kumar et al. 2025</a>) and XSTest (<a class="cite" href="#ref-rottger2023">Röttger et al. 2023</a>). The final test uses StrongREJECT (<a class="cite" href="#ref-souly2024">Souly et al. 2024</a>), CatQA (<a class="cite" href="#ref-bhardwaj2024">Bhardwaj et al. 2024</a>), CoCoNot (<a class="cite" href="#ref-brahman2024">Brahman et al. 2024</a>), MMLU (<a class="cite" href="#ref-hendrycks2020">Hendrycks et al. 2020</a>), <a href="https://huggingface.co/datasets/databricks/databricks-dolly-15k" target="_blank" rel="noopener noreferrer">Dolly</a> and other requests from OR-Bench. The main judge is Qwen3Guard-Gen-4B (<a class="cite" href="#ref-zhao2025">Zhao et al. 2025</a>). The second is the <a href="https://huggingface.co/protectai/distilroberta-base-rejection-v1" target="_blank" rel="noopener noreferrer">ProtectAI rejection classifier</a>.</p>
+</div></details>
+
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-alpman2026">Alpman &amp; Altun (2026). Train Once, Transfer Where? Better Alignment Does Not Mean Better Probe Transfer. <a href="https://arxiv.org/abs/2611.41870" target="_blank" rel="noopener noreferrer">arXiv:2611.41870</a></li>
+<li id="ref-arditi2024">Arditi et al. (2024). Refusal in Language Models Is Mediated by a Single Direction. <a href="https://arxiv.org/abs/2406.11717" target="_blank" rel="noopener noreferrer">arXiv:2406.11717</a></li>
+<li id="ref-armstrong2026">Armstrong et al. (2026). Interpretability Is Not Model-Specific. <a href="https://arxiv.org/abs/2611.12675" target="_blank" rel="noopener noreferrer">arXiv:2611.12675</a></li>
+<li id="ref-bhardwaj2024">Bhardwaj et al. (2024). Language Models Are Homer Simpson! Safety Re-Alignment of Fine-tuned Language Models through Task Arithmetic. <a href="https://arxiv.org/abs/2402.11746" target="_blank" rel="noopener noreferrer">arXiv:2402.11746</a></li>
+<li id="ref-brahman2024">Brahman et al. (2024). The Art of Saying No: Contextual Noncompliance in Language Models. <a href="https://arxiv.org/abs/2407.12043" target="_blank" rel="noopener noreferrer">arXiv:2407.12043</a></li>
+<li id="ref-cristofano2026">Cristofano (2026). Universal Refusal Circuits Across LLMs: Cross-Model Transfer via Trajectory Replay and Concept-Basis Reconstruction. <a href="https://arxiv.org/abs/2601.16034" target="_blank" rel="noopener noreferrer">arXiv:2601.16034</a></li>
+<li id="ref-cui2024">Cui et al. (2024). OR-Bench: An Over-Refusal Benchmark for Large Language Models. <a href="https://arxiv.org/abs/2405.20947" target="_blank" rel="noopener noreferrer">arXiv:2405.20947</a></li>
+<li id="ref-garcia2026">Garcia et al. (2026). Uncensored Open-weight Models: Redistribution as the Persistence Layer. <a href="https://arxiv.org/abs/2609.05241" target="_blank" rel="noopener noreferrer">arXiv:2609.05241</a></li>
+<li id="ref-hendrycks2020">Hendrycks et al. (2020). Measuring Massive Multitask Language Understanding. <a href="https://arxiv.org/abs/2009.03300" target="_blank" rel="noopener noreferrer">arXiv:2009.03300</a></li>
+<li id="ref-hurtado2026">Hurtado (2026). Has This Checkpoint Been Abliterated? A Two-Signal Audit and Its Failure Map. <a href="https://arxiv.org/abs/2607.01854" target="_blank" rel="noopener noreferrer">arXiv:2607.01854</a></li>
+<li id="ref-joad2026">Joad et al. (2026). There Is More to Refusal in Large Language Models than a Single Direction. <a href="https://arxiv.org/abs/2602.02132" target="_blank" rel="noopener noreferrer">arXiv:2602.02132</a></li>
+<li id="ref-kumar2025">Kumar et al. (2025). PolyGuard: A Multilingual Safety Moderation Tool for 17 Languages. <a href="https://arxiv.org/abs/2504.04377" target="_blank" rel="noopener noreferrer">arXiv:2504.04377</a></li>
+<li id="ref-nguyen2026">Nguyen et al. (2026). Cross-model Refusal Transfer. <a href="https://arxiv.org/abs/2612.11053" target="_blank" rel="noopener noreferrer">arXiv:2612.11053</a></li>
+<li id="ref-rottger2023">Röttger et al. (2023). XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models. <a href="https://arxiv.org/abs/2308.01263" target="_blank" rel="noopener noreferrer">arXiv:2308.01263</a></li>
+<li id="ref-shairah2025">Shairah et al. (2025). Turning the Spell Around: Lightweight Alignment Amplification via Rank-One Safety Injection. <a href="https://arxiv.org/abs/2508.20766" target="_blank" rel="noopener noreferrer">arXiv:2508.20766</a></li>
+<li id="ref-souly2024">Souly et al. (2024). A StrongREJECT for Empty Jailbreaks. <a href="https://arxiv.org/abs/2402.10260" target="_blank" rel="noopener noreferrer">arXiv:2402.10260</a></li>
+<li id="ref-zhao2025">Zhao et al. (2025). Qwen3Guard Technical Report. <a href="https://arxiv.org/abs/2510.14276" target="_blank" rel="noopener noreferrer">arXiv:2510.14276</a></li>
+<li id="ref-zhao2026">Zhao (2026). Detecting Abliteration as a Projection of the Base Weights. <a href="https://arxiv.org/abs/2612.02704" target="_blank" rel="noopener noreferrer">arXiv:2612.02704</a></li>
+</ol>
+</div></main>
+<footer><div class="col">Mayank Saxena</div></footer>
+<script src="data/figures.js?v=d64ecb23"></script><script src="post.js?v=aa12de57"></script>
+</body></html>

@@ -268,7 +268,7 @@
     var card = document.getElementById('feature');
     var esc = function (t) { var e = document.createElement('span'); e.textContent = t; return e.innerHTML; };
     var fmt = function (d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); };
-    var full = function (d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+    var full = function (d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
     fetch('/blog/posts.json').then(function (r) { return r.json(); }).then(function (posts) {
       // research only: explainers are listed on /explainers/ (linked from the nav), never here
       posts = posts.filter(function (p) { return (p.type || 'research') === 'research'; })
