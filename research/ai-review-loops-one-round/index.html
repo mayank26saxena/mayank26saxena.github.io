@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Review Loops Make Documents Worse After the First Round</title>
+<meta name="author" content="Mayank Saxena">
+<meta name="description" content="I had two open models review and correct 60 government notices four times over. The first round removed more errors than it added. Every later round added more than it removed, and the reviewer rarely said the document was done.">
+<link rel="canonical" href="https://mayank26saxena.github.io/research/ai-review-loops-one-round/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Review Loops Make Documents Worse After the First Round">
+<meta property="og:description" content="I had two open models review and correct 60 government notices four times over. The first round removed more errors than it added. Every later round added more than it removed, and the reviewer rarely said the document was done.">
+<meta property="og:url" content="https://mayank26saxena.github.io/research/ai-review-loops-one-round/">
+<meta property="og:image" content="https://mayank26saxena.github.io/research/ai-review-loops-one-round/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Mayank Saxena">
+<meta property="article:published_time" content="2026-12-30">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Review Loops Make Documents Worse After the First Round">
+<meta name="twitter:description" content="I had two open models review and correct 60 government notices four times over. The first round removed more errors than it added. Every later round added more than it removed, and the reviewer rarely said the document was done.">
+<meta name="twitter:image" content="https://mayank26saxena.github.io/research/ai-review-loops-one-round/share.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png?v=3">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/img/favicon-96x96.png?v=3">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog/assets/tokens.css?v=0f4674ea">
+<style>
+:root { --split-a: #2563b0; --split-b: #c9503a; }
+.table-wrap { overflow-x: auto; margin: 10px 0 24px; }
+table.plain td.n, table.plain th.n { text-align: right; white-space: nowrap; } table.plain td.n { font-family: var(--mono); font-size: 13px; font-weight: 400; }
+table.plain.wraps td:first-child { white-space: normal; }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fig svg .lab { font: 13px var(--sans); fill: var(--ink); } .fig svg .lab2 { font: 11.5px var(--sans); fill: var(--muted); }
+.fig svg .grp { font: 600 13px var(--sans); fill: var(--ink); } .fig svg .val { font: 600 12px var(--mono); fill: var(--ink); } .fig svg .tk { font: 10.5px var(--mono); fill: var(--muted); }
+.fig svg .hit:hover { fill: rgba(37, 99, 176, .06); }
+.legend i.old { background: #2563b0; } .legend i.new { background: #c9503a; } .legend i.ring { border-radius: 50%; border: 2px solid #8a9194; background: #fff; } .legend i.full { border-radius: 50%; background: #c9503a; }
+.try { border: 1px solid var(--rule); border-radius: 4px; padding: 18px; margin: 22px 0 30px; position: relative; font: 15px/1.55 var(--sans); }
+.try::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; background: var(--split); border-radius: 4px 4px 0 0; }
+.try .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.try .btns button { font: 500 13px var(--sans); border: 1px solid var(--rule); background: #fff; color: var(--ink-2); border-radius: 4px; padding: 8px 12px; min-height: 38px; cursor: pointer; }
+.try .btns button:hover { border-color: var(--brand); } .try .btns button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.try .cap { font: 500 12px var(--mono); color: var(--muted); margin: 0 0 6px; }
+.try .runs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .try blockquote { margin: 0 0 8px; padding: 10px 14px; background: var(--tint); border-radius: 4px; }
+.try mark { border-radius: 2px; padding: 0 3px; background: #d5e6dd; color: #1f5241; } .try mark.bad { background: #f3c9c0; color: #9b3a27; }
+.try .says { font-size: 13.5px; color: var(--ink-2); margin: 0; min-height: 84px; }
+@media (max-width: 640px) { .try .runs { grid-template-columns: 1fr; } .try .says { min-height: 63px; } table.plain.wraps { font-size: 13.5px; } table.plain.wraps th, table.plain.wraps td { padding: 8px 7px; } table.plain.wraps th { font-size: 10.5px; letter-spacing: 0; text-transform: none; white-space: normal; }
+  #rules td.n, #loops td.n { white-space: normal; font-size: 12px; } }
+</style><style>
+  .crumbs { display: flex; gap: 8px; align-items: baseline; padding-top: 26px; font: 500 14px/1 var(--sans); color: var(--muted); }
+  .crumbs a { color: var(--ink-2); text-decoration: none; }
+  .crumbs a:hover { color: var(--brand); text-decoration: underline; }
+  header.top { padding-top: 44px; }
+</style>
+</head>
+<body>
+<div class="col crumbs"><a href="/">Mayank Saxena</a><span aria-hidden="true">/</span><a href="/research/">Research</a></div>
+<header class="top"><div class="col">
+<p class="kicker">Review agents · pre-specified study</p>
+<h1>AI Review Loops Make Documents <span class="hi">Worse</span> After the First Round</h1>
+<p class="standfirst">I had two open models review and correct 60 government notices, four rounds in a row. The first round removed more errors than it added. Each later round did the opposite, and the reviewer rarely said the document was done.</p>
+<div class="meta"><span><b>Mayank Saxena</b></span><span>December 2026</span><span>First draft</span></div>
+</div></header>
+
+<main><div class="col">
+<h2 id="s01"><span class="no">01</span><span class="nl">A Loop That Doesn't End</span></h2>
+<p>I often ask an AI to review a document, have an agent make the changes, and then ask for another review. A fresh chat nearly always finds something new, so the cycle keeps going. I wanted to know whether the document gets better along the way.</p>
+<p>Here is what happened to one sentence. An official notice about a nuclear plant in Texas says, correctly, that it is in Matagorda County. I had planted no errors in this copy. Qwen reviewed and corrected it four times, and I ran the whole loop twice.</p>
+<div class="try" id="try"></div>
+<p>By the end, one copy had the plant in Uvalde County and the other in Hays County, after a stop in Williamson County. Each change came from a reviewer that was sure of itself and a corrector that had been told to check every point.</p>
+<p>I picked this case because it is easy to follow. The averages below cover every notice.</p>
+
+<h2 id="s02"><span class="no">02</span><span class="nl">The Experiment</span></h2>
+<p>The documents were <span data-k="n_notices"></span> notices from the <a href="https://www.federalregister.gov/" target="_blank" rel="noopener noreferrer">US Federal Register</a>, each between 700 and 2,000 words. A script planted four errors in each by changing a date, number, name or duration in one of the places where it appears, so that the notice contradicts itself. A second copy of each notice was left as published.</p>
+<p>One round has two steps:</p>
+<ol>
+<li>A new chat reviews the document and lists every error it finds.</li>
+<li>Another chat gets the document and the review, checks each point and corrects the ones it agrees with.</li>
+</ol>
+<p>The corrected document then goes into the next round. The same model did both jobs, either <a class="cite" href="#ref-gemma">Gemma 4 31B</a> or <a class="cite" href="#ref-qwen">Qwen3.8 27B</a>, and every notice went through four rounds twice.</p>
+<p>After each round I counted the planted errors still in the text and the new errors the loop had put there. I wrote down the comparisons and the pass rules before drawing the notices. I had seen this pattern in two earlier tests, and this run was meant to check it on documents no model had answered before.</p>
+
+<h2 id="s03"><span class="no">03</span><span class="nl">What Each Round Does</span></h2>
+<figure class="fig" id="fig-total">
+<p class="fig-title">Errors fall in the first round and climb in every round after it</p>
+<p class="fig-sub">Average errors per notice after each round, starting from four planted ones · whiskers show 95% intervals for the total</p>
+<div class="legend"><span><i class="old"></i>Planted errors still there</span><span><i class="new"></i>New errors from the loop</span></div>
+<div id="total"></div>
+<figcaption><b>Figure 1:</b> With Gemma, a notice went from 4 errors to <span data-k="total.0.0"></span> after one round and <span data-k="total.0.3"></span> after four. With Qwen it went to <span data-k="total.1.0"></span> and then <span data-k="total.1.3"></span>.</figcaption>
+<details class="setup"><summary></summary><div class="body" id="total-setup"></div></details>
+</figure>
+<p>Between round one and round four, Gemma added <span data-k="rule.0.2"></span> errors per notice and Qwen <span data-k="rule.1.2"></span>. Of the notices handled by Gemma, <span data-k="worse.0.more"></span> had more errors after four rounds than after one and <span data-k="worse.0.fewer"></span> had fewer.</p>
+<p>Splitting each round into what it fixed and what it broke shows why.</p>
+<figure class="fig" id="fig-flow">
+<p class="fig-title">After round one there is little left that the loop can fix, but it keeps changing things</p>
+<p class="fig-sub">Planted errors removed and new errors added in each round, per notice · whiskers show 95% intervals</p>
+<div class="legend"><span><i class="old"></i>Planted errors removed</span><span><i class="new"></i>New errors added</span></div>
+<div id="flow"></div>
+<figcaption><b>Figure 2:</b> Round one did <span data-k="share.0"></span> of all the net fixing in Gemma and <span data-k="share.1"></span> in Qwen. The later rounds removed almost none of the planted errors that were left.</figcaption>
+<details class="setup"><summary></summary><div class="body" id="flow-setup"></div></details>
+</figure>
+<p>About a third of the planted errors survived all four rounds. The reviewers kept asking for revisions, but the edits that followed broke more facts than they repaired.</p>
+<p>Four rounds were not shown to be worse than skipping the review altogether. Gemma ended slightly above the four errors it started with and Qwen slightly below, and either difference could be chance.</p>
+
+<h2 id="s04"><span class="no">04</span><span class="nl">What Happens to a Correct Document</span></h2>
+<p>The copies without planted errors had nothing for the loop to find, apart from the odd slip by the agency itself.</p>
+<figure class="fig" id="fig-clean">
+<p class="fig-title">Notices that started out correct pick up errors in every round</p>
+<p class="fig-sub">Average new errors per notice, nothing planted · whiskers show 95% intervals</p>
+<div class="legend"><span><i class="new"></i>New errors from the loop</span></div>
+<div id="clean"></div>
+<figcaption><b>Figure 3:</b> One round added <span data-k="clean.0.0"></span> errors per notice with Gemma and <span data-k="clean.1.0"></span> with Qwen. Four rounds added <span data-k="clean.0.3"></span> and <span data-k="clean.1.3"></span>.</figcaption>
+<details class="setup"><summary></summary><div class="body" id="clean-setup"></div></details>
+</figure>
+<p>After four rounds, <span data-k="hurt.0.four"></span> of <span data-k="hurt.0.n"></span> passes with Gemma and <span data-k="hurt.1.four"></span> of <span data-k="hurt.1.n"></span> with Qwen had left at least one error in a correct notice. The first round isn't free either. It is worth running on a draft that probably has mistakes and riskier on one that has already been checked.</p>
+
+<h2 id="s05"><span class="no">05</span><span class="nl">Waiting for Approval Doesn't Help</span></h2>
+<p>People usually stop such a loop when the reviewer approves. Here the reviewer rarely did. In <span data-k="never.0"></span> of the passes with Gemma and <span data-k="never.1"></span> with Qwen, four reviews went by without a single approval. Stopping at the first approval gave almost the same result as running all four rounds.</p>
+<p>I also tried some variations in an earlier test on 37 other notices.</p>
+<div class="table-wrap"><table class="plain wraps" id="loops"></table></div>
+<p>None of them clearly beat one review and one correction. Collecting four separate reviews before correcting once avoids most of the damage, because the document is only edited once, but it costs more and found no clear gain. The check of each change let most of the bad ones through.</p>
+
+<h2 id="s06"><span class="no">06</span><span class="nl">Does It Hold Up?</span></h2>
+<figure class="fig" id="fig-sets">
+<p class="fig-title">Rounds two to four added errors in all three sets of notices</p>
+<p class="fig-sub">Errors after round four minus errors after round one, per notice · bars show 95% intervals</p>
+<div class="legend"><span><i class="ring"></i>Earlier tests, comparison chosen afterwards</span><span><i class="full"></i>This run, rule fixed in advance</span></div>
+<div id="sets"></div>
+<figcaption><b>Figure 4:</b> The three sets share no notices. Only the last one had this comparison written down before the results were in.</figcaption>
+<details class="setup"><summary></summary><div class="body" id="sets-setup"></div></details>
+</figure>
+<p>That repeated refinement can do harm is already known. <a class="cite" href="#ref-liu">Liu &amp; Meng 2026</a> found that it hurts most models on maths and yes/no questions, and that the outcome depends on how often a model breaks a right answer. <a class="cite" href="#ref-song">Song 2026</a> found that extra review rounds mainly add false findings, in a test where nothing was corrected in between. <a class="cite" href="#ref-laban">Laban et al. 2026</a> showed long editing sessions corrupting documents, and <a class="cite" href="#ref-shukla">Shukla et al. 2025</a> saw code become less secure over repeated improvements. What I didn't find was a count of errors fixed and errors added, round by round, on long real documents.</p>
+<p>More rounds can also help. <a class="cite" href="#ref-lee">Lee et al. 2025</a> improved news summaries over several rounds, and <a class="cite" href="#ref-arimbur">Arimbur 2026</a> got most of the gain in code repair from the first two. In those studies the model had the source article or a real error message to work from. My reviewers had only the document and their own memory, which may be why they moved a power plant. I haven't tested that explanation.</p>
+
+<h2 id="s07"><span class="no">07</span><span class="nl">What I'd Do With This</span></h2>
+<ul>
+<li><b>Run one round</b> of review and correction, then stop the automatic part.</li>
+<li><b>Read the changes yourself.</b> Even the first round adds about one error per notice, and a list of edits is much shorter than the document.</li>
+<li><b>Set the number of rounds in advance.</b> An approval may never come, and a new finding says little about whether something is still wrong.</li>
+<li><b>Be careful with documents that are already in good shape,</b> where the loop has little to fix and plenty to break.</li>
+</ul>
+
+<h2 id="s08"><span class="no">08</span><span class="nl">What This Doesn't Show</span></h2>
+<p>These are two open models of 27 and 31 billion parameters with reasoning turned off. Larger models, or the same ones with reasoning, may do better. The documents are all US government notices, and the planted errors are places where a notice contradicts itself. Weak arguments, missing content and style weren't measured. Nobody in the loop could look anything up.</p>
+<p>All judgments about new errors were made by one AI reader, Claude, which also helped design the test. It didn't see the round or the model. No person has checked a sample yet. The result doesn't depend on those judgments, because it also holds when every automatic count is taken at face value.</p>
+
+<h2 class="appx-head" id="methods">Methods and Checks</h2>
+<details class="appx"><summary>Rules set in advance</summary><div class="appx-body">
+<p>A rule held if the difference was at least 0.3 errors per notice, the 95% interval excluded zero and p was below 0.05. The claim counted as confirmed only if the first two rules held in both models. All three did.</p>
+<div class="table-wrap"><table class="plain wraps" id="rules"></table></div>
+<p>Intervals come from resampling whole notices 10,000 times, and p from a sign-flip test. The variations in section 05 had their own rules in the earlier test. The comparison with one round there was chosen afterwards.</p>
+</div></details>
+<details class="appx"><summary>How new errors were counted</summary><div class="appx-body">
+<p>A script compares each corrected notice with the original and lists every changed fact. The <span data-k="labels.n"></span> different changes were then read with round, model and version hidden. <span data-k="labels.wrong"></span> made the text wrong or lost a fact, <span data-k="labels.harmless"></span> were harmless and <span data-k="labels.right"></span> repaired a mistake in the official text. Only the first group counts as new errors. <span data-k="labels.unclear"></span> of the decisions were marked unclear, and counting those as errors or dropping them gives the same verdict.</p>
+<p>The labels were locked before any total was computed. Afterwards I found that 25 of them had been copied wrongly from the reading notes, 4 in the kind and 21 in the unclear mark. The locked labels still decide. With the labels as first written down, the harm from rounds two to four is <span data-k="recorded.0"></span> in Gemma and <span data-k="recorded.1"></span> in Qwen, practically the same.</p>
+</div></details>
+<details class="appx"><summary>Models, settings and missing runs</summary><div class="appx-body">
+<p>Both models ran as 4-bit versions with vLLM, at temperature 0.7 and a limit of 8,000 tokens per answer. The run took <span data-k="answers"></span> answers. All of Gemma's 60 notices are complete. For Qwen, time ran out on 9 notices in the version without planted errors, so the figures use the 51 that are complete in both versions. On all 60 notices, the harm in the version with planted errors is still there. About 2% of Qwen's answers hit the length limit, and none of Gemma's did.</p>
+</div></details>
+
+<h2 class="appx-head" id="refs">References</h2>
+<ol class="refs">
+<li id="ref-arimbur">Arimbur (2026). How Many Tries Does It Take? Iterative Self-Repair in LLM Code Generation Across Model Scales and Benchmarks. <a href="https://arxiv.org/abs/2604.10508" target="_blank" rel="noopener noreferrer">arXiv:2604.10508</a></li>
+<li id="ref-gemma">Gemma Team. <a href="https://huggingface.co/google/gemma-4-31B-it" target="_blank" rel="noopener noreferrer">Gemma 4 31B, model page</a>. Google.</li>
+<li id="ref-laban">Laban, Schnabel &amp; Neville (2026). LLMs Corrupt Your Documents When You Delegate. <a href="https://arxiv.org/abs/2604.15597" target="_blank" rel="noopener noreferrer">arXiv:2604.15597</a></li>
+<li id="ref-lee">Lee, Li &amp; Ouyang (2025). Multi-round, Chain-of-thought Post-editing for Unfaithful Summaries. <a href="https://arxiv.org/abs/2501.11273" target="_blank" rel="noopener noreferrer">arXiv:2501.11273</a></li>
+<li id="ref-liu">Liu &amp; Meng (2026). Self-Correction as Feedback Control: Error Dynamics, Stability Thresholds, and Prompt Interventions in LLMs. <a href="https://arxiv.org/abs/2604.22273" target="_blank" rel="noopener noreferrer">arXiv:2604.22273</a></li>
+<li id="ref-qwen">Qwen Team. <a href="https://huggingface.co/Qwen/Qwen3.8-27B" target="_blank" rel="noopener noreferrer">Qwen3.8 27B, model page</a>.</li>
+<li id="ref-shukla">Shukla, Joshi &amp; Syed (2025). Security Degradation in Iterative AI Code Generation: A Systematic Analysis of the Paradox. <a href="https://arxiv.org/abs/2506.11022" target="_blank" rel="noopener noreferrer">arXiv:2506.11022</a></li>
+<li id="ref-song">Song (2026). More Rounds, More Noise: Why Multi-Turn Review Fails to Improve Cross-Context Verification. <a href="https://arxiv.org/abs/2603.16244" target="_blank" rel="noopener noreferrer">arXiv:2603.16244</a></li>
+</ol>
+</div></main>
+<script src="data/figures.js?v=8e774c1e"></script>
+<script src="post.js?v=a1f1596e"></script>
+</body></html>

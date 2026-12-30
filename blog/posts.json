@@ -1,5 +1,12 @@
 [
   {
+    "slug": "ai-review-loops-one-round",
+    "title": "AI Review Loops Make Documents Worse After the First Round",
+    "description": "I had two open models review and correct 60 government notices four times over. The first round removed more errors than it added. Every later round added more than it removed, and the reviewer rarely said the document was done.",
+    "date": "2026-12-30",
+    "type": "research"
+  },
+  {
     "slug": "how-residual-connections-work",
     "title": "How Residual Connections Work",
     "description": "Why each layer of a language model adds to what came before, and what happens when that link is cut, shown on Qwen3-4B.",
