@@ -4,7 +4,43 @@
     "title": "AI Review Loops Make Documents Worse After the First Round",
     "description": "I had two open models review and correct 60 government notices four times over. The first round removed more errors than it added. Every later round added more than it removed, and the reviewer rarely said the document was done.",
     "date": "2027-01-01",
-    "type": "research"
+    "type": "research",
+    "summary": "I had two open models review and correct 60 government notices. The first round removed more errors than it added, and every later round did the opposite.",
+    "preview": {
+      "title": "Errors per notice, 4 at the start",
+      "states": [
+        "1 round",
+        "4 rounds"
+      ],
+      "start": 1,
+      "max": 6,
+      "bars": [
+        {
+          "label": "Gemma",
+          "values": [
+            2.875,
+            4.767
+          ],
+          "text": [
+            "2.9",
+            "4.8"
+          ],
+          "color": "#2563b0"
+        },
+        {
+          "label": "Qwen",
+          "values": [
+            2.5,
+            3.647
+          ],
+          "text": [
+            "2.5",
+            "3.6"
+          ],
+          "color": "#d09017"
+        }
+      ]
+    }
   },
   {
     "slug": "how-residual-connections-work",

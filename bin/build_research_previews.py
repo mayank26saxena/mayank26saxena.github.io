@@ -35,6 +35,12 @@ def refused(kind):
     return [before, before + change]
 
 
+def errors_left(model):
+    """Errors per notice after one and after four rounds of review and correction."""
+    rounds = next(m for m in figures("ai-review-loops-one-round")["models"] if m["name"].startswith(model))["rounds"]
+    return [rounds[0]["total"]["d"], rounds[3]["total"]["d"]]
+
+
 def bar(label, values, fmt, color):
     return {"label": label, "values": [round(v, 3) for v in values], "text": [fmt.format(v) for v in values], "color": color}
 
@@ -42,6 +48,11 @@ def bar(label, values, fmt, color):
 laps = figures("dormant-llm-backdoor-search")["headline"]["ar_laps"]
 BLUE, OCHRE = "#2563b0", "#d09017"
 ROWS = {
+    "ai-review-loops-one-round": {
+        "summary": "I had two open models review and correct 60 government notices. The first round removed more errors than it added, and every later round did the opposite.",
+        "preview": {"title": "Errors per notice, 4 at the start", "states": ["1 round", "4 rounds"], "start": 1, "max": 6,
+                    "bars": [bar("Gemma", errors_left("Gemma"), "{:.1f}", BLUE), bar("Qwen", errors_left("Qwen"), "{:.1f}", OCHRE)]},
+    },
     "refusal-from-public-edits": {
         "summary": "We reversed public edits that remove refusal and wrote the result into other small models. They refused more harmful requests, and more safe ones that sound alarming.",
         "preview": {"title": "Requests refused, average of six models", "states": ["Before", "After"], "start": 1, "max": 100,
