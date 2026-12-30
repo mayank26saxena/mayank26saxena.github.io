@@ -1,0 +1,49 @@
+/* The small drawings beside research posts on the homepage and /research/ (markup from bin/preview_art.py). */
+.pv { border: 1px solid var(--rule); border-radius: 6px; padding: 14px; font: 13px/1.4 var(--sans); }
+.pv-title { font: 600 12.5px/1.35 var(--sans); color: var(--ink); margin: 0 0 10px; }
+.pv { --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; --tint: #f2f5f4; --blue: #2563b0; --ochre: #d09017; --terra: #c9503a; --grey: #8a9194; }
+.pv p { max-width: none; }
+.pv svg { display: block; width: 100%; overflow: visible; }
+.pv svg text { font: 500 10.5px var(--sans); fill: var(--muted); }
+.pv-row { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 6px; color: var(--ink-2); font: 13px/1.4 var(--sans); }
+.pv-row b { font: 600 13px var(--mono); color: var(--ink); }
+.pv-row i, .pv-key i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.pv-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; font: 12px/1.4 var(--sans); color: var(--muted); }
+.pv-pages { margin-bottom: 10px; }
+.pv-pages rect { fill: #dfe3e6; transition: fill .35s; }
+.pv-pages .page { fill: #fff; stroke: #cdd3d7; }
+.pv-pages .old { fill: var(--ink); } .pv-key .old { background: var(--ink); }
+.pv-pages .new { fill: var(--terra); } .pv-key .new { background: var(--terra); }
+.pv .pv-sides { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 8px; font: 12px/1.4 var(--sans); color: var(--muted); }
+.pv-sides span:first-child { text-align: right; padding-right: 10px; } .pv-sides span:last-child { padding-left: 10px; }
+.pv-wall { margin-bottom: 8px; } .pv-wall path { stroke: var(--ink); stroke-width: 2.5; }
+.pv-wall circle { transition: transform .7s cubic-bezier(.5, 0, .2, 1), fill .4s; }
+.pv-wall .blue { fill: var(--blue); } .pv-wall .ochre { fill: var(--ochre); }
+.pv-wall .blue.past { fill: #cfdcef; } .pv-wall .ochre.past { fill: #f3dfb8; }
+.pv-wall .moved { stroke: var(--ink); stroke-width: 1.4; }
+.pv-key .moved { border: 1.5px solid var(--ink); border-radius: 50%; }
+.pv-wall + .pv-row + .pv-wall { margin-top: 12px; }
+.pv-chat { margin-bottom: 12px; } .pv-chat path { transition: fill .35s; }
+.pv-chat .no { fill: var(--blue); } .pv-chat .soft { fill: var(--ochre); } .pv-chat .yes { fill: var(--terra); } .pv-chat .bad { fill: #c3c9cd; }
+.pv-key .no { background: var(--blue); } .pv-key .soft { background: var(--ochre); } .pv-key .yes { background: var(--terra); } .pv-key .bad { background: #c3c9cd; }
+.pv .pv-ask { font: 12.5px/1.45 var(--sans); color: var(--ink-2); margin: 0 0 8px; }
+.pv-stack { display: grid; margin-bottom: 14px; }
+.pv-said { grid-area: 1 / 1; padding: 9px 11px; border-radius: 10px 10px 10px 2px; background: var(--tint); color: var(--ink); font: 13.5px/1.45 var(--sans); quotes: "“" "”"; transition: opacity .3s; }
+.pv-said.off { opacity: 0; visibility: hidden; }
+.pv-said mark { background: #f6d9d3; color: #8f2f1d; font-weight: 600; padding: 0 3px; border-radius: 3px; }
+.pv-loop .ring { fill: none; stroke: #cdd3d7; stroke-width: 1.5; } .pv-loop .arrow { fill: none; stroke: #9aa3a8; stroke-width: 1.5; } .pv-loop .stop { fill: #fff; stroke: #9aa3a8; stroke-width: 1.5; }
+.pv-loop .runner { fill: var(--blue); transform-origin: 106px 62px; transition: transform 1.1s ease-in-out; }
+.pv-loop .score { font: 600 21px var(--mono); fill: var(--ink); text-anchor: middle; }
+.pv .pv-note { margin: 6px 0 0; text-align: center; font: 12.5px/1.4 var(--sans); color: var(--ink-2); }
+.pv-board { display: block; width: 100%; margin-bottom: 12px; }
+.pv-board circle { fill: var(--tint); }
+.pv-board .you { fill: #d09017; }
+.pv-board .it, .pv-board .reply { fill: #2563b0; }
+.pv-board .reply { transition: transform .4s ease-in, opacity .1s; }
+.pv[data-state="0"] .reply { transform: translateY(-24px); opacity: 0; }
+.pv-btns { display: flex; gap: 4px; margin-top: 12px; }
+.pv-btns button { flex: 1; min-height: 32px; padding: 4px; border: 1px solid var(--rule); border-radius: 4px; background: #fff; color: var(--ink-2); font: 500 12px var(--sans); cursor: pointer; }
+.pv-btns button:hover { border-color: var(--brand); }
+.pv-btns button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+@media (max-width: 760px) { .pv-btns button { min-height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .pv * { transition: none !important; } }

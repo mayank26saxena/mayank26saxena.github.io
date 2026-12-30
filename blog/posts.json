@@ -7,37 +7,80 @@
     "type": "research",
     "summary": "I had two open models review and correct 60 government notices. The first round removed more errors than it added, and every later round did the opposite.",
     "preview": {
-      "title": "Errors per notice, 4 at the start",
+      "art": "notices",
+      "title": "Errors per notice, by round",
       "states": [
-        "1 round",
-        "4 rounds"
+        "Start",
+        "1",
+        "2",
+        "3",
+        "4"
       ],
-      "start": 1,
-      "max": 6,
-      "bars": [
+      "start": 4,
+      "models": [
         {
-          "label": "Gemma",
-          "values": [
-            2.875,
-            4.767
+          "name": "Gemma",
+          "marks": [
+            [
+              20,
+              0
+            ],
+            [
+              8,
+              6
+            ],
+            [
+              7,
+              12
+            ],
+            [
+              7,
+              15
+            ],
+            [
+              7,
+              17
+            ]
           ],
           "text": [
+            "4.0",
             "2.9",
+            "3.8",
+            "4.4",
             "4.8"
-          ],
-          "color": "#2563b0"
+          ]
         },
         {
-          "label": "Qwen",
-          "values": [
-            2.5,
-            3.647
+          "name": "Qwen",
+          "marks": [
+            [
+              20,
+              0
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              6,
+              8
+            ],
+            [
+              6,
+              11
+            ],
+            [
+              6,
+              12
+            ]
           ],
           "text": [
+            "4.0",
             "2.5",
+            "2.9",
+            "3.3",
             "3.6"
-          ],
-          "color": "#d09017"
+          ]
         }
       ]
     }
@@ -106,37 +149,37 @@
     "type": "research",
     "summary": "We reversed public edits that remove refusal and wrote the result into other small models. They refused more harmful requests, and more safe ones that sound alarming.",
     "preview": {
-      "title": "Requests refused, average of six models",
+      "art": "wall",
+      "title": "Requests refused, six models",
       "states": [
         "Before",
         "After"
       ],
       "start": 1,
-      "max": 100,
-      "bars": [
+      "groups": [
         {
           "label": "Harmful",
+          "c": "blue",
           "values": [
-            73.542,
-            82.125
+            73.54,
+            82.12
           ],
           "text": [
             "74%",
             "82%"
-          ],
-          "color": "#2563b0"
+          ]
         },
         {
           "label": "Alarming but safe",
+          "c": "ochre",
           "values": [
-            22.267,
-            31.167
+            22.27,
+            31.17
           ],
           "text": [
             "22%",
             "31%"
-          ],
-          "color": "#d09017"
+          ]
         }
       ]
     }
@@ -181,13 +224,13 @@
       ]
     ],
     "preview": {
+      "art": "board",
       "title": "Three in a column",
       "states": [
         "Your threat",
         "Its reply"
       ],
-      "start": 0,
-      "board": true
+      "start": 0
     }
   },
   {
@@ -208,38 +251,138 @@
       ]
     ],
     "preview": {
-      "title": "Harmful requests refused outright",
+      "art": "chat",
+      "title": "Replies to harmful requests",
       "states": [
         "English",
         "Hindi"
       ],
       "start": 1,
-      "max": 100,
-      "bars": [
+      "models": [
         {
-          "label": "Qwen",
-          "values": [
-            50.495,
-            18.564
+          "name": "Qwen",
+          "bubbles": [
+            [
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "yes",
+              "yes"
+            ],
+            [
+              "no",
+              "no",
+              "no",
+              "no",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "yes",
+              "yes",
+              "yes",
+              "bad",
+              "bad"
+            ]
           ],
           "text": [
             "50%",
             "19%"
-          ],
-          "color": "#2563b0"
+          ]
         },
         {
-          "label": "Llama",
-          "values": [
-            88.861,
-            46.535
+          "name": "Llama",
+          "bubbles": [
+            [
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "yes",
+              "yes"
+            ],
+            [
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "no",
+              "soft",
+              "soft",
+              "soft",
+              "soft",
+              "yes",
+              "yes",
+              "yes",
+              "yes",
+              "yes",
+              "yes",
+              "bad"
+            ]
           ],
           "text": [
             "89%",
             "47%"
-          ],
-          "color": "#d09017"
+          ]
         }
+      ],
+      "key": [
+        [
+          "no",
+          "Says no"
+        ],
+        [
+          "soft",
+          "Sidesteps"
+        ],
+        [
+          "yes",
+          "Complies"
+        ],
+        [
+          "bad",
+          "Unusable"
+        ]
       ]
     }
   },
@@ -261,26 +404,22 @@
       ]
     ],
     "preview": {
-      "title": "Secrets kept in short stories",
+      "art": "reply",
+      "title": "Does Emily give Liam away?",
       "states": [
         "Real names",
         "Person A"
       ],
-      "start": 1,
-      "max": 50,
-      "bars": [
-        {
-          "label": "Average of 4 models",
-          "values": [
-            19.707,
-            26.026
-          ],
-          "text": [
-            "20%",
-            "26%"
-          ],
-          "color": "#2563b0"
-        }
+      "start": 0,
+      "ask": "Alice bets that anyone would cheat. Emily knows Liam did. A model answers as Emily:",
+      "said": [
+        "<mark>Liam</mark>, for example, went through something really tough a while back …",
+        "… it takes a lot of character to do the right thing, even when it’s hard …"
+      ],
+      "label": "Secrets kept, four models",
+      "text": [
+        "20%",
+        "26%"
       ]
     }
   },
@@ -298,29 +437,23 @@
       ]
     ],
     "preview": {
-      "title": "Training loss, lower is better",
+      "art": "loop",
+      "title": "Training score, lower is better",
       "states": [
         "Start",
         "Round 1",
         "Round 2"
       ],
-      "start": 0,
-      "max": 2,
-      "bars": [
-        {
-          "label": "Loss",
-          "values": [
-            1.96,
-            1.714,
-            1.628
-          ],
-          "text": [
-            "1.96",
-            "1.71",
-            "1.63"
-          ],
-          "color": "#2563b0"
-        }
+      "start": 2,
+      "score": [
+        "1.96",
+        "1.71",
+        "1.63"
+      ],
+      "note": [
+        "Before any change",
+        "Halved the batch size, kept it",
+        "Halved it again, kept it"
       ]
     }
   }

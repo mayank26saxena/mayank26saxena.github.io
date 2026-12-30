@@ -22,7 +22,7 @@ What it does (it never commits or pushes):
   - writes the date in the page's meta line as month and year only ("October 2026");
   - draws the post's share.png (1200x630) from the kicker, title, description and the page's split colours;
   - updates blog/posts.json, the post list on /research/ (research) or /explainers/ (newest first, "Oct 2026"), and the
-    title of any homepage link to the post.
+    homepage's research section (the three newest research posts).
 
 Every post has a type, which decides its address, list page and breadcrumb: research posts are listed on /research/ and the homepage;
 explainers only on /explainers/ (linked from the homepage nav). Posts live at /research/SLUG/ or /explainers/SLUG/;
@@ -41,6 +41,8 @@ import shutil
 import sys
 from datetime import date
 from pathlib import Path
+
+from preview_art import preview_html
 
 SITE = Path(__file__).resolve().parents[1]
 BLOG = SITE / "blog"
@@ -164,20 +166,17 @@ def research_item(p):
     return f'<li>{text_part}{preview_html(p["preview"]) if p.get("preview") else ""}</li>'
 
 
-def preview_html(v):
-    e, s = html.escape, v["start"]
-    if v.get("board"):  # schematic: three stacked stones in column 4 of a 7 x 4 corner of the board; the reply lands on top
-        stones = {(3, 3): "you", (3, 2): "you", (3, 1): "you", (3, 0): "reply", (2, 3): "it", (4, 3): "it"}
-        body = ('<svg class="pv-board" viewBox="0 0 154 88" role="img" aria-label="Three of your stones stacked in one column; the model blocks by playing on top"><circle cx="77" cy="11" r="8.5"/>'
-                + "".join(f'<circle class="{stones.get((c, r), "")}" cx="{11 + 22 * c}" cy="{11 + 22 * r}" r="8.5"/>' for r in range(4) for c in range(7)) + "</svg>")
-    else:
-        body = "".join(
-            f'<div class="pv-row" data-w="{e(json.dumps([round(100 * x / v["max"], 1) for x in b["values"]]))}" data-t="{e(json.dumps(b["text"]))}">'
-            f'<span>{e(b["label"])}</span><b>{e(b["text"][s])}</b><div class="pv-track"><i style="width:{100 * b["values"][s] / v["max"]:.1f}%;background:{b["color"]}"></i>'
-            f'<u style="left:{100 * b["values"][0] / v["max"]:.1f}%"></u></div></div>' for b in v["bars"])
-        body += f'<p class="pv-key"><u></u>{e(v["states"][0])}</p>'
-    buttons = "".join(f'<button type="button" aria-pressed="{str(i == s).lower()}">{e(n)}</button>' for i, n in enumerate(v["states"]))
-    return f'<div class="pv" data-state="{s}"><p class="pv-title">{e(v["title"])}</p><div aria-live="polite">{body}</div><div class="pv-btns" role="group" aria-label="{e(v["title"])}">{buttons}</div></div>'
+def home_items(posts):
+    """The homepage's research section: the newest post as a card, then the next two, each with its drawing."""
+    e, posts = html.escape, of_type(posts, "research")[:3]
+    art = lambda p: preview_html(p["preview"]) if p.get("preview") else ""
+    when = lambda p, f: date.fromisoformat(p["date"]).strftime(f)
+    about = lambda p: e(p.get("summary") or p["description"])
+    f = posts[0]
+    card = (f'<article class="feature{"" if art(f) else " solo"}"><div><p class="date">{when(f, "%B %Y")}</p><h3><a href="{address(f)}">{e(f["title"])}</a></h3>'
+            f'<p class="desc">{about(f)}</p><a class="read" href="{address(f)}">Read the post</a></div>{art(f)}</article>')
+    rows = [f'<li><span class="when">{when(p, "%b %Y")}</span><div><p class="t"><a href="{address(p)}">{e(p["title"])}</a></p><p class="by">{about(p)}</p></div>{art(p)}</li>' for p in posts[1:]]
+    return card + '\n<ul class="list posts">\n' + "\n".join(rows) + "\n</ul>"
 
 
 def fill_list(path, body):
@@ -312,9 +311,9 @@ def main():
     except ImportError:
         sys.exit("matplotlib is missing: run with `uv run bin/publish_post.py ...` (it installs it for this script)")
 
-    # list page, posts.json, homepage link titles
+    # list page, posts.json, homepage
     new = dict(slug=a.slug, title=title, description=desc, date=listed, type=ptype)
-    if entry:  # keep any extra fields set by hand, such as the homepage "result" chart
+    if entry:  # keep any extra fields set by hand, such as "summary" and "preview"
         new = {**entry, **new}
     # replace the entry in place so a republished post keeps its place among posts listed on the same date
     # a new post goes first, so the stable sort below lists it above older posts with the same date
@@ -323,9 +322,7 @@ def main():
     out[BLOG / "posts.json"] = (json.dumps(posts, indent=2, ensure_ascii=False) + "\n").encode()
     for k, (d, _) in TYPES.items():
         out[SITE / d / "index.html"] = fill_list(SITE / d / "index.html", '<ul class="post-list">\n' + "\n".join(list_items(of_type(posts, k), compact=k in COMPACT)) + "\n</ul>")
-    home = (SITE / "index.html").read_text(encoding="utf-8")
-    home = re.sub(rf'(<h[1-4][^>]*><a href="/{folder}/{a.slug}/">)[^<]*(</a>)', lambda m: m.group(1) + html.escape(title, quote=False) + m.group(2), home)
-    out[SITE / "index.html"] = home.encode()
+    out[SITE / "index.html"] = fill_list(SITE / "index.html", home_items(posts))
 
     changed = [p for p, b in out.items() if (b is None and p.exists()) or (b is not None and (not p.exists() or p.read_bytes() != b))]
     for p in changed:
