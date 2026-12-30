@@ -167,7 +167,7 @@ def research_item(p):
 
 
 def home_items(posts):
-    """The homepage's research section: the newest post as a card, then the next two, each with its drawing."""
+    """The homepage's research section: the newest post as a card with its drawing, then the next two as text only, to keep the page simple."""
     e, posts = html.escape, of_type(posts, "research")[:3]
     art = lambda p: preview_html(p["preview"]) if p.get("preview") else ""
     when = lambda p, f: date.fromisoformat(p["date"]).strftime(f)
@@ -175,7 +175,7 @@ def home_items(posts):
     f = posts[0]
     card = (f'<article class="feature{"" if art(f) else " solo"}"><div><p class="date">{when(f, "%B %Y")}</p><h3><a href="{address(f)}">{e(f["title"])}</a></h3>'
             f'<p class="desc">{about(f)}</p><a class="read" href="{address(f)}">Read the post</a></div>{art(f)}</article>')
-    rows = [f'<li><span class="when">{when(p, "%b %Y")}</span><div><p class="t"><a href="{address(p)}">{e(p["title"])}</a></p><p class="by">{about(p)}</p></div>{art(p)}</li>' for p in posts[1:]]
+    rows = [f'<li><span class="when">{when(p, "%b %Y")}</span><div><p class="t"><a href="{address(p)}">{e(p["title"])}</a></p><p class="by">{about(p)}</p></div></li>' for p in posts[1:]]
     return card + '\n<ul class="list posts">\n' + "\n".join(rows) + "\n</ul>"
 
 
